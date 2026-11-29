@@ -25,6 +25,7 @@ import { ogeModules } from './oge/ogeTasks';
 import { egeModules } from './ege/egeOtherTasks';
 import { egeTask10Questions } from './ege/egeTask10';
 import { textClozeQuestions } from './textClozeData';
+import { proofreadQuestions } from './proofreadTasks';
 
 export const GRADE_LABELS: Record<GradeLevel, string> = {
   grades_2_4: '2–4 классы',
@@ -93,10 +94,10 @@ export const ALL_SPRINTS: SprintModule[] = [
   {
     id: 'dictation',
     title: 'Комплексный диктант',
-    subtitle: 'Интерактивный текст с пропусками букв, выбором написания и пунктуацией',
-    availableFor: ['grades_5_6', 'grades_7_8', 'oge', 'ege'],
+    subtitle: 'Интерактивный текст с пропусками букв, выбором написания и пунктуацией, а также исправлением ошибок',
+    availableFor: ['grades_2_4', 'grades_5_6', 'grades_7_8', 'oge', 'ege'],
     sessionSize: 3,
-    questions: textClozeQuestions,
+    questions: Array.of(...textClozeQuestions, ...proofreadQuestions),
   },
 ];
 
