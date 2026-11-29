@@ -49,6 +49,7 @@ interface DashboardViewProps {
   dailyChallenge: DailyChallengeState;
   categoryStats: CategoryStatsMap;
   recentLevelUp?: boolean;
+  onUserUpdated?: (updatedUser: UserProfile) => void;
   onClaimDailyChallenge: () => void;
   onPracticeWeakSpot: (categoryId: string) => void;
   onStartBlitzDuel: (mode: BlitzModeId) => void;
@@ -215,6 +216,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   dailyChallenge,
   categoryStats,
   recentLevelUp = false,
+  onUserUpdated,
   onClaimDailyChallenge,
   onPracticeWeakSpot,
   onStartBlitzDuel,
@@ -471,14 +473,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </div>
  {/* Collectible Gifts Shelf (Telegram-style) */}
       <GiftsShelf
-        user={user}
-        onUpgradeGift={(uid) => {
-          const res = upgradeOwnedGift(user, uid);
-          if (res.error) return { ok: false, error: res.error };
-          window.dispatchEvent(new Event('storage'));
-          return { ok: true };
-        }}
-      />
+  user={user}
+  onUpgradeGift={(uid) => {
+    const res = upgradeOwnedGift(user, uid);
+    if (res.error) return { ok: false, error: res.error };
+    onUserUpdated?.(res.user);
+    return { ok: true };
+  }}
+/>
       {/* 4-column KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="p-4 rounded-xl bg-slate-900/70 backdrop-blur-md border border-slate-800/80">
