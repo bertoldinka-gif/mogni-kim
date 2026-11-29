@@ -800,21 +800,23 @@ export function getBlitzQuestionPool(
   grade: GradeLevel
 ): BlitzQuestion[] {
   const vocab = getVocabularyWordsForGrade(grade);
-  const fillLetterFromModules: FillLetterQuestion[] = egeTask10Questions.slice(0, 40);
+  const fillLetterFromModules: FillLetterQuestion[] = egeTask10Questions;
 
   if (mode === 'orthoepy') {
-    return shuffleQuestions([...orthoepyQuestions]);
+    return shuffleQuestions(Array.of(...orthoepyQuestions));
   }
   if (mode === 'paronyms') {
-    return shuffleQuestions([...paronymsQuestions]);
+    return shuffleQuestions(Array.of(...paronymsQuestions));
   }
   if (mode === 'vocabulary') {
-    return shuffleQuestions([...vocab, ...fillLetterFromModules.slice(0, 15)]);
+    return shuffleQuestions(Array.of(...vocab, ...fillLetterFromModules));
   }
-  return shuffleQuestions([
-    ...orthoepyQuestions,
-    ...paronymsQuestions,
-    ...vocab,
-    ...fillLetterFromModules.slice(0, 20),
-  ]);
+  return shuffleQuestions(
+    Array.of(
+      ...orthoepyQuestions,
+      ...paronymsQuestions,
+      ...vocab,
+      ...fillLetterFromModules
+    )
+  );
 }
