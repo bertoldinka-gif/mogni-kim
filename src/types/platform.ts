@@ -18,6 +18,7 @@ export type QuestionType =
   | 'matching'
   | 'open_essay'
   | 'text_cloze'
+  | 'proofread'
   | 'parsing'
   | 'ege_row_spelling'
   | 'ege_task14'
@@ -136,6 +137,23 @@ export interface TextClozeQuestion extends BaseQuestion {
   markupText: string;
   /** Optional OGE Task 7 final digit answer (e.g. '1479'), validated regardless of digit order */
   expectedDigits?: string;
+}
+export interface ProofreadErrorRule {
+  /** Ошибочное слово или сочетание в тексте (без знаков препинания по краям), например: "преехать" */
+  wrongWord: string;
+  /** Правильное написание (или несколько допустимых вариантов), например: ["приехать"] */
+  correctWords: string[];
+  /** Краткое пояснение конкретной ошибки для разбора */
+  explanation: string;
+}
+
+export interface ProofreadQuestion extends BaseQuestion {
+  type: 'proofread';
+  prompt: string;
+  /** Связный текст, в котором намеренно допущены ошибки */
+  textWithErrors: string;
+  /** Список всех ошибок в тексте и их правильных исправлений */
+  errors: ProofreadErrorRule[];
 }
 
 export type ParsingMode = 'phonetic' | 'morphological' | 'syntactic';
@@ -325,6 +343,7 @@ export type PlatformQuestion =
   | OpenEssayQuestion
   | TextClozeQuestion
   | ParsingQuestion
+  | ProofreadQuestion
   | EgeRowSpellingQuestion
   | EgeTask14Question
   | EgeTask15Question
