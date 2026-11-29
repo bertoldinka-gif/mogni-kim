@@ -311,152 +311,225 @@ export const ProofreadTextEngine: React.FC<ProofreadTextEngineProps> = ({
                 badgeStyle =
                   'bg-amber-500/20 border border-amber-500/50 text-amber-200 rounded-md px-1.5 py-0.5';
               } else {
-badgeStyle = 'px-0.5';
-}
-}
-return (
-);
-})}
-{!submitted && selectedToken && (
+                badgeStyle = 'px-0.5';
+              }
+            }
+            return (
+              <React.Fragment key={i}>
+                {tok.leadingPunct}
+                <span
+                  className={badgeStyle}
+                  onClick={() => handleOpenWordEditor(tok)}
+                >
+                  {userReplacement ?? tok.coreWord}
+                </span>
+                {tok.trailingPunct}
+              </React.Fragment>
+            );
+          })}
+        </div>
 
+        {!submitted && selectedToken && (
+          <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs sm:text-sm space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="font-medium text-slate-200">Правка слова</span>
+              <button
+                type="button"
+                onClick={() => setSelectedWordIdx(null)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white cursor-pointer"
+                aria-label="Закрыть"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs text-slate-400">
+              Исходное слово в тексте:{' '}
+              <span className="text-slate-200 font-medium">
+                {selectedToken.coreWord}
+              </span>
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                type="text"
+                autoFocus
+                value={draftInput}
+                onChange={(e) => setDraftInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleApplyWordEdit();
+                  } else if (e.key === 'Escape') {
+                    setSelectedWordIdx(null);
+                  }
+                }}
+                placeholder="Введите правильное слово..."
+                className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm text-white"
+              />
+              <button
+                type="button"
+                onClick={handleApplyWordEdit}
+                className="px-3 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-400/50 text-xs font-medium text-cyan-200 hover:bg-cyan-500/30 cursor-pointer"
+              >
+                Исправить
+              </button>
+              {edits[selectedToken.index] && (
+                <button
+                  type="button"
+                  onClick={() => handleRevertWordEdit(selectedToken.index)}
+                  className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 cursor-pointer"
+                >
+                  Вернуть исходное
+                </button>
+              )}
+            </div>
+          </div>
+        )}
 
+        {showHint && (
+          <div className="p-3.5 rounded-xl bg-amber-950/30 border border-amber-500/40 text-xs sm:text-sm text-amber-200 flex items-start gap-2">
+            <Lightbulb className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+            <span>{question.hint}</span>
+          </div>
+        )}
 
-Правка слова
+        {hintError && (
+          <div className="p-2.5 rounded-lg bg-rose-950/30 border border-rose-500/40 text-xs text-rose-300">
+            Для открытия подсказки нужно минимум 15 XP.
+          </div>
+        )}
 
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div className="flex items-center gap-2">
+            {canGoPrev && onPrev && (
+              <button
+                type="button"
+                onClick={onPrev}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                Назад
+              </button>
+            )}
+            {!submitted && (
+              <>
+                <button
+                  type="button"
+                  onClick={handleHintClick}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer"
+                >
+                  <Lightbulb className="w-3.5 h-3.5 text-amber-400" />
+                  {hintUnlocked ? 'Подсказка' : 'Подсказка (−15 XP)'}
+                </button>
+                {userEditsCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-800/60 hover:bg-slate-700 text-xs text-slate-400 cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    Сбросить
+                  </button>
+                )}
+              </>
+            )}
+          </div>
 
-Исходное слово в тексте:{' '}
-{selectedToken.coreWord}
+          {!submitted ? (
+            <button
+              type="button"
+              onClick={handleCheck}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-cyan-500/20 border border-cyan-400/50 text-sm font-semibold text-cyan-200 hover:bg-cyan-500/30 cursor-pointer"
+            >
+              <CheckCircle2 className="w-4 h-4" />
+              Проверить текст
+            </button>
+          ) : (
+            <div className="flex items-center gap-2">
+              {isReviewMode && onMarkLearned && !markedLearned && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMarkedLearned(true);
+                    onMarkLearned(question.id);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-xs font-medium text-emerald-300 cursor-pointer"
+                >
+                  <BookmarkCheck className="w-3.5 h-3.5" />
+                  Усвоено
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onNext}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-cyan-500/20 border border-cyan-400/50 text-sm font-semibold text-cyan-200 hover:bg-cyan-500/30 cursor-pointer"
+              >
+                {isLastQuestion ? 'Завершить сессию' : 'Следующее задание'}
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
 
-<input
-type="text"
-autoFocus
-value={draftInput}
-onChange={(e) => setDraftInput(e.target.value)}
-onKeyDown={(e) => {
-if (e.key === 'Enter') {
-e.preventDefault();
-handleApplyWordEdit();
-} else if (e.key === 'Escape') {
-setSelectedWordIdx(null);
-}
-}}
-placeholder="Введите правильное слово..."
-className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm text-white"
-/>
+      {submitted && (
+        <div
+          className={`p-5 rounded-2xl border space-y-4 ${
+            isCorrectAnswer
+              ? 'bg-emerald-950/30 border-emerald-500/40'
+              : 'bg-rose-950/30 border-rose-500/40'
+          }`}
+        >
+          <div className="flex items-center gap-2">
+            {isCorrectAnswer ? (
+              <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+            ) : (
+              <XCircle className="w-5 h-5 text-rose-400 shrink-0" />
+            )}
+            <p className="text-sm font-medium text-slate-100">
+              {isCorrectAnswer
+                ? 'Безупречная корректура! Все ошибки найдены и исправлены.'
+                : 'В тексте остались неточности — разберём каждую ошибку:'}
+            </p>
+          </div>
 
-Исправить
+          <div className="space-y-2">
+            {question.errors.map((err, idx) => (
+              <div
+                key={idx}
+                className="p-3 rounded-xl bg-slate-900/70 border border-slate-800 text-xs sm:text-sm space-y-1"
+              >
+                <p className="text-slate-200">
+                  <span className="text-rose-300 font-medium line-through">
+                    {err.wrongWord}
+                  </span>
+                  <span className="text-slate-500 mx-1.5">→</span>
+                  <span className="text-emerald-300 font-semibold">
+                    {err.correctWords[0]}
+                  </span>
+                </p>
+                <p className="text-slate-400">{err.explanation}</p>
+              </div>
+            ))}
+          </div>
 
-{edits[selectedToken.index] && (
-<button
-type="button"
-onClick={() => handleRevertWordEdit(selectedToken.index)}
-className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 cursor-pointer"
->
-Вернуть исходное
+          <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs sm:text-sm space-y-1">
+            <p className="font-medium text-slate-200 flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
+              {question.ruleTitle}
+            </p>
+            <p className="text-slate-300 leading-relaxed">{question.ruleExplanation}</p>
+          </div>
 
-)}
-<button
-type="button"
-onClick={() => setSelectedWordIdx(null)}
-className="p-1.5 rounded-lg text-slate-400 hover:text-white cursor-pointer"
-aria-label="Закрыть"
->
-
-
-
-
-)}
-{showHint && (
-
-
-{question.hint}
-
-)}
-{hintError && (
-
-Для открытия подсказки нужно минимум 15 XP.
-
-)}
-{canGoPrev && onPrev && (
-
-
-Назад
-
-)}
-{!submitted && (
-<>
-
-
-{hintUnlocked ? 'Подсказка' : 'Подсказка (−15 XP)'}
-{userEditsCount > 0 && (
-
-
-Сбросить
-
-)}
-</>
-)}
-{!submitted ? (
-
-
-Проверить текст
-
-) : (
-
-{isReviewMode && onMarkLearned && !markedLearned && (
-<button
-type="button"
-onClick={() => {
-setMarkedLearned(true);
-onMarkLearned(question.id);
-}}
-className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-xs font-medium text-emerald-300 cursor-pointer"
->
-
-Усвоено
-
-)}
-{isLastQuestion ? 'Завершить сессию' : 'Следующее задание'}
-
-
-
-)}
-
-{submitted && (
-<div
-className={p-5 rounded-2xl border space-y-4 ${ isCorrectAnswer ? 'bg-emerald-950/30 border-emerald-500/40' : 'bg-rose-950/30 border-rose-500/40' }}
->
-
-{isCorrectAnswer ? (
-
-) : (
-
-)}
-
-{isCorrectAnswer
-? 'Безупречная корректура! Все ошибки найдены и исправлены.'
-: 'В тексте остались неточности — разберём каждую ошибку:'}
-
-{question.errors.map((err, idx) => (
-
-
-
-{err.wrongWord}
-
-→
-
-{err.correctWords.join(' / ')}
-
-{err.explanation}
-))}
-{question.ruleTitle}
-{question.ruleExplanation}
-{activeMentor && mentorQuote && (
-
-«{mentorQuote}»
-)}
-
-)}
-
-);
+          {activeMentor && mentorQuote && (
+            <div className="flex items-start gap-3">
+              <MentorAvatar mentor={activeMentor} size="sm" />
+              <p className="text-xs text-slate-400 italic leading-relaxed">
+                «{mentorQuote}»
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
 };
