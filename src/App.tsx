@@ -25,6 +25,7 @@ import {
   buildMockTestQuestions,
   filterQuestionsByDifficulty,
   getAnalyticsCategoryTarget,
+  getDictationQuestionsForGrade,
   getModuleTargetForKimTask,
   getModulesForGrade,
   resolveAnalyticsCategoryKey,
@@ -424,14 +425,19 @@ export default function App() {
     };
   };
 
-  const handleStartSprint = (sprint: SprintModule) => {
+    const handleStartSprint = (sprint: SprintModule) => {
     const currentUser = getActiveUser() ?? user;
     if (!currentUser) return;
+    const pool =
+      sprint.id === 'dictation'
+        ? getDictationQuestionsForGrade(currentUser.grade)
+        : sprint.questions;
     const { questions, cycleResetNotice, updatedUser } = selectUnseenBatch(
-      sprint.questions,
+      pool,
       sprint.sessionSize,
       currentUser
     );
+
     if (updatedUser !== currentUser) {
       setUser(updatedUser);
     }
