@@ -947,7 +947,8 @@ export default function App() {
             />
           ) : activeSection === 'dashboard' ? (
             <DashboardView
-              user={user}
+  user={user}
+  onUserUpdated={setUser}
               mistakes={mistakes}
               dailyChallenge={dailyChallenge ?? getDailyChallenge(user.nickname)}
               categoryStats={categoryStats ?? getCategoryStats(user.nickname)}
