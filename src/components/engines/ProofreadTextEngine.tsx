@@ -63,9 +63,9 @@ function tokenizeText(text: string): TextToken[] {
       };
     }
     const match = part.match(/^([«„"(\[—–-]*)(.*?)([»“")\].,!?:;…—–-]*)$/);
-    const leadingPunct = match ? match[1] : '';
-    const coreWord = match ? match[2] : part;
-    const trailingPunct = match ? match[3] : '';
+    const leadingPunct = match ? (match ?? '') : '';
+    const coreWord = match ? (match ?? part) : part;
+    const trailingPunct = match ? (match ?? '') : '';
     const isWord = /[а-яА-ЯёЁa-zA-Z0-9]/.test(coreWord);
     const idx = isWord ? wordCounter++ : -1;
     return {
@@ -311,7 +311,7 @@ export const ProofreadTextEngine: React.FC<ProofreadTextEngineProps> = ({
                 badgeStyle =
                   'bg-amber-500/20 border border-amber-500/50 text-amber-200 rounded-md px-1.5 py-0.5';
               } else {
-                badgeStyle = 'px-0.5';
+badgeStyle = 'px-0.5';
 }
 }
 return (
