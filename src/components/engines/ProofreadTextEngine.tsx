@@ -63,9 +63,9 @@ function tokenizeText(text: string): TextToken[] {
       };
     }
     const match = part.match(/^([«„"(\[—–-]*)(.*?)([»“")\].,!?:;…—–-]*)$/);
-    const leadingPunct = match ? (match ?? '') : '';
-    const coreWord = match ? (match ?? part) : part;
-    const trailingPunct = match ? (match ?? '') : '';
+    const leadingPunct = match ? (match[1] ?? '') : '';
+    const coreWord = match ? (match[2] ?? part) : part;
+    const trailingPunct = match ? (match[3] ?? '') : '';
     const isWord = /[а-яА-ЯёЁa-zA-Z0-9]/.test(coreWord);
     const idx = isWord ? wordCounter++ : -1;
     return {
