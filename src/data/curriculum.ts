@@ -25,7 +25,11 @@ import { ogeModules } from './oge/ogeTasks';
 import { egeModules } from './ege/egeOtherTasks';
 import { egeTask10Questions } from './ege/egeTask10';
 import { textClozeQuestions } from './textClozeData';
-import { proofreadQuestions } from './proofreadTasks';
+import {
+  proofreadQuestions,
+  proofreadQuestions2to4,
+  proofreadQuestions5to6,
+} from './proofreadTasks';
 
 export const GRADE_LABELS: Record<GradeLevel, string> = {
   grades_2_4: '2–4 классы',
@@ -792,6 +796,18 @@ export function getModuleTargetForKimTask(
   }
 
   return modules.find((m) => m.id === `ege-${taskNumber}`) ?? null;
+}
+
+ export function getDictationQuestionsForGrade(
+  grade: GradeLevel
+): (TextClozeQuestion | ProofreadQuestion)[] {
+  if (grade === 'grades_2_4') {
+    return Array.of(...proofreadQuestions2to4);
+  }
+  if (grade === 'grades_5_6') {
+    return Array.of(...proofreadQuestions5to6, ...proofreadQuestions2to4);
+  }
+  return Array.of(...textClozeQuestions, ...proofreadQuestions);
 }
 
 export type BlitzQuestion = QuizQuestion | FillLetterQuestion;
