@@ -99,7 +99,6 @@ export const ProofreadTextEngine: React.FC<ProofreadTextEngineProps> = ({
     [question.textWithErrors]
   );
 
-  // Сопоставляем ошибки из question.errors с индексами слов в тексте
   const errorMapByTokenIndex = useMemo(() => {
     const map = new Map<
       number,
@@ -199,7 +198,6 @@ export const ProofreadTextEngine: React.FC<ProofreadTextEngineProps> = ({
       }
     }
 
-    // Проверяем, не исправил ли ученик лишние слова, в которых ошибки не было
     let hasFalseEdits = false;
     for (const editedIdxStr of Object.keys(edits)) {
       const idx = Number(editedIdxStr);
@@ -249,7 +247,6 @@ export const ProofreadTextEngine: React.FC<ProofreadTextEngineProps> = ({
 
   return (
     <div className="space-y-5">
-      {/* Header & Instructions */}
       <div className="p-5 sm:p-6 rounded-2xl bg-slate-900/75 backdrop-blur-md border border-slate-800/80 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
@@ -279,7 +276,6 @@ export const ProofreadTextEngine: React.FC<ProofreadTextEngineProps> = ({
           </span>
         </p>
 
-        {/* Interactive Text Box */}
         <div className="p-4 sm:p-5 rounded-xl bg-[#080B14]/90 border border-slate-800 text-base sm:text-[17px] leading-9 text-slate-100 select-none">
           {tokens.map((tok, i) => {
             if (!tok.isWord) {
@@ -311,17 +307,16 @@ export const ProofreadTextEngine: React.FC<ProofreadTextEngineProps> = ({
                 badgeStyle = fixedRight
                   ? 'bg-emerald-500/20 border border-emerald-500/50 text-emerald-200 font-semibold rounded-md px-1.5 py-0.5'
                   : 'bg-rose-500/20 border border-rose-500/50 text-rose-200 font-semibold rounded-md px-1.5 py-0.5';
-} else if (userReplacement) {
-badgeStyle =
-'bg-amber-500/20 border border-amber-500/50 text-amber-200 rounded-md px-1.5 py-0.5';
-} else {
-badgeStyle = 'px-0.5';
+              } else if (userReplacement) {
+                badgeStyle =
+                  'bg-amber-500/20 border border-amber-500/50 text-amber-200 rounded-md px-1.5 py-0.5';
+              } else {
+                badgeStyle = 'px-0.5';
 }
 }
 return (
 );
 })}
-{/* Inline Word Editor Drawer */}
 {!submitted && selectedToken && (
 
 
@@ -371,7 +366,6 @@ aria-label="Закрыть"
 
 
 )}
-{/* Hint Box */}
 {showHint && (
 
 
@@ -383,9 +377,6 @@ aria-label="Закрыть"
 Для открытия подсказки нужно минимум 15 XP.
 
 )}
-{/* Action Bar */}
-
-
 {canGoPrev && onPrev && (
 
 
@@ -431,7 +422,6 @@ className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-50
 
 )}
 
-{/* Feedback & Detailed Rule Breakdown */}
 {submitted && (
 <div
 className={p-5 rounded-2xl border space-y-4 ${ isCorrectAnswer ? 'bg-emerald-950/30 border-emerald-500/40' : 'bg-rose-950/30 border-rose-500/40' }}
