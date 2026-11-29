@@ -857,7 +857,7 @@ export const TrainerSession: React.FC<TrainerSessionProps> = ({
           onNext={handleNext}
           onMarkLearned={handleReviewMarkLearned}
         />
-      ) : currentQuestion.type === 'open_essay' ? (
+            ) : currentQuestion.type === 'open_essay' ? (
         <OpenEssayEngine
           key={`${currentQuestion.id}-${currentIndex}`}
           question={currentQuestion}
@@ -875,7 +875,24 @@ export const TrainerSession: React.FC<TrainerSessionProps> = ({
           onNext={handleNext}
           onMarkLearned={handleReviewMarkLearned}
         />
-           ) : currentQuestion.type === 'proofread' ? (
+      ) : currentQuestion.type === 'text_cloze' ? (
+        <TextClozeEngine
+          key={`${currentQuestion.id}-${currentIndex}`}
+          question={currentQuestion}
+          isReviewMode={session.isReviewMode}
+          isLastQuestion={currentIndex + 1 >= total}
+          canGoPrev={currentIndex > 0}
+          savedState={savedStates[currentIndex] as SavedQuestionState<{ values: string[]; digitsInput: string }> | undefined}
+          comboStreak={comboStreak}
+          activeMentor={activeMentor}
+          userXp={userXp}
+          onRequestHint={handleSpendHintXp}
+          onAnswered={handleAnswered}
+          onPrev={handlePrev}
+          onNext={handleNext}
+          onMarkLearned={handleReviewMarkLearned}
+        />
+      ) : currentQuestion.type === 'proofread' ? (
         <ProofreadTextEngine
           key={`${currentQuestion.id}-${currentIndex}`}
           question={currentQuestion}
