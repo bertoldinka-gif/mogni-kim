@@ -137,6 +137,24 @@ export const OpenEssayEngine: React.FC<OpenEssayEngineProps> = ({
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(95);
 
+    const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.playbackRate = playbackRate;
+  }, [playbackRate]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (isPlaying) {
+      audio.play().catch(() => setIsPlaying(false));
+    } else {
+      audio.pause();
+    }
+  }, [isPlaying]);
+
   const [submitted, setSubmitted] = useState(() => Boolean(savedState));
   const [isGrading, setIsGrading] = useState(false);
   const [gradingReport, setGradingReport] = useState<AiGradingReport | null>(
@@ -221,8 +239,12 @@ export const OpenEssayEngine: React.FC<OpenEssayEngineProps> = ({
   // ==== HANDLERS ====
   const togglePlay = () => setIsPlaying((v) => !v);
 
-  const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setCurrentTime(Number(e.target.value));
+    const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const nextTime = Number(e.target.value);
+    setCurrentTime(nextTime);
+    if (audioRef.current) {
+      audioRef.current.currentTime = nextTime;
+    }
   };
 
   const handleClearDraft = () => {
@@ -616,8 +638,24 @@ export const OpenEssayEngine: React.FC<OpenEssayEngineProps> = ({
         </div>
 
         {/* Built-in Dark Audio Player for OGE Изложение */}
-        {question.hasAudio && (
+                    {question.hasAudio && (
           <div className="p-3.5 sm:p-4 rounded-xl bg-[#080B14]/90 border border-slate-800/90 space-y-3">
+            {question.audioUrl && (
+              <audio
+                ref={audioRef}
+                src={question.audioUrl}
+                preload="metadata"
+                onLoadedMetadata={(e) => {
+                  const d = e.currentTarget.duration;
+                  if (Number.isFinite(d) && d > 0) setDuration(d);
+                }}
+                onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+                onEnded={() => {
+                  setIsPlaying(false);
+                  setCurrentTime(0);
+                }}
+              />
+            )}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <div className="w-8 h-8 rounded-lg bg-violet-500/15 border border-violet-500/30 text-violet-300 flex items-center justify-center shrink-0">
