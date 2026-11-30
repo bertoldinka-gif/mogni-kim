@@ -234,6 +234,478 @@ export const phoneticParsingQuestions: PhoneticParsingQuestion[] = [
       'В слове «день» 4 буквы, но 3 звука (1 слог): мягкий знак (ь) звука не обозначает, а лишь указывает на мягкость предшествующего согласного [н\']. Буква «е» смягчает [д\'] и даёт один ударный звук [э́].',
     hint: 'Мягкий знак звука не обозначает — выберите 0 в столбце «Кол-во звуков».',
   },
+    {
+    id: 'parse-phon-4',
+    type: 'parsing',
+    mode: 'phonetic',
+    difficulty: 'hard',
+    topicTag: 'Фонетический разбор · 5–6 классы',
+    prompt: 'Выполните фонетический разбор слова «едва»:',
+    displayWord: 'едва',
+    fullWord: 'едва',
+    expectedSyllableCount: 2,
+    expectedSyllableDivision: 'е-два',
+    expectedLetterCount: 4,
+    expectedSoundCount: 5,
+    letterRows: [
+      {
+        letter: 'е',
+        soundCount: 2,
+        sounds: [
+          {
+            expectedSound: "й'",
+            soundType: 'consonant',
+            voicing: 'voiced_unpaired',
+            hardness: 'soft_unpaired',
+          },
+          {
+            expectedSound: 'и',
+            soundType: 'vowel',
+            stress: 'unstressed',
+          },
+        ],
+      },
+      {
+        letter: 'д',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: 'д',
+            soundType: 'consonant',
+            voicing: 'voiced_paired',
+            hardness: 'hard_paired',
+          },
+        ],
+      },
+      {
+        letter: 'в',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: 'в',
+            soundType: 'consonant',
+            voicing: 'voiced_paired',
+            hardness: 'hard_paired',
+          },
+        ],
+      },
+      {
+        letter: 'а',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: 'а\u0301',
+            soundType: 'vowel',
+            stress: 'stressed',
+          },
+        ],
+      },
+    ],
+    ruleTitle: 'Фонетический разбор слова «едва»',
+    ruleExplanation:
+      'В слове «едва» 4 буквы, но 5 звуков (2 слога: е-два́). Буква «е» стоит в начале слова, поэтому обозначает два звука — [й\'] и безударный гласный [и] (редукция безударного гласного после мягкого согласного).',
+    hint: 'Буква «е» в начале слова обозначает 2 звука, а в безударном положении вместо [э] произносится [и].',
+  },
+  {
+    id: 'parse-phon-5',
+    type: 'parsing',
+    mode: 'phonetic',
+    difficulty: 'hard',
+    topicTag: 'Фонетический разбор · 5–6 классы',
+    prompt: 'Выполните фонетический разбор слова «листья»:',
+    displayWord: 'листья',
+    fullWord: 'листья',
+    expectedSyllableCount: 2,
+    expectedSyllableDivision: 'ли-стья',
+    expectedLetterCount: 6,
+    expectedSoundCount: 6,
+    letterRows: [
+      {
+        letter: 'л',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: "л'",
+            soundType: 'consonant',
+            voicing: 'voiced_unpaired',
+            hardness: 'soft_paired',
+          },
+        ],
+      },
+      {
+        letter: 'и',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: 'и\u0301',
+            soundType: 'vowel',
+            stress: 'stressed',
+          },
+        ],
+      },
+      {
+        letter: 'с',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: "с'",
+            soundType: 'consonant',
+            voicing: 'voiceless_paired',
+            hardness: 'soft_paired',
+          },
+        ],
+      },
+      {
+        letter: 'т',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: "т'",
+            soundType: 'consonant',
+            voicing: 'voiceless_paired',
+            hardness: 'soft_paired',
+          },
+        ],
+      },
+      {
+        letter: 'ь',
+        soundCount: 0,
+        sounds: [],
+      },
+      {
+        letter: 'я',
+        soundCount: 2,
+        sounds: [
+          {
+            expectedSound: "й'",
+            soundType: 'consonant',
+            voicing: 'voiced_unpaired',
+            hardness: 'soft_unpaired',
+          },
+          {
+            expectedSound: 'а',
+            soundType: 'vowel',
+            stress: 'unstressed',
+          },
+        ],
+      },
+    ],
+    ruleTitle: 'Фонетический разбор слова «листья»',
+    ruleExplanation:
+      'В слове «листья» 6 букв и 6 звуков (2 слога: ли́-стья): разделительный «ь» звука не даёт (0 звуков), зато буква «я» после «ь» обозначает два звука — [й\'] и [а]. Согласный [с\'] смягчается под влиянием последующего мягкого [т\'].',
+    hint: 'Разделительный «ь» даёт 0 звуков, а «я» после него распадается на 2 звука: [й\'] и [а].',
+  },
+  {
+    id: 'parse-phon-6',
+    type: 'parsing',
+    mode: 'phonetic',
+    difficulty: 'hard',
+    topicTag: 'Фонетический разбор · 5–6 классы',
+    prompt: 'Выполните фонетический разбор слова «чайки»:',
+    displayWord: 'чайки',
+    fullWord: 'чайки',
+    expectedSyllableCount: 2,
+    expectedSyllableDivision: 'чай-ки',
+    expectedLetterCount: 5,
+    expectedSoundCount: 5,
+    letterRows: [
+      {
+        letter: 'ч',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: "ч'",
+            soundType: 'consonant',
+            voicing: 'voiceless_unpaired',
+            hardness: 'soft_unpaired',
+          },
+        ],
+      },
+      {
+        letter: 'а',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: 'а\u0301',
+            soundType: 'vowel',
+            stress: 'stressed',
+          },
+        ],
+      },
+      {
+        letter: 'й',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: "й'",
+            soundType: 'consonant',
+            voicing: 'voiced_unpaired',
+            hardness: 'soft_unpaired',
+          },
+        ],
+      },
+      {
+        letter: 'к',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: "к'",
+            soundType: 'consonant',
+            voicing: 'voiceless_paired',
+            hardness: 'soft_paired',
+          },
+        ],
+      },
+      {
+        letter: 'и',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: 'и',
+            soundType: 'vowel',
+            stress: 'unstressed',
+          },
+        ],
+      },
+    ],
+    ruleTitle: 'Фонетический разбор слова «чайки»',
+    ruleExplanation:
+      'В слове «чайки» 5 букв и 5 звуков (2 слога: ча́й-ки). Согласные [ч\'] и [й\'] всегда мягкие и непарные по твёрдости-мягкости; [к\'] мягкий парный перед гласным [и].',
+    hint: 'Не забудьте, что [ч\'] и [й\'] — непарные по мягкости согласные.',
+  },
+  {
+    id: 'parse-phon-7',
+    type: 'parsing',
+    mode: 'phonetic',
+    difficulty: 'hard',
+    topicTag: 'Фонетический разбор · 5–6 классы',
+    prompt: 'Выполните фонетический разбор слова «поёт»:',
+    displayWord: 'поёт',
+    fullWord: 'поёт',
+    expectedSyllableCount: 2,
+    expectedSyllableDivision: 'по-ёт',
+    expectedLetterCount: 4,
+    expectedSoundCount: 5,
+    letterRows: [
+      {
+        letter: 'п',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: 'п',
+            soundType: 'consonant',
+            voicing: 'voiceless_paired',
+            hardness: 'hard_paired',
+          },
+        ],
+      },
+      {
+        letter: 'о',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: 'а',
+            soundType: 'vowel',
+            stress: 'unstressed',
+          },
+        ],
+      },
+      {
+        letter: 'ё',
+        soundCount: 2,
+        sounds: [
+          {
+            expectedSound: "й'",
+            soundType: 'consonant',
+            voicing: 'voiced_unpaired',
+            hardness: 'soft_unpaired',
+          },
+          {
+            expectedSound: 'о\u0301',
+            soundType: 'vowel',
+            stress: 'stressed',
+          },
+        ],
+      },
+      {
+        letter: 'т',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: 'т',
+            soundType: 'consonant',
+            voicing: 'voiceless_paired',
+            hardness: 'hard_paired',
+          },
+        ],
+      },
+    ],
+    ruleTitle: 'Фонетический разбор слова «поёт»',
+    ruleExplanation:
+      'В слове «поёт» 4 буквы, но 5 звуков (2 слога: по-ёт). Безударная «о» в первом предударном слоге произносится как [а], а ударная «ё» после гласной обозначает два звука — [й\'] и [о́].',
+    hint: 'Буква «ё» стоит после гласной, поэтому даёт 2 звука ([й\'] и [о́]), а безударная «о» звучит как [а].',
+  },
+  {
+    id: 'parse-phon-8',
+    type: 'parsing',
+    mode: 'phonetic',
+    difficulty: 'hard',
+    topicTag: 'Фонетический разбор · 5–6 классы',
+    prompt: 'Выполните фонетический разбор слова «свою»:',
+    displayWord: 'свою',
+    fullWord: 'свою',
+    expectedSyllableCount: 2,
+    expectedSyllableDivision: 'сво-ю',
+    expectedLetterCount: 4,
+    expectedSoundCount: 5,
+    letterRows: [
+      {
+        letter: 'с',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: 'с',
+            soundType: 'consonant',
+            voicing: 'voiceless_paired',
+            hardness: 'hard_paired',
+          },
+        ],
+      },
+      {
+        letter: 'в',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: 'в',
+            soundType: 'consonant',
+            voicing: 'voiced_paired',
+            hardness: 'hard_paired',
+          },
+        ],
+      },
+      {
+        letter: 'о',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: 'а',
+            soundType: 'vowel',
+            stress: 'unstressed',
+          },
+        ],
+      },
+      {
+        letter: 'ю',
+        soundCount: 2,
+        sounds: [
+          {
+            expectedSound: "й'",
+            soundType: 'consonant',
+            voicing: 'voiced_unpaired',
+            hardness: 'soft_unpaired',
+          },
+          {
+            expectedSound: 'у\u0301',
+            soundType: 'vowel',
+            stress: 'stressed',
+          },
+        ],
+      },
+    ],
+    ruleTitle: 'Фонетический разбор слова «свою»',
+    ruleExplanation:
+      'В слове «свою» 4 буквы, но 5 звуков (2 слога: сво-ю́). В первом предударном слоге после твёрдого [в] на месте буквы «о» произносится звук [а], а ударная «ю» после гласной обозначает [й\'] и [у́].',
+    hint: 'Проверьте позицию буквы «ю» (после гласной — 2 звука) и безударную гласную «о».',
+  },
+  {
+id: 'parse-phon-9',
+type: 'parsing',
+mode: 'phonetic',
+difficulty: 'hard',
+topicTag: 'Фонетический разбор · 5–6 классы',
+prompt: 'Выполните фонетический разбор слова «яркую»:',
+displayWord: 'яркую',
+fullWord: 'яркую',
+expectedSyllableCount: 3,
+expectedSyllableDivision: 'яр-ку-ю',
+expectedLetterCount: 5,
+expectedSoundCount: 7,
+letterRows: [
+{
+letter: 'я',
+soundCount: 2,
+sounds: [
+{
+expectedSound: "й'",
+soundType: 'consonant',
+voicing: 'voiced_unpaired',
+hardness: 'soft_unpaired',
+},
+{
+expectedSound: 'а\u0301',
+soundType: 'vowel',
+stress: 'stressed',
+},
+],
+},
+{
+letter: 'р',
+soundCount: 1,
+sounds: [
+{
+expectedSound: 'р',
+soundType: 'consonant',
+voicing: 'voiced_unpaired',
+hardness: 'hard_paired',
+},
+],
+},
+{
+letter: 'к',
+soundCount: 1,
+sounds: [
+{
+expectedSound: 'к',
+soundType: 'consonant',
+voicing: 'voiceless_paired',
+hardness: 'hard_paired',
+},
+],
+},
+{
+letter: 'у',
+soundCount: 1,
+sounds: [
+{
+expectedSound: 'у',
+soundType: 'vowel',
+stress: 'unstressed',
+},
+],
+},
+{
+letter: 'ю',
+soundCount: 2,
+sounds: [
+{
+expectedSound: "й'",
+soundType: 'consonant',
+voicing: 'voiced_unpaired',
+hardness: 'soft_unpaired',
+},
+{
+expectedSound: 'у',
+soundType: 'vowel',
+stress: 'unstressed',
+},
+],
+},
+],
+ruleTitle: 'Фонетический разбор слова «яркую»',
+ruleExplanation:
+'В слове «яркую» 5 букв, но 7 звуков (3 слога: я́р-ку-ю)! Сразу две гласные буквы обозначают по два звука: «я» в начале слова ([й'] + [а́]) и «ю» после гласной ([й'] + [у]).',
+hint: 'В этом слове сразу две йотированные гласные в сильной позиции (в начале слова и после гласной).',
+},
 ];
 
 export const morphologicalParsingQuestions: MorphologicalParsingQuestion[] = [
@@ -463,5 +935,163 @@ export const syntacticParsingQuestions: SyntacticParsingQuestion[] = [
     ruleExplanation:
       'Две грамматические основы: «земляника зреет» и «птицы поют» — предложение сложное (ССП, с общим второстепенным членом «на поляне»). Предлог «на» и союз «и» — служебные части речи, они не являются членами предложения и не подчёркиваются.',
     hint: 'Найдите обе основы и не подчёркивайте предлог «на» и сочинительный союз «и».',
+  },
+    {
+    id: 'parse-synt-4',
+    type: 'parsing',
+    mode: 'syntactic',
+    difficulty: 'hard',
+    topicTag: 'Синтаксический разбор · 5–6 классы',
+    prompt:
+      'Разберите предложение по членам (не подчёркивайте предлоги, союзы и обращения) и отметьте характеристики:',
+    sentence: 'Ребята, берегите природу родного края!',
+    tokens: [
+      { word: 'Ребята', trailingPunct: ',', expectedRole: 'none' },
+      { word: 'берегите', expectedRole: 'predicate' },
+      { word: 'природу', expectedRole: 'object' },
+      { word: 'родного', expectedRole: 'attribute' },
+      { word: 'края', trailingPunct: '!', expectedRole: 'attribute', acceptableRoles: ['attribute', 'object'] },
+    ],
+    expectedCharacteristics: [
+      'Побудительное',
+      'Восклицательное',
+      'Простое',
+      'Односоставное',
+      'Распространённое',
+    ],
+    ruleTitle: 'Синтаксический разбор предложения с обращением',
+    ruleExplanation:
+      'Грамматическая основа состоит только из сказуемого «берегите» (односоставное определённо-личное предложение). Слово «ребята» — это обращение, оно не является членом предложения и не подчёркивается.',
+    hint: 'Обращение «ребята» не является членом предложения, а подлежащего здесь нет.',
+  },
+  {
+    id: 'parse-synt-5',
+    type: 'parsing',
+    mode: 'syntactic',
+    difficulty: 'hard',
+    topicTag: 'Синтаксический разбор · 5–6 классы',
+    prompt:
+      'Разберите предложение по членам (не подчёркивайте предлоги и союзы) и отметьте характеристики:',
+    sentence: 'Тёплый ветер разогнал тучи, и над лесом засияло яркое солнце.',
+    tokens: [
+      { word: 'Тёплый', expectedRole: 'attribute' },
+      { word: 'ветер', expectedRole: 'subject' },
+      { word: 'разогнал', expectedRole: 'predicate' },
+      { word: 'тучи', trailingPunct: ',', expectedRole: 'object' },
+      { word: 'и', expectedRole: 'none' },
+      { word: 'над', expectedRole: 'none' },
+      { word: 'лесом', expectedRole: 'adverbial' },
+      { word: 'засияло', expectedRole: 'predicate' },
+      { word: 'яркое', expectedRole: 'attribute' },
+      { word: 'солнце', trailingPunct: '.', expectedRole: 'subject' },
+    ],
+    expectedCharacteristics: [
+      'Повествовательное',
+      'Невосклицательное',
+      'Сложное',
+      'Двусоставное',
+      'Распространённое',
+    ],
+    ruleTitle: 'Синтаксический разбор сложносочинённого предложения (ССП)',
+    ruleExplanation:
+      'В предложении две грамматические основы: «ветер разогнал» и «солнце засияло», соединённые сочинительным союзом «и». Союз «и» и предлог «над» не подчёркиваются.',
+    hint: 'Выделите две грамматические основы до и после запятой с союзом «и».',
+  },
+  {
+    id: 'parse-synt-6',
+    type: 'parsing',
+    mode: 'syntactic',
+    difficulty: 'hard',
+    topicTag: 'Синтаксический разбор · 5–6 классы',
+    prompt:
+      'Разберите предложение по членам (не подчёркивайте предлоги и союзы) и отметьте характеристики:',
+    sentence: 'Осенью перелётные птицы покидают леса и улетают в тёплые страны.',
+    tokens: [
+      { word: 'Осенью', expectedRole: 'adverbial' },
+      { word: 'перелётные', expectedRole: 'attribute' },
+      { word: 'птицы', expectedRole: 'subject' },
+      { word: 'покидают', expectedRole: 'predicate' },
+      { word: 'леса', expectedRole: 'object' },
+      { word: 'и', expectedRole: 'none' },
+      { word: 'улетают', expectedRole: 'predicate' },
+      { word: 'в', expectedRole: 'none' },
+      { word: 'тёплые', expectedRole: 'attribute' },
+      { word: 'страны', trailingPunct: '.', expectedRole: 'adverbial' },
+    ],
+    expectedCharacteristics: [
+      'Повествовательное',
+      'Невосклицательное',
+      'Простое',
+      'Двусоставное',
+      'Распространённое',
+    ],
+    ruleTitle: 'Простое предложение с однородными сказуемыми',
+    ruleExplanation:
+      'Здесь одна грамматическая основа с однородными сказуемыми: «птицы покидают и улетают» — поэтому предложение простое, а не сложное. «Осенью» (когда?) и «в страны» (куда?) — обстоятельства.',
+    hint: 'Проверьте, одно ли подлежащее совершает оба действия («покидают» и «улетают»).',
+  },
+  {
+    id: 'parse-synt-7',
+    type: 'parsing',
+    mode: 'syntactic',
+    difficulty: 'hard',
+    topicTag: 'Синтаксический разбор · 5–6 классы',
+    prompt:
+      'Разберите предложение по членам (не подчёркивайте предлоги и союзы) и отметьте характеристики:',
+    sentence: 'Мы вернулись домой, когда над рекой опустился густой туман.',
+    tokens: [
+      { word: 'Мы', expectedRole: 'subject' },
+      { word: 'вернулись', expectedRole: 'predicate' },
+      { word: 'домой', trailingPunct: ',', expectedRole: 'adverbial' },
+      { word: 'когда', expectedRole: 'none' },
+      { word: 'над', expectedRole: 'none' },
+      { word: 'рекой', expectedRole: 'adverbial' },
+      { word: 'опустился', expectedRole: 'predicate' },
+      { word: 'густой', expectedRole: 'attribute' },
+      { word: 'туман', trailingPunct: '.', expectedRole: 'subject' },
+    ],
+    expectedCharacteristics: [
+      'Повествовательное',
+      'Невосклицательное',
+      'Сложное',
+      'Двусоставное',
+      'Распространённое',
+    ],
+    ruleTitle: 'Синтаксический разбор сложноподчинённого предложения (СПП)',
+    ruleExplanation:
+      'Предложение сложное: главная часть «Мы вернулись домой» и придаточная «когда над рекой опустился густой туман» связаны подчинительным союзом «когда» (не подчёркивается).',
+    hint: 'Найдите главную и придаточную основы; подчинительный союз «когда» не подчёркивается.',
+  },
+  {
+    id: 'parse-synt-8',
+    type: 'parsing',
+    mode: 'syntactic',
+    difficulty: 'hard',
+    topicTag: 'Синтаксический разбор · 5–6 классы',
+    prompt:
+      'Разберите предложение по членам (не подчёркивайте предлоги и частицы) и отметьте характеристики:',
+    sentence: 'Неужели ты прочитал эту увлекательную книгу за один вечер?',
+    tokens: [
+      { word: 'Неужели', expectedRole: 'none' },
+      { word: 'ты', expectedRole: 'subject' },
+      { word: 'прочитал', expectedRole: 'predicate' },
+      { word: 'эту', expectedRole: 'attribute' },
+      { word: 'увлекательную', expectedRole: 'attribute' },
+      { word: 'книгу', expectedRole: 'object' },
+      { word: 'за', expectedRole: 'none' },
+      { word: 'один', expectedRole: 'attribute', acceptableRoles: ['attribute', 'adverbial'] },
+      { word: 'вечер', trailingPunct: '?', expectedRole: 'adverbial' },
+    ],
+    expectedCharacteristics: [
+      'Вопросительное',
+      'Невосклицательное',
+      'Простое',
+      'Двусоставное',
+      'Распространённое',
+    ],
+    ruleTitle: 'Синтаксический разбор вопросительного предложения с частицей',
+    ruleExplanation:
+      'Вопросительная частица «неужели» и предлог «за» — служебные части речи, они не являются членами предложения. Основа: «ты прочитал».',
+    hint: 'Вопросительная частица «неужели» и предлог «за» не подчёркиваются.',
   },
 ];
