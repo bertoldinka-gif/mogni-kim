@@ -778,7 +778,7 @@ export const OpenEssayEngine: React.FC<OpenEssayEngineProps> = ({
             </div>
           </div>
 
-                    {!submitted && (
+                     {!submitted && question.essayKind !== 'oge_summary' && (
             <div className="p-2.5 rounded-xl bg-[#080B14]/75 border border-slate-800/80 space-y-1.5">
               <div className="text-[11px] font-semibold text-slate-400">
                 Речевые клише (нажмите, чтобы вставить в текст):
@@ -878,7 +878,11 @@ export const OpenEssayEngine: React.FC<OpenEssayEngineProps> = ({
             disabled={submitted}
             value={essayText}
             onChange={(e) => setEssayText(e.target.value)}
-            placeholder="Напишите текст изложения или сочинения здесь..."
+                        placeholder={
+              question.essayKind === 'oge_summary'
+                ? 'Напишите сжатое изложение здесь (не забудьте разделить на 3 абзаца по микротемам)...'
+                : 'Напишите текст сочинения здесь...'
+            }
             className="w-full rounded-xl bg-[#080B14]/90 border border-slate-800 focus:border-violet-500 focus:outline-none p-3.5 text-sm text-slate-100 placeholder:text-slate-600 leading-relaxed resize-y disabled:opacity-85"
           />
         </div>
