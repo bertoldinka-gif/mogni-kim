@@ -1,6 +1,6 @@
 import { OpenEssayQuestion } from '../../types/platform';
 
-const MEDIA_BASE_URL = 'https://yandexcloud.net';
+const MEDIA_BASE_URL = 'https://storage.yandexcloud.net/mogni-oge-media';
 
 const OGE_SUMMARY_PROMPT =
   'Прослушайте аудиозапись и напишите сжатое изложение. Передайте главное содержание как каждой из трёх микротем, так и всего текста в целом (не менее 70 слов).';
