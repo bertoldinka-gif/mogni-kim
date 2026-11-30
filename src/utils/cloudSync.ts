@@ -1,6 +1,6 @@
 import { CategoryStatsMap, MistakeItem, UserProfile } from '../types/platform';
 
-export const CLOUD_SYNC_URL = 'https://yandexcloud.net';
+export const CLOUD_SYNC_URL = 'https://functions.yandexcloud.net/d4eofjo9oghagp8kdcio';
 
 export interface CloudStudentPayload {
   user: UserProfile;
