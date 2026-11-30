@@ -127,6 +127,7 @@ export interface OpenEssayQuestion extends BaseQuestion {
   minWords: number;
   hasAudio?: boolean;
   audioTitle?: string;
+  audioUrl?: string;
   criteriaText: string;
 }
 
