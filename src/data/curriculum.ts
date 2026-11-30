@@ -24,7 +24,11 @@ import {
 import { ogeModules } from './oge/ogeTasks';
 import { egeModules } from './ege/egeOtherTasks';
 import { egeTask10Questions } from './ege/egeTask10';
-import { textClozeQuestions } from './textClozeData';
+import {
+  textClozeQuestions,
+  textClozeQuestions2to4,
+  textClozeQuestions5to6,
+} from './textClozeData';
 import {
   proofreadQuestions,
   proofreadQuestions2to4,
@@ -802,10 +806,10 @@ export function getModuleTargetForKimTask(
   grade: GradeLevel
 ): (TextClozeQuestion | ProofreadQuestion)[] {
   if (grade === 'grades_2_4') {
-    return Array.of(...proofreadQuestions2to4);
+    return Array.of(...textClozeQuestions2to4, ...proofreadQuestions2to4);
   }
   if (grade === 'grades_5_6') {
-    return Array.of(...proofreadQuestions5to6, ...proofreadQuestions2to4);
+    return Array.of(...textClozeQuestions5to6, ...proofreadQuestions5to6);
   }
   return Array.of(...textClozeQuestions, ...proofreadQuestions);
 }
