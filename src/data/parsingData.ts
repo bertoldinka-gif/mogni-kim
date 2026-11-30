@@ -617,95 +617,95 @@ export const phoneticParsingQuestions: PhoneticParsingQuestion[] = [
       'В слове «свою» 4 буквы, но 5 звуков (2 слога: сво-ю́). В первом предударном слоге после твёрдого [в] на месте буквы «о» произносится звук [а], а ударная «ю» после гласной обозначает [й\'] и [у́].',
     hint: 'Проверьте позицию буквы «ю» (после гласной — 2 звука) и безударную гласную «о».',
   },
-  {
-id: 'parse-phon-9',
-type: 'parsing',
-mode: 'phonetic',
-difficulty: 'hard',
-topicTag: 'Фонетический разбор · 5–6 классы',
-prompt: 'Выполните фонетический разбор слова «яркую»:',
-displayWord: 'яркую',
-fullWord: 'яркую',
-expectedSyllableCount: 3,
-expectedSyllableDivision: 'яр-ку-ю',
-expectedLetterCount: 5,
-expectedSoundCount: 7,
-letterRows: [
-{
-letter: 'я',
-soundCount: 2,
-sounds: [
-{
-expectedSound: "й'",
-soundType: 'consonant',
-voicing: 'voiced_unpaired',
-hardness: 'soft_unpaired',
-},
-{
-expectedSound: 'а\u0301',
-soundType: 'vowel',
-stress: 'stressed',
-},
-],
-},
-{
-letter: 'р',
-soundCount: 1,
-sounds: [
-{
-expectedSound: 'р',
-soundType: 'consonant',
-voicing: 'voiced_unpaired',
-hardness: 'hard_paired',
-},
-],
-},
-{
-letter: 'к',
-soundCount: 1,
-sounds: [
-{
-expectedSound: 'к',
-soundType: 'consonant',
-voicing: 'voiceless_paired',
-hardness: 'hard_paired',
-},
-],
-},
-{
-letter: 'у',
-soundCount: 1,
-sounds: [
-{
-expectedSound: 'у',
-soundType: 'vowel',
-stress: 'unstressed',
-},
-],
-},
-{
-letter: 'ю',
-soundCount: 2,
-sounds: [
-{
-expectedSound: "й'",
-soundType: 'consonant',
-voicing: 'voiced_unpaired',
-hardness: 'soft_unpaired',
-},
-{
-expectedSound: 'у',
-soundType: 'vowel',
-stress: 'unstressed',
-},
-],
-},
-],
-ruleTitle: 'Фонетический разбор слова «яркую»',
-ruleExplanation:
-'В слове «яркую» 5 букв, но 7 звуков (3 слога: я́р-ку-ю)! Сразу две гласные буквы обозначают по два звука: «я» в начале слова ([й'] + [а́]) и «ю» после гласной ([й'] + [у]).',
-hint: 'В этом слове сразу две йотированные гласные в сильной позиции (в начале слова и после гласной).',
-},
+    {
+    id: 'parse-phon-9',
+    type: 'parsing',
+    mode: 'phonetic',
+    difficulty: 'hard',
+    topicTag: 'Фонетический разбор · 5–6 классы',
+    prompt: 'Выполните фонетический разбор слова «яркую»:',
+    displayWord: 'яркую',
+    fullWord: 'яркую',
+    expectedSyllableCount: 3,
+    expectedSyllableDivision: 'яр-ку-ю',
+    expectedLetterCount: 5,
+    expectedSoundCount: 7,
+    letterRows: [
+      {
+        letter: 'я',
+        soundCount: 2,
+        sounds: [
+          {
+            expectedSound: "й'",
+            soundType: 'consonant',
+            voicing: 'voiced_unpaired',
+            hardness: 'soft_unpaired',
+          },
+          {
+            expectedSound: 'а\u0301',
+            soundType: 'vowel',
+            stress: 'stressed',
+          },
+        ],
+      },
+      {
+        letter: 'р',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: 'р',
+            soundType: 'consonant',
+            voicing: 'voiced_unpaired',
+            hardness: 'hard_paired',
+          },
+        ],
+      },
+      {
+        letter: 'к',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: 'к',
+            soundType: 'consonant',
+            voicing: 'voiceless_paired',
+            hardness: 'hard_paired',
+          },
+        ],
+      },
+      {
+        letter: 'у',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: 'у',
+            soundType: 'vowel',
+            stress: 'unstressed',
+          },
+        ],
+      },
+      {
+        letter: 'ю',
+        soundCount: 2,
+        sounds: [
+          {
+            expectedSound: "й'",
+            soundType: 'consonant',
+            voicing: 'voiced_unpaired',
+            hardness: 'soft_unpaired',
+          },
+          {
+            expectedSound: 'у',
+            soundType: 'vowel',
+            stress: 'unstressed',
+          },
+        ],
+      },
+    ],
+    ruleTitle: 'Фонетический разбор слова «яркую»',
+    ruleExplanation:
+      "В слове «яркую» 5 букв, но 7 звуков (3 слога: я́р-ку-ю)! Сразу две гласные буквы обозначают по два звука: «я» в начале слова ([й'] + [а́]) и «ю» после гласной ([й'] + [у]).",
+    hint: 'В этом слове сразу две йотированные гласные в сильной позиции (в начале слова и после гласной).',
+  },
 ];
 
 export const morphologicalParsingQuestions: MorphologicalParsingQuestion[] = [
