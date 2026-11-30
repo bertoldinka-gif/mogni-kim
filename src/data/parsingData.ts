@@ -957,7 +957,8 @@ export const syntacticParsingQuestions: SyntacticParsingQuestion[] = [
       'Восклицательное',
       'Простое',
       'Односоставное',
-      'Распространённое',
+      'Распространённое'
+      'Осложнено обращениями',
     ],
     ruleTitle: 'Синтаксический разбор предложения с обращением',
     ruleExplanation:
@@ -1024,6 +1025,7 @@ export const syntacticParsingQuestions: SyntacticParsingQuestion[] = [
       'Простое',
       'Двусоставное',
       'Распространённое',
+      'Осложнено однородными членами',
     ],
     ruleTitle: 'Простое предложение с однородными сказуемыми',
     ruleExplanation:
