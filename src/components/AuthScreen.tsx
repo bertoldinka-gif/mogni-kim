@@ -95,53 +95,61 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated, onTeach
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    setIsCheckingCloud(true);
 
-    try {
-      if (mode === 'register' && !isInvited) {
-        if (inviteCode.trim().toUpperCase() !== INVITE_CODE) {
-          setError('Неверный код приглашения. Обратитесь к преподавателю.');
-          return;
-        }
+    // 1. Вход в Кабинет учителя по никнейму "Учитель" / "teacher" и коду TEACHERLANA2026
+    const cleanNick = nickname.trim().toLowerCase();
+    if (
+      (cleanNick === 'учитель' || cleanNick === 'teacher') &&
+      password.trim().toUpperCase() === TEACHER_ACCESS_CODE
+    ) {
+      if (onTeacherLogin) {
+        onTeacherLogin();
+      } else {
+        setError('Кабинет учителя не подключён в App.tsx.');
       }
+      return;
+    }
 
-      const localResult = registerOrLoginUser({
-        nickname,
-        password,
-        grade,
-        mode,
-      });
-
-      if (localResult.error) {
-        setError(localResult.error);
+    if (mode === 'register' && !isInvited) {
+      if (inviteCode.trim().toUpperCase() !== INVITE_CODE) {
+        setError('Неверный код приглашения. Запросите ссылку у преподавателя.');
         return;
       }
+    }
 
-      if (!localResult.user) {
-        setError('Не удалось создать или загрузить профиль.');
-        return;
-      }
+    // 2. Локальный вход или регистрация (4 аргумента по порядку)
+    const localResult = registerOrLoginUser(mode, nickname, password, grade);
+    if (localResult.user) {
+      onAuthenticated(localResult.user);
+      return;
+    }
 
-      // Try cloud sync / restore from cloud if available
+    // 3. Если локально профиль не найден при входе — ищем его в облаке YDB
+    if (mode === 'login') {
+      setIsCheckingCloud(true);
       try {
         const cloudPayload = await loadProfileFromCloud(nickname);
-        if (cloudPayload) {
-          const applied = applyCloudProfilePayload(localResult.user, cloudPayload);
-          onAuthenticated(applied || localResult.user);
+        if (cloudPayload?.user) {
+          if (cloudPayload.user.password !== password) {
+            setError('Неверный пароль.');
+            return;
+          }
+          const restored = applyCloudProfilePayload(cloudPayload);
+          onAuthenticated(restored);
           return;
         }
       } catch {
-        // fall back to local profile silently
+        // игнорируем сетевую ошибку и покажем стандартное сообщение ниже
+      } finally {
+        setIsCheckingCloud(false);
       }
+    }
 
-      onAuthenticated(localResult.user);
-    } catch {
-      setError('Произошла ошибка при входе. Попробуйте ещё раз.');
-    } finally {
-      setIsCheckingCloud(false);
+    if (localResult.error) {
+      setError(localResult.error);
     }
   };
 
