@@ -140,14 +140,15 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
             />
           </div>
 
-          <div className="md:col-span-5 flex flex-wrap gap-1.5">
+                    <div className="md:col-span-5 flex flex-wrap gap-1.5">
             {(
               Array.of(
                 { id: 'all', label: 'Все программы' },
+                { id: 'grades_2_4', label: '2–4 кл.' },
+                { id: 'grades_5_6', label: '5–6 кл.' },
+                { id: 'grades_7_8', label: '7–8 кл.' },
                 { id: 'oge', label: 'ОГЭ' },
-                { id: 'ege', label: 'ЕГЭ' },
-                { id: 'grade10', label: '10 кл.' },
-                { id: 'grade5_8', label: '5–8 кл.' }
+                { id: 'ege', label: 'ЕГЭ' }
               ) as Array<{ id: 'all' | GradeLevel; label: string }>
             ).map((tab) => (
               <button
@@ -418,60 +419,80 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                   </div>
                 )}
 
-                {detailTab === 'history' && (
-                  <div className="space-y-2.5">
+                                {detailTab === 'history' && (
+                  <div className="space-y-2.5 max-h-[480px] overflow-y-auto pr-1">
                     {selectedMocks.length > 0 && (
-                      <div className="space-y-2">
-                        <div className="text-[10px] uppercase tracking-wider text-slate-500">
+                      <div className="space-y-2 mb-3">
+                        <div className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
                           Пробные экзамены ({selectedMocks.length})
                         </div>
                         {selectedMocks.map((mock) => (
                           <div
                             key={mock.id}
-                            className="p-3 rounded-xl bg-[#080B14] border border-slate-800 text-xs space-y-1"
+                            className="p-3 rounded-xl bg-[#080B14]/85 border border-amber-500/25 flex items-center justify-between gap-2 text-xs"
                           >
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="font-medium text-slate-200">{mock.title}</span>
-                              <span className="text-[10px] text-slate-500">
-                                {new Date(mock.completedAt).toLocaleString('ru-RU')}
-                              </span>
+                            <div>
+                              <div className="font-semibold text-white">
+                                Пробный вариант {mock.examType === 'oge' ? 'ОГЭ' : 'ЕГЭ'}
+                              </div>
+                              <div className="text-[11px] text-slate-400">
+                                {mock.timestamp
+                                  ? new Date(mock.timestamp).toLocaleString('ru-RU')
+                                  : '—'}
+                              </div>
                             </div>
-                            <p className="text-cyan-300 font-mono-num">
-                              {mock.primaryScore} / {mock.maxPrimaryScore} первичных б.
-                            </p>
+                            <div className="font-mono-num font-bold text-amber-300">
+                              {mock.score} / {mock.maxScore} б.
+                            </div>
                           </div>
                         ))}
                       </div>
                     )}
+
                     {selectedAttempts.length === 0 && selectedMocks.length === 0 ? (
-                      <div className="p-6 text-center text-xs text-slate-400">
+                      <div className="p-6 rounded-xl bg-[#080B14]/70 border border-slate-800 text-center text-xs text-slate-400">
                         История попыток пока пуста.
                       </div>
                     ) : (
-                      selectedAttempts.slice(0, 30).map((att) => (
+                      selectedAttempts.slice(0, 40).map((att) => (
                         <div
                           key={att.id}
-                          className="p-3 rounded-xl bg-[#080B14] border border-slate-800 text-xs space-y-1"
+                          className="p-3 rounded-xl bg-[#080B14]/85 border border-slate-800 flex items-start justify-between gap-3 text-xs"
                         >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-medium text-slate-200">{att.sessionTitle}</span>
-                            <span className="text-[10px] text-slate-500">
-                              {new Date(att.completedAt).toLocaleString('ru-RU')}
-                            </span>
+                          <div className="min-w-0 space-y-1">
+                            <div className="font-semibold text-violet-300 truncate">
+                              {att.moduleTitle || 'Тренировочное задание'}
+                            </div>
+                            {att.previewText && (
+                              <div className="text-slate-200 line-clamp-2">
+                                {att.previewText}
+                              </div>
+                            )}
+                            <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                              <span>
+                                {att.timestamp
+                                  ? new Date(att.timestamp).toLocaleString('ru-RU')
+                                  : '—'}
+                              </span>
+                              {att.userAnswer && (
+                                <span>
+                                  · Ответ: <strong className="text-slate-300">{att.userAnswer}</strong>
+                                </span>
+                              )}
+                            </div>
                           </div>
-                          <p className="text-slate-400 font-mono-num">
-                            {att.correctCount} / {att.totalCount} (+{att.xpEarned} XP)
-                          </p>
+
+                          <span
+                            className={`px-2 py-0.5 rounded text-[11px] font-medium shrink-0 ${
+                              att.isCorrect
+                                ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-300'
+                                : 'bg-rose-500/15 border border-rose-500/30 text-rose-300'
+                            }`}
+                          >
+                            {att.isCorrect ? 'Верно' : 'Ошибка'}
+                          </span>
                         </div>
                       ))
                     )}
                   </div>
                 )}
-              </>
-            )}
-          </div>
-        </div>
-      </main>
-    </div>
-  );
-};
