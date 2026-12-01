@@ -49,8 +49,8 @@ const MARKER_TOOLS: Array<{
     id: 'predicate',
     label: 'Сказуемое',
     shortDesc: '===',
-    btnActiveClass: 'bg-emerald-500/20 border-emerald-400 text-emerald-200',
-    tokenClass: 'border-b-4 border-double border-emerald-400 text-emerald-100 pb-[1px]',
+    btnActiveClass: 'bg-rose-500/20 border-rose-400 text-rose-200',
+    tokenClass: 'border-b-4 border-double border-rose-400 text-rose-100 pb-[1px]',
   },
   {
     id: 'clause',
@@ -77,7 +77,7 @@ const MARKER_TOOLS: Array<{
 
 const MARKER_STYLE_BY_ID: Record<Exclude<MarkerTool, 'none'>, string> = {
   subject: 'border-b-2 border-indigo-400 text-indigo-100 pb-[1px]',
-  predicate: 'border-b-4 border-double border-emerald-400 text-emerald-100 pb-[1px]',
+  predicate: 'border-b-4 border-double border-rose-400 text-rose-100 pb-[1px]',
   clause: 'bg-cyan-500/20 text-cyan-200 rounded px-1',
   intro: 'bg-amber-500/25 text-amber-200 rounded px-1',
   conjunction: 'bg-fuchsia-500/25 text-fuchsia-200 rounded px-1',
