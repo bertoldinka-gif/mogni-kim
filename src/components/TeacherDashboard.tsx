@@ -496,3 +496,11 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                     )}
                   </div>
                 )}
+              </>
+            )}
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+};
