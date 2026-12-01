@@ -5,6 +5,7 @@ import {
   GraduationCap,
   KeyRound,
   Lock,
+  ShieldCheck,
   Ticket,
   User,
   Zap,
@@ -13,14 +14,17 @@ import { GRADE_LABELS, GRADE_OPTIONS } from '../data/curriculum';
 import { getMentorById } from '../data/petsData';
 import { GradeLevel, UserProfile } from '../types/platform';
 import {
+  applyCloudProfilePayload,
   getSavedUsers,
   importProfileBackupCode,
   loginSavedProfile,
   registerOrLoginUser,
 } from '../utils/storage';
+import { loadProfileFromCloud } from '../utils/cloudSync';
 import { LogoMark } from './LogoMark';
 import { MentorAvatar } from './MentorAvatar';
 
+export const TEACHER_ACCESS_CODE = 'TEACHERLANA2026';
 export const INVITE_CODE = 'MOGNI2026';
 export const INVITE_STORAGE_KEY = 'mogni_kim_invited';
 
@@ -51,9 +55,10 @@ export function checkAndConsumeInviteFromUrl(): boolean {
 
 interface AuthScreenProps {
   onAuthenticated: (user: UserProfile) => void;
+  onTeacherLogin?: () => void;
 }
 
-export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
+export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated, onTeacherLogin }) => {
   const savedProfiles = useMemo(() => getSavedUsers(), []);
   const [isInvited] = useState<boolean>(() => checkAndConsumeInviteFromUrl());
   const [mode, setMode] = useState<'register' | 'login'>(
@@ -69,26 +74,18 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
   const [backupCode, setBackupCode] = useState('');
   const [restoreError, setRestoreError] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
+  if (isTeacherMode) {
+  return <TeacherDashboard onExit={() => setIsTeacherMode(false)} />;
+}
 
-    if (mode === 'register' && !isInvited) {
-      if (inviteCode.trim().toUpperCase() !== INVITE_CODE) {
-        setError('Неверный код приглашения. Запросите ссылку у преподавателя.');
-        return;
-      }
-    }
-
-    const result = registerOrLoginUser(mode, nickname, password, grade);
-    if (result.error) {
-      setError(result.error);
-      return;
-    }
-    if (result.user) {
-      onAuthenticated(result.user);
-    }
-  };
+if (!user) {
+  return (
+    <AuthScreen
+      onAuthenticated={handleAuthenticated}
+      onTeacherLogin={() => setIsTeacherMode(true)}
+    />
+  );
+}
 
   const handleQuickLogin = (profileNickname: string) => {
     const user = loginSavedProfile(profileNickname);
@@ -247,17 +244,35 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                 </button>
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setShowRestoreBox((v) => !v);
-                  setRestoreError(null);
-                }}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-violet-400 hover:text-violet-300 transition-colors cursor-pointer"
-              >
-                <KeyRound className="w-3.5 h-3.5" />
-                <span>{showRestoreBox ? 'Скрыть перенос' : 'Восстановить по коду'}</span>
-              </button>
+                            <div className="flex items-center gap-3 flex-wrap">
+                {onTeacherLogin && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode('login');
+                      setNickname('Учитель');
+                      setShowRestoreBox(false);
+                      setError(null);
+                    }}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer"
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <span>Кабинет учителя</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowRestoreBox((v) => !v);
+                    setRestoreError(null);
+                  }}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-violet-400 hover:text-violet-300 transition-colors cursor-pointer"
+                >
+                  <KeyRound className="w-3.5 h-3.5" />
+                  <span>{showRestoreBox ? 'Скрыть перенос' : 'Восстановить по коду'}</span>
+                </button>
+              </div>
             </div>
 
             {showRestoreBox ? (
@@ -407,6 +422,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
 
                   <button
                     type="submit"
+                    disabled={isCheckingCloud}
                     className="w-full mt-2 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 hover:from-violet-500 hover:to-blue-500 text-sm font-medium text-white shadow-lg shadow-indigo-500/25 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
                   >
                     <span>
