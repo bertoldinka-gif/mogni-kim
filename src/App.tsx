@@ -85,6 +85,7 @@ import { MentorBlitzDuel } from './components/MentorBlitzDuel';
 import { Shop } from './components/Shop';
 import { MentorRuleChat } from './components/MentorRuleChat';
 import { ActiveSessionConfig, TrainerSession } from './components/TrainerSession';
+import { TeacherDashboard } from './components/TeacherDashboard';
 
 function truncatePreview(text: string, maxLen = 150): string {
   const cleaned = text.replace(/\s+/g, ' ').trim();
@@ -237,6 +238,7 @@ function resolveOpenEssayQuestionForArchive(
 
 export default function App() {
   const [user, setUser] = useState<UserProfile | null>(() => getActiveUser());
+  const [isTeacherMode, setIsTeacherMode] = useState(false);
   const [mistakes, setMistakes] = useState<MistakeItem[]>(() => {
     const active = getActiveUser();
     return active ? getMistakes(active.nickname) : [];
@@ -861,8 +863,17 @@ export default function App() {
     });
   };
 
+   if (isTeacherMode) {
+    return <TeacherDashboard onExit={() => setIsTeacherMode(false)} />;
+  }
+
   if (!user) {
-    return <AuthScreen onAuthenticated={handleAuthenticated} />;
+    return (
+      <AuthScreen
+        onAuthenticated={handleAuthenticated}
+        onTeacherLogin={() => setIsTeacherMode(true)}
+      />
+    );
   }
 
   const activeMentor = getMentorById(user.activeMentorId);
