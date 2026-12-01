@@ -61,7 +61,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
       const grade = (user?.grade || s.grade) as GradeLevel;
       if (gradeFilter !== 'all' && grade !== gradeFilter) return false;
       if (!q) return true;
-      const name = (user?.nickname || s.displayName || s.profileId).toLowerCase();
+            const name = String(user?.nickname || s.displayName || s.profileId || '').toLowerCase();
       return name.includes(q);
     });
   }, [students, searchQuery, gradeFilter]);
