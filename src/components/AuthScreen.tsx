@@ -69,23 +69,11 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated, onTeach
   const [inviteCode, setInviteCode] = useState('');
   const [grade, setGrade] = useState<GradeLevel>('ege');
   const [error, setError] = useState<string | null>(null);
+  const [isCheckingCloud, setIsCheckingCloud] = useState(false);
 
   const [showRestoreBox, setShowRestoreBox] = useState(false);
   const [backupCode, setBackupCode] = useState('');
   const [restoreError, setRestoreError] = useState<string | null>(null);
-
-  if (isTeacherMode) {
-  return <TeacherDashboard onExit={() => setIsTeacherMode(false)} />;
-}
-
-if (!user) {
-  return (
-    <AuthScreen
-      onAuthenticated={handleAuthenticated}
-      onTeacherLogin={() => setIsTeacherMode(true)}
-    />
-  );
-}
 
   const handleQuickLogin = (profileNickname: string) => {
     const user = loginSavedProfile(profileNickname);
@@ -104,6 +92,56 @@ if (!user) {
     }
     if (result.user) {
       onAuthenticated(result.user);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setIsCheckingCloud(true);
+
+    try {
+      if (mode === 'register' && !isInvited) {
+        if (inviteCode.trim().toUpperCase() !== INVITE_CODE) {
+          setError('Неверный код приглашения. Обратитесь к преподавателю.');
+          return;
+        }
+      }
+
+      const localResult = registerOrLoginUser({
+        nickname,
+        password,
+        grade,
+        mode,
+      });
+
+      if (localResult.error) {
+        setError(localResult.error);
+        return;
+      }
+
+      if (!localResult.user) {
+        setError('Не удалось создать или загрузить профиль.');
+        return;
+      }
+
+      // Try cloud sync / restore from cloud if available
+      try {
+        const cloudPayload = await loadProfileFromCloud(nickname);
+        if (cloudPayload) {
+          const applied = applyCloudProfilePayload(localResult.user, cloudPayload);
+          onAuthenticated(applied || localResult.user);
+          return;
+        }
+      } catch {
+        // fall back to local profile silently
+      }
+
+      onAuthenticated(localResult.user);
+    } catch {
+      setError('Произошла ошибка при входе. Попробуйте ещё раз.');
+    } finally {
+      setIsCheckingCloud(false);
     }
   };
 
@@ -244,7 +282,7 @@ if (!user) {
                 </button>
               </div>
 
-                            <div className="flex items-center gap-3 flex-wrap">
+              <div className="flex items-center gap-3 flex-wrap">
                 {onTeacherLogin && (
                   <button
                     type="button"
