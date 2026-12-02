@@ -5,6 +5,7 @@ import {
   syntacticParsingQuestions,
 } from '../parsingData';
 import { textClozeQuestions } from '../textClozeData';
+import { FillLetterQuestion, MorphemeQuestion, PunctuationInputQuestion, TaskModule } from '../../types/platform';
 
 export const grades2to8Modules: TaskModule[] = [
   {
@@ -163,6 +164,14 @@ export const grades2to8Modules: TaskModule[] = [
           'Антонимы — слова с противоположным лексическим значением: щедрый — скупой.',
         hint: 'Ищите слово с противоположным смыслом.',
       },
+        {
+    id: 'g-text-work',
+    title: 'Работа с текстом',
+    subtitle: '...',
+    engineType: 'text_cloze',
+    sessionSize: 3,
+    questions: textClozeQuestions.slice(0, 2),
+  },
     ],
   },
   {
@@ -200,6 +209,23 @@ export const grades2to8Modules: TaskModule[] = [
           'Рассуждение строится по схеме: тезис (основная мысль) -> доказательства/аргументы -> вывод.',
         hint: 'Вспомните три главных элемента доказательного текста.',
       },
+        {
+    id: 'g-text-work',
+    title: 'Работа с текстом',
+    subtitle: '...',
+    engineType: 'text_cloze',
+    sessionSize: 3,
+    questions: textClozeQuestions.slice(0, 2),
+  },
+  {
+    id: 'g24-morphemes',
+    title: 'Состав слова',
+    subtitle: 'Самостоятельный разбор слова по составу: приставка, корень, суффикс, окончание и основа',
+    engineType: 'morpheme',
+    sessionSize: 6,
+    questions: grades2to4MorphemeQuestions,
+  },
+];
     ],
   },
 ];
