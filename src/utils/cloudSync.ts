@@ -120,3 +120,18 @@ export async function loadProfileFromCloud(
     return null;
   }
 }
+
+export async function listStudentsFromCloud(): Promise<CloudStudentSummary[]> {
+  try {
+    const url = `${CLOUD_SYNC_URL}?action=list`;
+    const res = await fetch(url, { method: 'GET', credentials: 'omit' });
+    if (!res.ok) return [];
+    const data = await res.json();
+    if (data?.ok && Array.isArray(data.students)) {
+      return data.students as CloudStudentSummary[];
+    }
+    return [];
+  } catch {
+    return [];
+  }
+}
