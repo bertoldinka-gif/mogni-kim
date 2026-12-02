@@ -687,7 +687,7 @@ export const MorphemeEngine: React.FC<MorphemeEngineProps> = ({
           <p className="text-sm">
             Эталонный состав слова:{' '}
             <span className="font-medium">
-              {question.segments
+                            {(question.segments || [])
                 .map(
                   (s) =>
                     `${s.text} (${
