@@ -376,217 +376,345 @@ export const MorphemeEngine: React.FC<MorphemeEngineProps> = ({
         <h2 className="text-lg sm:text-xl font-bold text-white leading-snug">
           {question.prompt}
         </h2>
-1. Нажмите на вертикальную черту между буквами, чтобы разделить слово на морфемы. 2) Выберите значок морфемы сверху и нажмите на нужную часть слова — значок появится прямо над буквами.
-{/* Панель инструментов морфем */}
+        <p className="text-xs text-slate-400">
+          1. Нажмите на вертикальную черту между буквами, чтобы разделить слово на морфемы. 2) Выберите значок морфемы сверху и нажмите на нужную часть слова — значок появится прямо над буквами.
+        </p>
+      </div>
 
-{MORPHEME_TOOLS.map((tool) => {
-const isActive = !stemSelectMode && activeTool === tool.kind;
-return (
-<button
-key={tool.kind}
-type="button"
-disabled={submitted}
-onClick={() => {
-setStemSelectMode(false);
-setActiveTool(tool.kind);
-}}
-className={px-3 py-1.5 rounded-xl text-xs font-medium border transition-all cursor-pointer flex items-center gap-1.5 ${ isActive ? ${tool.badgeClass} shadow-sm scale-[1.02] : 'bg-[#12182B] border-slate-800 text-slate-300 hover:border-slate-600' }}
->
-{tool.symbol}
-{tool.label}
+      {/* Панель инструментов морфем */}
+      <div className="flex flex-wrap gap-2">
+        {MORPHEME_TOOLS.map((tool) => {
+          const isActive = !stemSelectMode && activeTool === tool.kind;
+          return (
+            <button
+              key={tool.kind}
+              type="button"
+              disabled={submitted}
+              onClick={() => {
+                setStemSelectMode(false);
+                setActiveTool(tool.kind);
+              }}
+              className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all cursor-pointer flex items-center gap-1.5 ${
+                isActive
+                  ? `${tool.badgeClass} shadow-sm scale-[1.02]`
+                  : 'bg-[#12182B] border-slate-800 text-slate-300 hover:border-slate-600'
+              }`}
+            >
+              {tool.symbol}
+              {tool.label}
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          disabled={submitted}
+          onClick={() => {
+            setValidationMsg(null);
+            setZeroEnding((v) => !v);
+          }}
+          className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all cursor-pointer flex items-center gap-1.5 ${
+            zeroEnding
+              ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+              : 'bg-[#12182B] border-slate-800 text-slate-400 hover:border-slate-600'
+          }`}
+        >
+          ∅
+          Нулевое окончание
+        </button>
+        <button
+          type="button"
+          disabled={submitted}
+          onClick={() => setStemSelectMode((v) => !v)}
+          className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all cursor-pointer flex items-center gap-1.5 ${
+            stemSelectMode
+              ? 'bg-indigo-500/25 border-indigo-400 text-indigo-200'
+              : 'bg-[#12182B] border-slate-800 text-slate-400 hover:border-slate-600'
+          }`}
+        >
+          |___|
+          Основа слова
+        </button>
+        {!submitted && (
+          <button
+            type="button"
+            onClick={handleReset}
+            className="px-3 py-1.5 rounded-xl text-xs font-medium border bg-[#12182B] border-slate-800 text-slate-400 hover:border-slate-600 transition-all cursor-pointer flex items-center gap-1.5"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            Сбросить
+          </button>
+        )}
+      </div>
 
-);
-})}
-<button
-type="button"
-disabled={submitted}
-onClick={() => {
-setValidationMsg(null);
-setZeroEnding((v) => !v);
-}}
-className={px-3 py-1.5 rounded-xl text-xs font-medium border transition-all cursor-pointer flex items-center gap-1.5 ${ zeroEnding ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-[#12182B] border-slate-800 text-slate-400 hover:border-slate-600' }}
->
-∅
-Нулевое окончание
-<button
-type="button"
-disabled={submitted}
-onClick={() => setStemSelectMode((v) => !v)}
-className={px-3 py-1.5 rounded-xl text-xs font-medium border transition-all cursor-pointer flex items-center gap-1.5 ${ stemSelectMode ? 'bg-indigo-500/25 border-indigo-400 text-indigo-200' : 'bg-[#12182B] border-slate-800 text-slate-400 hover:border-slate-600' }}
->
-|___|
-Основа слова
-{!submitted && (
+      {/* Слово с графическими обозначениями прямо над буквами */}
+      <div className="flex flex-wrap items-end gap-0.5 select-none">
+        {userSegments.map((seg, segIdx) => {
+          const assignedKind = partKinds[seg.start];
+          const toolMeta = MORPHEME_TOOLS.find((t) => t.kind === assignedKind);
+          const isEnding = assignedKind === 'ending';
+          const isInterfix = assignedKind === 'interfix';
+          const isStemPart =
+            seg.end >= seg.start &&
+            Array.from({ length: seg.end - seg.start + 1 }, (_, k) => seg.start + k).every(
+              (idx) => stemIndices.includes(idx)
+            );
+          return (
+            <React.Fragment key={segIdx}>
+              <button
+                type="button"
+                disabled={submitted}
+                onClick={() => handleSegmentClick(seg)}
+                className={`flex flex-col items-center px-0.5 pb-1 border-b-2 transition-colors cursor-pointer ${
+                  isEnding
+                    ? 'border-emerald-400'
+                    : isInterfix
+                    ? 'border-teal-400'
+                    : isStemPart
+                    ? 'border-indigo-400'
+                    : 'border-transparent'
+                }`}
+              >
+                <div className="h-5 w-full">
+                  <MorphemeMarkSvg kind={assignedKind} />
+                </div>
+                <span
+                  className={`text-2xl font-bold ${
+                    toolMeta ? toolMeta.textClass : 'text-white'
+                  }`}
+                >
+                  {seg.text}
+                </span>
+              </button>
+              {segIdx < userSegments.length - 1 && (
+                <button
+                  type="button"
+                  disabled={submitted}
+                  onClick={() => toggleSplit(seg.end)}
+                  className={`self-stretch w-2 flex items-center justify-center transition-colors cursor-pointer ${
+                    splits.includes(seg.end)
+                      ? 'bg-violet-500/40'
+                      : 'hover:bg-slate-700/40'
+                  }`}
+                  title="Разделить здесь"
+                >
+                  <span className="w-px h-10 bg-slate-600" />
+                </button>
+              )}
+            </React.Fragment>
+          );
+        })}
+      </div>
 
+      {/* Пустой квадратик нулевого окончания □ */}
+      {zeroEnding && (
+        <div className="flex items-center gap-2 text-emerald-300">
+          <span className="text-2xl font-bold">□</span>
+          <span className="text-xs text-slate-400">нулевое окончание</span>
+        </div>
+      )}
 
-Сбросить
+      <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+        <p className="text-slate-300">
+          Основа:{' '}
+          <span className="text-white font-medium">
+            {[...stemIndices]
+              .sort((a, b) => a - b)
+              .map((idx) => letters[idx])
+              .join('') || 'не выделена'}
+          </span>
+        </p>
+        <p className="text-slate-300">
+          Окончание:{' '}
+          <span className="text-white font-medium">
+            {zeroEnding
+              ? 'нулевое (□)'
+              : userSegments.find((s) => partKinds[s.start] === 'ending')?.text ||
+                'не отмечено'}
+          </span>
+        </p>
+      </div>
 
-)}
-{/* Слово с графическими обозначениями прямо над буквами */}
+      {/* Шаг 2: Словообразовательный разбор (ВПР 5–6 классы) */}
+      {question.includeWordFormation && (
+        <div className="space-y-3 p-4 rounded-2xl bg-[#0B1020] border border-slate-800">
+          <h3 className="text-sm font-semibold text-white">
+            Шаг 2. Словообразовательный разбор (по формату ВПР)
+          </h3>
+          <div>
+            <label className="block text-xs text-slate-400 mb-1">
+              1. Производящая основа (от какой основы образовано слово?):
+            </label>
+            <input
+              type="text"
+              disabled={submitted}
+              value={baseStemInput}
+              onChange={(e) => setBaseStemInput(e.target.value)}
+              placeholder="Например: окон- или лес-"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#080B14] border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-500"
+            />
+          </div>
+          <div>
+            <label className="block text-xs text-slate-400 mb-1">
+              2. Какая морфема (или морфемы) добавилась?
+            </label>
+            <input
+              type="text"
+              disabled={submitted}
+              value={addedMorphemeInput}
+              onChange={(e) => setAddedMorphemeInput(e.target.value)}
+              placeholder="Например: -ник- или под- и -ник-"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#080B14] border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-500"
+            />
+          </div>
+          <div>
+            <p className="block text-xs text-slate-400 mb-1">
+              3. Выберите способ словообразования:
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {FORMATION_WAYS.map((way) => (
+                <button
+                  key={way}
+                  type="button"
+                  disabled={submitted}
+                  onClick={() => setSelectedWay(way)}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-medium border transition-all cursor-pointer ${
+                    selectedWay === way
+                      ? 'bg-violet-600/25 border-violet-400 text-white'
+                      : 'bg-[#080B14] border-slate-800 text-slate-300 hover:border-slate-600'
+                  }`}
+                >
+                  {way}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
+      {validationMsg && !submitted && (
+        <p className="text-xs text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2">
+          {validationMsg}
+        </p>
+      )}
 
-{userSegments.map((seg, segIdx) => {
-const assignedKind = partKinds[seg.start];
-const toolMeta = MORPHEME_TOOLS.find((t) => t.kind === assignedKind);
-const isEnding = assignedKind === 'ending';
-const isInterfix = assignedKind === 'interfix';
-const isStemPart =
-seg.end >= seg.start &&
-Array.from({ length: seg.end - seg.start + 1 }, (_, k) => seg.start + k).every(
-(idx) => stemIndices.includes(idx)
-);
-return (
-);
-})}
-{/* Пустой квадратик нулевого окончания □ */}
-{zeroEnding && (
+      {/* Подсказка и кнопка проверки */}
+      {!submitted && (
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={handleShowHint}
+            disabled={hintShown}
+            className="px-4 py-2 rounded-xl text-sm font-medium border bg-amber-500/15 border-amber-500/40 text-amber-200 hover:bg-amber-500/25 transition-colors cursor-pointer flex items-center gap-2 disabled:opacity-60"
+          >
+            <Lightbulb className="w-4 h-4" />
+            {hintShown ? 'Подсказка открыта' : 'Подсказка (−5 XP)'}
+          </button>
+          <button
+            type="button"
+            onClick={handleCheck}
+            className="px-4 py-2 rounded-xl text-sm font-semibold bg-violet-600 hover:bg-violet-500 text-white transition-colors cursor-pointer flex items-center gap-2"
+          >
+            <Sparkles className="w-4 h-4" />
+            Проверить разбор
+          </button>
+        </div>
+      )}
 
+      {hintShown && !submitted && (
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2">
+          <p className="text-xs text-slate-400">
+            {question.hint}
+          </p>
+        </div>
+      )}
 
+      {/* Эталонный разбор после ответа */}
+      {submitted && (
+        <div
+          className={`p-5 rounded-2xl border space-y-3 ${
+            isCorrect
+              ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-100'
+              : 'bg-rose-500/10 border-rose-500/35 text-rose-100'
+          }`}
+        >
+          <div className="flex items-center gap-2 font-semibold">
+            {isCorrect ? (
+              <>
+                <CheckCircle2 className="w-5 h-5" />
+                Разбор выполнен верно!
+              </>
+            ) : (
+              <>
+                <XCircle className="w-5 h-5" />
+                Есть неточность в разборе
+              </>
+            )}
+          </div>
 
-□
+          <p className="text-sm">
+            Эталонный состав слова:{' '}
+            <span className="font-medium">
+              {question.segments
+                .map(
+                  (s) =>
+                    `${s.text} (${
+                      MORPHEME_TOOLS.find((t) => t.kind === s.kind)?.label
+                    })`
+                )
+                .join(' + ')}
+              {question.hasZeroEnding ? ' + □ (нулевое окончание)' : ''}
+            </span>
+          </p>
 
+          <p className="text-sm">
+            Основа слова:{' '}
+            <span className="font-medium">{question.expectedStem}</span>
+          </p>
 
+          {question.includeWordFormation && (
+            <>
+              <p className="text-sm">
+                Производящая основа:{' '}
+                <span className="font-medium">{question.displayBaseStem}</span>
+                {' · '}
+                Добавилась морфема:{' '}
+                <span className="font-medium">
+                  {question.displayAddedMorpheme}
+                </span>
+              </p>
+              <p className="text-sm">
+                Способ словообразования:{' '}
+                <span className="font-medium">
+                  {question.expectedFormationWay}
+                </span>
+              </p>
+            </>
+          )}
 
-)}
-Основа:{' '}
+          <p className="text-xs text-slate-300">{question.ruleExplanation}</p>
 
-{[...stemIndices]
-.sort((a, b) => a - b)
-.map((idx) => letters[idx])
-.join('') || 'не выделена'}
-
-
-
-Окончание:{' '}
-
-{zeroEnding
-? 'нулевое (□)'
-: userSegments.find((s) => partKinds[s.start] === 'ending')?.text ||
-'не отмечено'}
-
-
-
-{/* Шаг 2: Словообразовательный разбор (ВПР 5–6 классы) */}
-{question.includeWordFormation && (
-
-
-
-Шаг 2. Словообразовательный разбор (по формату ВПР)
-1. Производящая основа (от какой основы образовано слово?):
-<input
-type="text"
-disabled={submitted}
-value={baseStemInput}
-onChange={(e) => setBaseStemInput(e.target.value)}
-placeholder="Например: окон- или лес-"
-className="w-full px-3.5 py-2.5 rounded-xl bg-[#080B14] border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-500"
-/>
-2. Какая морфема (или морфемы) добавилась?
-<input
-type="text"
-disabled={submitted}
-value={addedMorphemeInput}
-onChange={(e) => setAddedMorphemeInput(e.target.value)}
-placeholder="Например: -ник- или под- и -ник-"
-className="w-full px-3.5 py-2.5 rounded-xl bg-[#080B14] border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-500"
-/>
-
-3. Выберите способ словообразования:
-
-
-{FORMATION_WAYS.map((way) => (
-<button
-key={way}
-type="button"
-disabled={submitted}
-onClick={() => setSelectedWay(way)}
-className={px-3.5 py-2 rounded-xl text-xs font-medium border transition-all cursor-pointer ${ selectedWay === way ? 'bg-violet-600/25 border-violet-400 text-white' : 'bg-[#080B14] border-slate-800 text-slate-300 hover:border-slate-600' }}
->
-{way}
-
-))}
-
-
-
-)}
-{validationMsg && !submitted && (
-
-{validationMsg}
-
-)}
-{/* Подсказка и кнопка проверки */}
-{!submitted && (
-
-
-
-{hintShown ? 'Подсказка открыта' : 'Подсказка (−5 XP)'}
-Проверить разбор
-
-
-)}
-{hintShown && !submitted && (
-
-
-{question.hint}
-
-)}
-{/* Эталонный разбор после ответа */}
-{submitted && (
-<div
-className={p-5 rounded-2xl border space-y-3 ${ isCorrect ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-100' : 'bg-rose-500/10 border-rose-500/35 text-rose-100' }}
->
-
-{isCorrect ? (
-<>
-
-Разбор выполнен верно!
-</>
-) : (
-<>
-
-Есть неточность в разборе
-</>
-)}
-Эталонный состав слова: 
-
-{question.segments
-.map((s) => ${s.text} (${MORPHEME_TOOLS.find((t) => t.kind === s.kind)?.label}))
-.join(' + ')}
-{question.hasZeroEnding ? ' + □ (нулевое окончание)' : ''}
-
-
-
-Основа слова: 
-{question.expectedStem}
-
-{question.includeWordFormation && (
-<>
-
-Производящая основа: 
-{question.displayBaseStem}
-{' · '}
-Добавилась морфема: 
-{question.displayAddedMorpheme}
-
-
-Способ словообразования: 
-{question.expectedFormationWay}
-
-</>
-)}
-{question.ruleExplanation}
-{canGoPrev ? (
-
-← Предыдущее слово
-
-) : (
-
-)}
-{isLastQuestion ? 'Завершить сессию' : 'Следующее слово →'}
-
-
-
-)}
-
-);
+          <div className="flex flex-wrap gap-3 pt-2">
+            {canGoPrev ? (
+              <button
+                type="button"
+                onClick={onPrev}
+                className="px-4 py-2 rounded-xl text-sm font-medium border bg-[#12182B] border-slate-800 text-slate-300 hover:border-slate-600 transition-colors cursor-pointer"
+              >
+                ← Предыдущее слово
+              </button>
+            ) : (
+              <span />
+            )}
+            <button
+              type="button"
+              onClick={onNext}
+              className="px-4 py-2 rounded-xl text-sm font-semibold bg-violet-600 hover:bg-violet-500 text-white transition-colors cursor-pointer flex items-center gap-2"
+            >
+              {isLastQuestion ? 'Завершить сессию' : 'Следующее слово →'}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 };
