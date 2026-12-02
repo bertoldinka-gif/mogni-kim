@@ -346,13 +346,10 @@ export const MorphemeEngine: React.FC<MorphemeEngineProps> = ({
       const wayOk = selectedWay === question.expectedFormationWay;
       wfMatch = baseOk && addedOk && wayOk;
     }
-    const ok = segmentsMatch && zeroMatch && stemMatch && wfMatch;
+       const ok = segmentsMatch && zeroMatch && stemMatch && wfMatch;
     setSubmitted(true);
     setIsCorrect(ok);
     try {
-      onAnswered(ok, {
-
-        try {
       onAnswered(ok, {
         splits,
         partKinds,
