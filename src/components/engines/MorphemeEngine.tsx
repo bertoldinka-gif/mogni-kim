@@ -8,6 +8,7 @@ import {
   Sparkles,
   XCircle,
 } from 'lucide-react';
+import { MentorCharacter } from '../../data/petsData';
 import {
   MorphemeKind,
   MorphemeQuestion,
@@ -17,9 +18,18 @@ import {
 
 interface MorphemeEngineProps {
   question: MorphemeQuestion;
+  isReviewMode?: boolean;
+  isLastQuestion: boolean;
+  canGoPrev: boolean;
   savedState?: SavedQuestionState;
-  onDeductHintXp?: () => boolean;
-  onComplete: (isCorrect: boolean, userState?: unknown) => void;
+  comboStreak: number;
+  activeMentor: MentorCharacter | null;
+  userXp: number;
+  onRequestHint: () => boolean;
+  onAnswered: (isCorrect: boolean, userState?: unknown) => void;
+  onPrev: () => void;
+  onNext: () => void;
+  onMarkLearned?: (questionId: string) => void;
 }
 
 const MORPHEME_TOOLS: Array<{
@@ -91,9 +101,13 @@ function normalizeText(raw: string): string {
 
 export const MorphemeEngine: React.FC<MorphemeEngineProps> = ({
   question,
+  isLastQuestion,
+  canGoPrev,
   savedState,
-  onDeductHintXp,
-  onComplete,
+  onRequestHint,
+  onAnswered,
+  onPrev,
+  onNext,
 }) => {
   const letters = useMemo(() => Array.from(question.word), [question.word]);
 
@@ -234,12 +248,12 @@ export const MorphemeEngine: React.FC<MorphemeEngineProps> = ({
     const ok = segmentsMatch && zeroMatch && stemMatch && wfMatch;
     setSubmitted(true);
     setIsCorrect(ok);
-    onComplete(ok, { splits, partKinds, zeroEnding, stemIndices, baseStemInput, addedMorphemeInput, selectedWay });
+    onAnswered(ok, { splits, partKinds, zeroEnding, stemIndices, baseStemInput, addedMorphemeInput, selectedWay });
   };
 
   const handleShowHint = () => {
     if (hintShown) return;
-    if (onDeductHintXp && !onDeductHintXp()) return;
+   if (!onRequestHint()) return;
     setHintShown(true);
   };
 
@@ -436,35 +450,87 @@ className={p-5 rounded-2xl border space-y-3 ${ isCorrect ? 'bg-emerald-500/10 bo
 Есть неточность в разборе
 </>
 )}
-Эталонный состав слова: 
+            {/* Эталонный разбор после ответа */}
+      {submitted && (
+        <div
+          className={`p-5 rounded-2xl border space-y-3 ${
+            isCorrect
+              ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-100'
+              : 'bg-rose-500/10 border-rose-500/35 text-rose-100'
+          }`}
+        >
+          <div className="flex items-center gap-2 font-bold text-sm">
+            {isCorrect ? (
+              <>
+                <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                <span>Разбор выполнен верно!</span>
+              </>
+            ) : (
+              <>
+                <XCircle className="w-5 h-5 text-rose-400" />
+                <span>Есть неточность в разборе</span>
+              </>
+            )}
+          </div>
 
-{question.segments
-.map((s) => ${s.text} (${MORPHEME_TOOLS.find((t) => t.kind === s.kind)?.label}))
-.join(' + ')}
-{question.hasZeroEnding ? ' + ∅ (нулевое окончание)' : ''}
+          <div className="p-3 rounded-xl bg-[#080B14]/80 border border-slate-800 text-xs space-y-1.5 text-slate-200">
+            <div>
+              <span className="text-slate-400">Эталонный состав слова: </span>
+              <strong className="text-white">
+                {question.segments
+                  .map((s) => `${s.text} (${MORPHEME_TOOLS.find((t) => t.kind === s.kind)?.label})`)
+                  .join(' + ')}
+                {question.hasZeroEnding ? ' + ∅ (нулевое окончание)' : ''}
+              </strong>
+            </div>
+            <div>
+              <span className="text-slate-400">Основа слова: </span>
+              <strong className="text-indigo-300">{question.expectedStem}</strong>
+            </div>
+            {question.includeWordFormation && (
+              <>
+                <div>
+                  <span className="text-slate-400">Производящая основа: </span>
+                  <strong className="text-amber-300">{question.displayBaseStem}</strong>
+                  {' · '}
+                  <span className="text-slate-400">Добавилась морфема: </span>
+                  <strong className="text-amber-300">{question.displayAddedMorpheme}</strong>
+                </div>
+                <div>
+                  <span className="text-slate-400">Способ словообразования: </span>
+                  <strong className="text-emerald-300">{question.expectedFormationWay}</strong>
+                </div>
+              </>
+            )}
+          </div>
 
+          <p className="text-xs text-slate-300 leading-relaxed">
+            {question.ruleExplanation}
+          </p>
 
+          <div className="pt-2 flex items-center justify-between gap-3">
+            {canGoPrev ? (
+              <button
+                type="button"
+                onClick={onPrev}
+                className="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-300 hover:text-white cursor-pointer"
+              >
+                ← Предыдущее слово
+              </button>
+            ) : (
+              <div />
+            )}
 
-Основа слова: 
-{question.expectedStem}
-
-{question.includeWordFormation && (
-<>
-
-Производящая основа: 
-{question.displayBaseStem}
-{' · '}
-Добавилась морфема: 
-{question.displayAddedMorpheme}
-
-
-Способ словообразования: 
-{question.expectedFormationWay}
-
-</>
-)}
-{question.ruleExplanation}
-)}
-
-);
+            <button
+              type="button"
+              onClick={onNext}
+              className="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold cursor-pointer"
+            >
+              {isLastQuestion ? 'Завершить сессию' : 'Следующее слово →'}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 };
