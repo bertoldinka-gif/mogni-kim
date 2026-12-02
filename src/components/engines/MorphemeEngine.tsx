@@ -284,7 +284,7 @@ export const MorphemeEngine: React.FC<MorphemeEngineProps> = ({
     setValidationMsg(null);
   };
 
-  const handleCheck = () => {
+    const handleCheck = () => {
     if (submitted) return;
 
     const unlabeled = userSegments.find((seg) => !partKinds[seg.start]);
@@ -311,12 +311,13 @@ export const MorphemeEngine: React.FC<MorphemeEngineProps> = ({
       kind: partKinds[seg.start],
     }));
 
-    const expectedSegs = question.segments.map((s) => ({
+    const expectedSegs = (question.segments || []).map((s) => ({
       text: s.text.toLowerCase(),
       kind: s.kind,
     }));
 
     const segmentsMatch =
+      expectedSegs.length > 0 &&
       built.length === expectedSegs.length &&
       built.every(
         (b, idx) =>
@@ -332,7 +333,7 @@ export const MorphemeEngine: React.FC<MorphemeEngineProps> = ({
       .toLowerCase();
 
     const stemMatch =
-      normalizeText(userStemText) === normalizeText(question.expectedStem);
+      normalizeText(userStemText) === normalizeText(question.expectedStem || '');
 
     let wfMatch = true;
     if (question.includeWordFormation) {
@@ -349,23 +350,21 @@ export const MorphemeEngine: React.FC<MorphemeEngineProps> = ({
     const ok = segmentsMatch && zeroMatch && stemMatch && wfMatch;
     setSubmitted(true);
     setIsCorrect(ok);
-    onAnswered(ok, {
-      splits,
-      partKinds,
-      zeroEnding,
-      stemIndices,
-      baseStemInput,
-      addedMorphemeInput,
-      selectedWay,
-    });
+    try {
+      onAnswered(ok, {
+        splits,
+        partKinds,
+        zeroEnding,
+        stemIndices,
+        baseStemInput,
+        addedMorphemeInput,
+        selectedWay,
+      });
+    } catch (e) {
+      console.error('MorphemeEngine onAnswered error:', e);
+    }
   };
-
-  const handleShowHint = () => {
-    if (hintShown) return;
-    if (!onRequestHint()) return;
-    setHintShown(true);
-  };
-
+  
   return (
     <div className="space-y-6">
       <div className="space-y-2">
