@@ -446,8 +446,8 @@ export const MorphemeEngine: React.FC<MorphemeEngineProps> = ({
         )}
       </div>
 
-      {/* Слово с графическими обозначениями прямо над буквами */}
-      <div className="flex flex-wrap items-end gap-0.5 select-none">
+          {/* Слово с графическими обозначениями прямо над буквами */}
+      <div className="p-6 rounded-2xl bg-[#080B14] border border-slate-800 flex flex-wrap items-end justify-center gap-y-3 select-none">
         {userSegments.map((seg, segIdx) => {
           const assignedKind = partKinds[seg.start];
           const toolMeta = MORPHEME_TOOLS.find((t) => t.kind === assignedKind);
@@ -458,51 +458,88 @@ export const MorphemeEngine: React.FC<MorphemeEngineProps> = ({
             Array.from({ length: seg.end - seg.start + 1 }, (_, k) => seg.start + k).every(
               (idx) => stemIndices.includes(idx)
             );
+
           return (
-            <React.Fragment key={segIdx}>
-              <button
-                type="button"
-                disabled={submitted}
-                onClick={() => handleSegmentClick(seg)}
-                className={`flex flex-col items-center px-0.5 pb-1 border-b-2 transition-colors cursor-pointer ${
-                  isEnding
-                    ? 'border-emerald-400'
-                    : isInterfix
-                    ? 'border-teal-400'
-                    : isStemPart
-                    ? 'border-indigo-400'
-                    : 'border-transparent'
-                }`}
-              >
-                <div className="h-5 w-full">
+            <React.Fragment key={seg.start}>
+              <div className="flex flex-col items-center">
+                <div className="h-5 w-full px-1">
                   <MorphemeMarkSvg kind={assignedKind} />
                 </div>
-                <span
-                  className={`text-2xl font-bold ${
-                    toolMeta ? toolMeta.textClass : 'text-white'
+
+                <div
+                  onClick={() => handleSegmentClick(seg)}
+                  title="Нажмите, чтобы назначить выбранный значок морфемы"
+                  className={`px-2 py-1 text-2xl sm:text-4xl font-bold tracking-wider cursor-pointer transition-all flex items-center ${
+                    isEnding
+                      ? 'border-2 border-emerald-400 rounded-md bg-emerald-500/10 text-emerald-200'
+                      : isInterfix
+                      ? 'border-2 border-teal-400 rounded-full px-3 bg-teal-500/10 text-teal-200'
+                      : toolMeta
+                      ? `${toolMeta.textClass} hover:bg-white/5 rounded-lg`
+                      : 'text-white hover:bg-white/5 rounded-lg'
                   }`}
                 >
-                  {seg.text}
-                </span>
-              </button>
+                  {Array.from(seg.text).map((ch, localIdx) => {
+                    const globalIdx = seg.start + localIdx;
+                    return (
+                      <React.Fragment key={globalIdx}>
+                        <span>{ch}</span>
+                        {localIdx < seg.text.length - 1 && !submitted && (
+                          <button
+                            type="button"
+                            title="Поставить границу морфемы"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleSplit(globalIdx);
+                            }}
+                            className="w-3.5 h-9 mx-0.5 rounded hover:bg-violet-500/35 flex items-center justify-center group cursor-pointer"
+                          >
+                            <span className="w-0.5 h-6 bg-slate-700/70 group-hover:bg-violet-400 transition-colors" />
+                          </button>
+                        )}
+                      </React.Fragment>
+                    );
+                  })}
+                </div>
+
+                <div className="w-full h-3 mt-1 px-0.5">
+                  {isStemPart && (
+                    <div className="w-full h-2 border-b-2 border-indigo-400 relative">
+                      <span className="absolute left-0 bottom-0 w-0.5 h-2 bg-indigo-400" />
+                      <span className="absolute right-0 bottom-0 w-0.5 h-2 bg-indigo-400" />
+                    </div>
+                  )}
+                </div>
+              </div>
+
               {segIdx < userSegments.length - 1 && (
                 <button
                   type="button"
                   disabled={submitted}
+                  title="Убрать границу морфемы"
                   onClick={() => toggleSplit(seg.end)}
-                  className={`self-stretch w-2 flex items-center justify-center transition-colors cursor-pointer ${
-                    splits.includes(seg.end)
-                      ? 'bg-violet-500/40'
-                      : 'hover:bg-slate-700/40'
-                  }`}
-                  title="Разделить здесь"
+                  className="mx-1 mb-3 h-10 px-1.5 rounded bg-violet-500/15 hover:bg-rose-500/20 text-violet-300 hover:text-rose-300 flex items-center justify-center cursor-pointer transition-colors"
                 >
-                  <span className="w-px h-10 bg-slate-600" />
+                  <span className="w-0.5 h-8 bg-violet-400 rounded-full" />
                 </button>
               )}
             </React.Fragment>
           );
         })}
+
+        {/* Пустой квадратик нулевого окончания □ */}
+        {zeroEnding && (
+          <div className="ml-2 flex flex-col items-center">
+            <div className="h-5 w-full" />
+            <div
+              title="Нулевое окончание"
+              className="w-10 h-11 sm:w-12 sm:h-13 rounded-md border-2 border-dashed border-emerald-400 bg-emerald-500/10 flex items-center justify-center text-emerald-300/80 font-mono text-lg"
+            >
+              □
+            </div>
+            <div className="h-3 mt-1" />
+          </div>
+        )}
       </div>
 
       {/* Пустой квадратик нулевого окончания □ */}
