@@ -323,7 +323,7 @@ export const MorphemeEngine: React.FC<MorphemeEngineProps> = ({
           type="button"
 disabled={submitted}
 onClick={() => setStemSelectMode((v) => !v)}
-className={px-3 py-1.5 rounded-xl text-xs font-medium border transition-all cursor-pointer flex items-center gap-1.5 ${ stemSelectMode ? 'bg-indigo-500/25 border-indigo-400 text-indigo-200' : 'bg-[#12182B] border-slate-800 text-slate-400 hover:border-slate-600' }}
+className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all cursor-pointer flex items-center gap-1.5 ${ stemSelectMode ? 'bg-indigo-500/25 border-indigo-400 text-indigo-200' : 'bg-[#12182B] border-slate-800 text-slate-400 hover:border-slate-600' }`}
 >
 |___|
 Основа слова
