@@ -446,18 +446,28 @@ export const MorphemeEngine: React.FC<MorphemeEngineProps> = ({
         )}
       </div>
 
-          {/* Слово с графическими обозначениями прямо над буквами */}
+               {/* Слово с графическими обозначениями прямо над буквами */}
       <div className="p-6 rounded-2xl bg-[#080B14] border border-slate-800 flex flex-wrap items-end justify-center gap-y-3 select-none">
         {userSegments.map((seg, segIdx) => {
           const assignedKind = partKinds[seg.start];
           const toolMeta = MORPHEME_TOOLS.find((t) => t.kind === assignedKind);
           const isEnding = assignedKind === 'ending';
           const isInterfix = assignedKind === 'interfix';
-          const isStemPart =
-            seg.end >= seg.start &&
-            Array.from({ length: seg.end - seg.start + 1 }, (_, k) => seg.start + k).every(
+
+          const checkSegInStem = (s: { start: number; end: number }) =>
+            s.end >= s.start &&
+            Array.from({ length: s.end - s.start + 1 }, (_, k) => s.start + k).every(
               (idx) => stemIndices.includes(idx)
             );
+
+          const isStemPart = checkSegInStem(seg);
+          const prevInStem = segIdx > 0 && checkSegInStem(userSegments[segIdx - 1]);
+          const nextInStem =
+            segIdx < userSegments.length - 1 && checkSegInStem(userSegments[segIdx + 1]);
+
+          const isStemStart = isStemPart && !prevInStem;
+          const isStemEnd = isStemPart && !nextInStem;
+          const bridgeStemToNext = isStemPart && nextInStem;
 
           return (
             <React.Fragment key={seg.start}>
@@ -502,26 +512,37 @@ export const MorphemeEngine: React.FC<MorphemeEngineProps> = ({
                   })}
                 </div>
 
-                <div className="w-full h-3 mt-1 px-0.5">
+                {/* Единая непрерывная скобка основы слова |_________| */}
+                <div className="w-full h-3 mt-1">
                   {isStemPart && (
-                    <div className="w-full h-2 border-b-2 border-indigo-400 relative">
-                      <span className="absolute left-0 bottom-0 w-0.5 h-2 bg-indigo-400" />
-                      <span className="absolute right-0 bottom-0 w-0.5 h-2 bg-indigo-400" />
-                    </div>
+                    <div
+                      className={`w-full h-2.5 border-b-2 border-indigo-400 ${
+                        isStemStart ? 'border-l-2' : ''
+                      } ${isStemEnd ? 'border-r-2' : ''}`}
+                    />
                   )}
                 </div>
               </div>
 
               {segIdx < userSegments.length - 1 && (
-                <button
-                  type="button"
-                  disabled={submitted}
-                  title="Убрать границу морфемы"
-                  onClick={() => toggleSplit(seg.end)}
-                  className="mx-1 mb-3 h-10 px-1.5 rounded bg-violet-500/15 hover:bg-rose-500/20 text-violet-300 hover:text-rose-300 flex items-center justify-center cursor-pointer transition-colors"
-                >
-                  <span className="w-0.5 h-8 bg-violet-400 rounded-full" />
-                </button>
+                <div className="flex flex-col items-center">
+                  <div className="h-5 w-full" />
+                  <button
+                    type="button"
+                    disabled={submitted}
+                    title="Убрать границу морфемы"
+                    onClick={() => toggleSplit(seg.end)}
+                    className="mx-1 h-11 px-1.5 rounded bg-violet-500/15 hover:bg-rose-500/20 text-violet-300 hover:text-rose-300 flex items-center justify-center cursor-pointer transition-colors"
+                  >
+                    <span className="w-0.5 h-8 bg-violet-400 rounded-full" />
+                  </button>
+                  {/* Непрерывное продолжение линии основы под разделителем */}
+                  <div className="w-full h-3 mt-1">
+                    {bridgeStemToNext && (
+                      <div className="w-full h-2.5 border-b-2 border-indigo-400" />
+                    )}
+                  </div>
+                </div>
               )}
             </React.Fragment>
           );
@@ -540,35 +561,6 @@ export const MorphemeEngine: React.FC<MorphemeEngineProps> = ({
             <div className="h-3 mt-1" />
           </div>
         )}
-      </div>
-
-      {/* Пустой квадратик нулевого окончания □ */}
-      {zeroEnding && (
-        <div className="flex items-center gap-2 text-emerald-300">
-          <span className="text-2xl font-bold">□</span>
-          <span className="text-xs text-slate-400">нулевое окончание</span>
-        </div>
-      )}
-
-      <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
-        <p className="text-slate-300">
-          Основа:{' '}
-          <span className="text-white font-medium">
-            {[...stemIndices]
-              .sort((a, b) => a - b)
-              .map((idx) => letters[idx])
-              .join('') || 'не выделена'}
-          </span>
-        </p>
-        <p className="text-slate-300">
-          Окончание:{' '}
-          <span className="text-white font-medium">
-            {zeroEnding
-              ? 'нулевое (□)'
-              : userSegments.find((s) => partKinds[s.start] === 'ending')?.text ||
-                'не отмечено'}
-          </span>
-        </p>
       </div>
 
       {/* Шаг 2: Словообразовательный разбор (ВПР 5–6 классы) */}
