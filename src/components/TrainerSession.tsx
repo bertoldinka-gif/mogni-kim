@@ -28,6 +28,7 @@ import { FillLetterEngine } from './engines/FillLetterEngine';
 import { PunctuationInputEngine } from './engines/PunctuationInputEngine';
 import { PhraseologyHighlightEngine } from './engines/PhraseologyHighlightEngine';
 import { MatchingEngine } from './engines/MatchingEngine';
+import { MorphemeEngine } from './engines/MorphemeEngine';
 import { OpenEssayEngine } from './engines/OpenEssayEngine';
 import { TextClozeEngine } from './engines/TextClozeEngine';
 import { ParsingEngine } from './engines/ParsingEngine';
@@ -911,6 +912,23 @@ export const TrainerSession: React.FC<TrainerSessionProps> = ({
         />
       ) : currentQuestion.type === 'parsing' ? (
         <ParsingEngine
+          key={`${currentQuestion.id}-${currentIndex}`}
+          question={currentQuestion}
+          isReviewMode={session.isReviewMode}
+          isLastQuestion={currentIndex + 1 >= total}
+          canGoPrev={currentIndex > 0}
+          savedState={savedStates[currentIndex]}
+          comboStreak={comboStreak}
+          activeMentor={activeMentor}
+          userXp={userXp}
+          onRequestHint={handleSpendHintXp}
+          onAnswered={handleAnswered}
+          onPrev={handlePrev}
+          onNext={handleNext}
+          onMarkLearned={handleReviewMarkLearned}
+        />
+           ) : currentQuestion.type === 'morpheme' ? (
+        <MorphemeEngine
           key={`${currentQuestion.id}-${currentIndex}`}
           question={currentQuestion}
           isReviewMode={session.isReviewMode}
