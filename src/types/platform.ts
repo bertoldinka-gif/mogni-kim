@@ -16,6 +16,7 @@ export type QuestionType =
   | 'punctuation_input'
   | 'phraseology_highlight'
   | 'matching'
+  | 'morpheme'
   | 'open_essay'
   | 'text_cloze'
   | 'proofread'
@@ -335,12 +336,58 @@ export interface WordInputQuestion extends BaseQuestion {
   ignoreSpaces?: boolean;
 }
 
+export type MorphemeKind =
+  | 'prefix'     // приставка ¬
+  | 'root'       // корень ⌒
+  | 'interfix'   // соединительная гласная о/е
+  | 'suffix'     // суффикс ∧
+  | 'ending'     // окончание □
+  | 'postfix';   // постфикс -ся/-сь
+
+export interface MorphemeSegmentSpec {
+  text: string;
+  kind: MorphemeKind;
+}
+
+export type WordFormationWay =
+  | 'Приставочный'
+  | 'Суффиксальный'
+  | 'Приставочно-суффиксальный'
+  | 'Бессуффиксный'
+  | 'Сложение';
+
+export interface MorphemeQuestion extends BaseQuestion {
+  type: 'morpheme';
+  prompt: string;
+  /** Слово целиком без дефисов (например: 'ПОДОКОННИК' или 'умываться') */
+  word: string;
+  /** Эталонное деление слова на морфемы по порядку букв */
+  segments: MorphemeSegmentSpec[];
+  /** Есть ли нулевое окончание в конце слова */
+  hasZeroEnding?: boolean;
+  /** Ожидаемая основа слова (строчными буквами, например 'подоконник' или 'умыва...ся') */
+  expectedStem: string;
+  /** Включить Шаг 2: словообразовательный анализ как в ВПР (для 5–6 классов) */
+  includeWordFormation?: boolean;
+  /** Допустимые варианты производящей основы (например: ['окон', 'окн']) */
+  acceptedBaseStems?: string[];
+  /** Отображаемая производящая основа для разбора */
+  displayBaseStem?: string;
+  /** Допустимые варианты добавленной морфемы (например: ['под- и -ник-', 'под, ник']) */
+  acceptedAddedMorphemes?: string[];
+  /** Отображаемая добавленная морфема */
+  displayAddedMorpheme?: string;
+  /** Способ словообразования */
+  expectedFormationWay?: WordFormationWay;
+}
+
 export type PlatformQuestion =
   | QuizQuestion
   | FillLetterQuestion
   | PunctuationInputQuestion
   | PhraseologyHighlightQuestion
   | MatchingQuestion
+  | MorphemeQuestion
   | OpenEssayQuestion
   | TextClozeQuestion
   | ParsingQuestion
