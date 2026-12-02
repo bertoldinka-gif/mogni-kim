@@ -1,4 +1,3 @@
-import { FillLetterQuestion, PunctuationInputQuestion, TaskModule } from '../../types/platform';
 import {
   morphologicalParsingQuestions,
   phoneticParsingQuestions,
@@ -240,14 +239,6 @@ export const grades2to8Modules: TaskModule[] = [
         ruleExplanation:
           'Антонимы — слова с противоположным лексическим значением: щедрый — скупой.',
         hint: 'Ищите слово с противоположным смыслом.',
-      },
-      {
-        id: 'g-text-work',
-        title: 'Работа с текстом',
-        subtitle: '...',
-        engineType: 'text_cloze',
-        sessionSize: 3,
-        questions: textClozeQuestions.slice(0, 2),
       },
     ],
   },
