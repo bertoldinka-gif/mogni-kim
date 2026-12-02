@@ -85,6 +85,29 @@ export function formatCorrectAnswer(question: PlatformQuestion): string {
       const optText = question.options[idx];
       return optText ? `${idx + 1}. ${optText}` : String(idx + 1);
     }
+    case 'morpheme': {
+      const letters = Array.from(question.word);
+      const splits = Array.isArray(state.splits)
+        ? [...state.splits].filter((n): n is number => typeof n === 'number').sort((a, b) => a - b)
+        : [];
+      const parts: string[] = [];
+      let prev = 0;
+      for (const sp of splits) {
+        parts.push(letters.slice(prev, sp + 1).join(''));
+        prev = sp + 1;
+      }
+      parts.push(letters.slice(prev).join(''));
+      const zeroPart = state.zeroEnding ? '+∅' : '';
+      const wfWay = typeof state.selectedWay === 'string' ? ` · ${state.selectedWay}` : '';
+      return {
+        userAnswer: `${parts.join('-')}${zeroPart}${wfWay}`,
+        correctAnswer,
+      };
+    }
+
+    default: {
+      return { userAnswer: 'Выполнено', correctAnswer };
+    }
 
     case 'multiple_choice': {
       const indices = Array.isArray(question.correctAnswer)
@@ -596,6 +619,14 @@ export function formatQuestionBodyForHistory(
         prompt: question.prompt,
         bodyText: question.sentence,
       };
+    case 'morpheme': {
+      const parts = (question.segments ?? []).map((s) => s.text).join('-');
+      const zeroPart = question.hasZeroEnding ? '+∅' : '';
+      const wfPart = question.includeWordFormation
+        ? ` · ${question.expectedFormationWay ?? ''} (от «${question.displayBaseStem ?? ''}»)`
+        : '';
+      return `${parts}${zeroPart} (основа: ${question.expectedStem})${wfPart}`;
+    }
 
     case 'open_essay':
       return {
