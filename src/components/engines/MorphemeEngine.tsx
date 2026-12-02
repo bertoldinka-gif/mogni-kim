@@ -347,10 +347,7 @@ export const MorphemeEngine: React.FC<MorphemeEngineProps> = ({
       wfMatch = baseOk && addedOk && wayOk;
     }
 
-    const ok = segmentsMatch && zeroMatch && stemMatch && wfMatch;
-    setSubmitted(true);
-    setIsCorrect(ok);
-    try {
+        try {
       onAnswered(ok, {
         splits,
         partKinds,
@@ -364,7 +361,13 @@ export const MorphemeEngine: React.FC<MorphemeEngineProps> = ({
       console.error('MorphemeEngine onAnswered error:', e);
     }
   };
-  
+
+  const handleShowHint = () => {
+    if (hintShown) return;
+    if (!onRequestHint()) return;
+    setHintShown(true);
+  };
+
   return (
     <div className="space-y-6">
       <div className="space-y-2">
@@ -719,30 +722,36 @@ export const MorphemeEngine: React.FC<MorphemeEngineProps> = ({
             </>
           )}
 
-          <p className="text-xs text-slate-300">{question.ruleExplanation}</p>
-
-          <div className="flex flex-wrap gap-3 pt-2">
-            {canGoPrev ? (
-              <button
-                type="button"
-                onClick={onPrev}
-                className="px-4 py-2 rounded-xl text-sm font-medium border bg-[#12182B] border-slate-800 text-slate-300 hover:border-slate-600 transition-colors cursor-pointer"
-              >
-                ← Предыдущее слово
-              </button>
-            ) : (
-              <span />
-            )}
-            <button
-              type="button"
-              onClick={onNext}
-              className="px-4 py-2 rounded-xl text-sm font-semibold bg-violet-600 hover:bg-violet-500 text-white transition-colors cursor-pointer flex items-center gap-2"
-            >
-              {isLastQuestion ? 'Завершить сессию' : 'Следующее слово →'}
-            </button>
-          </div>
+                   <p className="text-xs text-slate-300">{question.ruleExplanation}</p>
         </div>
       )}
+
+      {/* Постоянная навигация между словами */}
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800/80">
+        {canGoPrev ? (
+          <button
+            type="button"
+            onClick={onPrev}
+            className="px-4 py-2 rounded-xl text-sm font-medium border bg-[#12182B] border-slate-800 text-slate-300 hover:border-slate-600 transition-colors cursor-pointer"
+          >
+            ← Предыдущее слово
+          </button>
+        ) : (
+          <span />
+        )}
+        <button
+          type="button"
+          onClick={onNext}
+          className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors cursor-pointer flex items-center gap-2 ${
+            submitted
+              ? 'bg-violet-600 hover:bg-violet-500 text-white'
+              : 'bg-slate-800 hover:bg-slate-700 text-slate-200'
+          }`}
+        >
+          {isLastQuestion ? 'Завершить сессию' : 'Следующее слово →'}
+        </button>
+      </div>
     </div>
   );
 };
+
