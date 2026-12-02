@@ -17,6 +17,28 @@ export interface CloudStudentSummary {
 
 const syncTimers = new Map<string, number>();
 
+function compactUserForCloud(user: UserProfile): UserProfile {
+  return {
+    ...user,
+    // В облаке храним последние 120 попыток без тяжёлых текстов чтения в снимках,
+    // чтобы размер JSON-пакета никогда не превышал лимиты Cloud Function
+    attemptHistory: (user.attemptHistory ?? []).slice(0, 120).map((att) => ({
+      ...att,
+      questionSnapshot: att.questionSnapshot
+        ? {
+            ...att.questionSnapshot,
+            ...('passage' in att.questionSnapshot && att.questionSnapshot.passage
+              ? { passage: undefined }
+              : {}),
+            ...('sourceText' in att.questionSnapshot && att.questionSnapshot.sourceText
+              ? { sourceText: undefined }
+              : {}),
+          }
+        : att.questionSnapshot,
+    })),
+  };
+}
+
 export function scheduleCloudSync(
   user: UserProfile,
   extra?: {
@@ -55,7 +77,11 @@ export function scheduleCloudSync(
       }
     }
 
-    const payload: CloudStudentPayload = { user, mistakes, categoryStats };
+    const payload: CloudStudentPayload = {
+      user: compactUserForCloud(user),
+      mistakes: (mistakes ?? []).slice(0, 80),
+      categoryStats,
+    };
 
     fetch(CLOUD_SYNC_URL, {
       method: 'POST',
@@ -92,20 +118,5 @@ export async function loadProfileFromCloud(
     return null;
   } catch {
     return null;
-  }
-}
-
-export async function listStudentsFromCloud(): Promise<CloudStudentSummary[]> {
-  try {
-    const url = `${CLOUD_SYNC_URL}?action=list`;
-    const res = await fetch(url, { method: 'GET', credentials: 'omit' });
-    if (!res.ok) return [];
-    const data = await res.json();
-    if (data?.ok && Array.isArray(data.students)) {
-      return data.students as CloudStudentSummary[];
-    }
-    return [];
-  } catch {
-    return [];
   }
 }
