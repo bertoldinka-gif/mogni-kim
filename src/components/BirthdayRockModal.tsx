@@ -271,7 +271,7 @@ export const BirthdayRockModal: React.FC<BirthdayRockModalProps> = ({
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
               <div className="p-3 rounded-xl bg-slate-900/90 border border-cyan-500/30 flex flex-col gap-1">
                 <div className="flex items-center gap-1.5 text-cyan-300 font-semibold">
                   <Gift className="w-4 h-4" />
@@ -283,35 +283,53 @@ export const BirthdayRockModal: React.FC<BirthdayRockModalProps> = ({
               </div>
 
               <div className="p-3 rounded-xl bg-slate-900/90 border border-amber-500/30 flex flex-col gap-1">
-+500 XP
+                <div className="flex items-center gap-1.5 text-amber-300 font-semibold">
+                  <Zap className="w-4 h-4" />
+                  <span>+500 XP</span>
+                </div>
+                <span className="text-slate-300">
+                  Праздничный бонус на баланс
+                </span>
+              </div>
 
+              <div className="p-3 rounded-xl bg-slate-900/90 border border-violet-500/30 flex flex-col gap-1">
+                <div className="flex items-center gap-1.5 text-violet-300 font-semibold">
+                  <UserCheck className="w-4 h-4" />
+                  <span>Наставник</span>
+                </div>
+                <span className="text-slate-300">
+                  Джулиан Касабланкос открыт!
+                </span>
+              </div>
+            </div>
 
-Праздничный бонус на баланс
-
-Наставник
-
-
-Джулиан Касабланкос открыт!
-
-
-{!claimed ? (
-
-
-Забрать винил, +500 XP и наставника!
-
-) : (
-
-
-Подарки зачислены! Виниловая пластинка #1 уже на твоей полке, +500 XP на балансе, а Джулиан Касабланкос выбран наставником!
-
-
-Вернуться в тренажёр
-
-
-)}
-
-)}
-
-
-);
+            {!claimed ? (
+              <button
+                type="button"
+                onClick={handleClaimGifts}
+                className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-emerald-500/20 transition-all cursor-pointer flex items-center justify-center gap-2"
+              >
+                <Volume2 className="w-5 h-5" />
+                <span>Забрать винил, +500 XP и наставника!</span>
+              </button>
+            ) : (
+              <div className="space-y-3">
+                <div className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-xs sm:text-sm text-emerald-200 text-center font-medium">
+                  Подарки зачислены! Виниловая пластинка #1 уже на твоей полке, +500 XP на балансе, а Джулиан Касабланкос выбран наставником!
+                </div>
+                <button
+                  type="button"
+                  onClick={handleClose}
+                  className="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold transition-colors cursor-pointer"
+                >
+                  Вернуться в тренажёр
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
 };
+
