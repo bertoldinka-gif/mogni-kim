@@ -905,7 +905,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
             </div>
           )}
 
-                    {passageText &&
+                            {passageText &&
             (passageText.startsWith('TABLE:') ? (
               (() => {
                 const lines = passageText
@@ -919,14 +919,14 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                   .map((row) => row.split('|').map((cell) => cell.trim()));
 
                 return (
-                  <div className="overflow-x-auto rounded-xl border border-slate-700/90 bg-[#080B14]/90 shadow-inner">
-                    <table className="w-full border-collapse text-left text-sm sm:text-[15px]">
+                  <div className="overflow-x-auto rounded-xl border border-slate-700/90 bg-[#080B14]/90">
+                    <table className="w-full border-collapse text-left text-xs sm:text-sm">
                       <thead>
                         <tr className="bg-violet-500/15 border-b border-slate-700">
                           {headers.map((h, i) => (
                             <th
                               key={i}
-                              className="px-4 py-3 font-display font-bold text-xs sm:text-sm uppercase tracking-wider text-violet-200 border-r last:border-r-0 border-slate-700/80 text-center"
+                              className="px-3 py-2 font-display font-bold text-xs uppercase tracking-wider text-violet-200 border-r last:border-r-0 border-slate-700/80 text-center"
                             >
                               {h}
                             </th>
@@ -935,15 +935,81 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                       </thead>
                       <tbody className="divide-y divide-slate-800/90">
                         {rows.map((cells, rIdx) => (
-                          <tr key={rIdx} className="hover:bg-slate-800/30 transition-colors">
-                            {cells.map((cell, cIdx) => (
-                              <td
-                                key={cIdx}
-                                className="px-4 py-2.5 text-slate-200 border-r last:border-r-0 border-slate-800/90 align-top"
-                              >
-                                {cell}
-                              </td>
-                            ))}
+                          <tr key={rIdx}>
+                            {cells.map((cell, cIdx) => {
+                              const numMatch = cell.match(/^(\d+)[.)]\s*(.+)$/);
+                              const optionIdx = numMatch ? Number(numMatch[1]) - 1 : -1;
+                              const cellLabel = numMatch ? numMatch[2] : cell;
+                              const isInteractive =
+                                optionIdx >= 0 && optionIdx < question.options.length;
+                              const isSelected =
+                                isInteractive && selectedIndices.includes(optionIdx);
+                              const optionIsRight =
+                                isInteractive && isOptionCorrect(optionIdx);
+
+                              let cellStateClass =
+                                'text-slate-200 hover:bg-slate-800/45';
+                              if (isInteractive) {
+                                if (!submitted && isSelected) {
+                                  cellStateClass =
+                                    'bg-violet-600/25 text-white ring-1 ring-inset ring-violet-400';
+                                } else if (submitted) {
+                                  if (optionIsRight) {
+                                    cellStateClass =
+                                      'bg-emerald-500/20 text-emerald-100 ring-1 ring-inset ring-emerald-500/70';
+                                  } else if (isSelected && !optionIsRight) {
+                                    cellStateClass =
+                                      'bg-rose-500/20 text-rose-200 ring-1 ring-inset ring-rose-500/70';
+                                  } else {
+                                    cellStateClass = 'text-slate-500';
+                                  }
+                                }
+                              }
+
+                              return (
+                                <td
+                                  key={cIdx}
+                                  onClick={() => {
+                                    if (isInteractive && !submitted) {
+                                      handleOptionClick(optionIdx);
+                                    }
+                                  }}
+                                  className={`px-3 py-2 border-r last:border-r-0 border-slate-800/90 align-middle transition-all ${
+                                    isInteractive && !submitted ? 'cursor-pointer' : ''
+                                  } ${cellStateClass}`}
+                                >
+                                  <div className="flex items-center justify-between gap-2">
+                                    <div className="flex items-center gap-2 min-w-0">
+                                      {isInteractive && (
+                                        <span
+                                          className={`w-5 h-5 shrink-0 rounded text-[11px] font-mono-num font-semibold flex items-center justify-center border ${
+                                            submitted && optionIsRight
+                                              ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
+                                              : submitted && isSelected && !optionIsRight
+                                              ? 'border-rose-400 bg-rose-500/20 text-rose-200'
+                                              : isSelected
+                                              ? 'border-violet-400 bg-violet-500/30 text-white'
+                                              : 'border-slate-700 text-slate-400'
+                                          }`}
+                                        >
+                                          {optionIdx + 1}
+                                        </span>
+                                      )}
+                                      <span className="leading-snug">{cellLabel}</span>
+                                    </div>
+                                    {submitted && isInteractive && optionIsRight && (
+                                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                                    )}
+                                    {submitted &&
+                                      isInteractive &&
+                                      isSelected &&
+                                      !optionIsRight && (
+                                        <XCircle className="w-4 h-4 text-rose-400 shrink-0" />
+                                      )}
+                                  </div>
+                                </td>
+                              );
+                            })}
                           </tr>
                         ))}
                       </tbody>
@@ -971,7 +1037,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
 
           {renderScratchpadToolbar()}
 
-          {renderOptionsGrid()}
+          {!passageText.startsWith('TABLE:') && renderOptionsGrid()}
 
           {!submitted && (
             <div className="hidden lg:flex items-center justify-between gap-3 pt-1">
