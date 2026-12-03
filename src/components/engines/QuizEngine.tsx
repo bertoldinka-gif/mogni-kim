@@ -905,19 +905,65 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
             </div>
           )}
 
-          {passageText && (
-            <div
-              className={`p-4 sm:p-5 rounded-xl bg-[#080B14]/85 border border-slate-800/90 text-sm sm:text-[15px] text-slate-200 leading-relaxed whitespace-pre-line ${
-                showScratchpad && activeTool !== 'none'
-                  ? 'ring-1 ring-violet-500/30 cursor-text'
-                  : ''
-              }`}
-            >
-              {showScratchpad
-                ? renderMarkableText(passageText, 'passage', false)
-                : renderFormattedPassage(passageText)}
-            </div>
-          )}
+                    {passageText &&
+            (passageText.startsWith('TABLE:') ? (
+              (() => {
+                const lines = passageText
+                  .replace(/^TABLE:\s*/i, '')
+                  .split('\n')
+                  .map((l) => l.trim())
+                  .filter(Boolean);
+                const headers = (lines[0] || '').split('|').map((h) => h.trim());
+                const rows = lines
+                  .slice(1)
+                  .map((row) => row.split('|').map((cell) => cell.trim()));
+
+                return (
+                  <div className="overflow-x-auto rounded-xl border border-slate-700/90 bg-[#080B14]/90 shadow-inner">
+                    <table className="w-full border-collapse text-left text-sm sm:text-[15px]">
+                      <thead>
+                        <tr className="bg-violet-500/15 border-b border-slate-700">
+                          {headers.map((h, i) => (
+                            <th
+                              key={i}
+                              className="px-4 py-3 font-display font-bold text-xs sm:text-sm uppercase tracking-wider text-violet-200 border-r last:border-r-0 border-slate-700/80 text-center"
+                            >
+                              {h}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-800/90">
+                        {rows.map((cells, rIdx) => (
+                          <tr key={rIdx} className="hover:bg-slate-800/30 transition-colors">
+                            {cells.map((cell, cIdx) => (
+                              <td
+                                key={cIdx}
+                                className="px-4 py-2.5 text-slate-200 border-r last:border-r-0 border-slate-800/90 align-top"
+                              >
+                                {cell}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                );
+              })()
+            ) : (
+              <div
+                className={`p-4 sm:p-5 rounded-xl bg-[#080B14]/85 border border-slate-800/90 text-sm sm:text-[15px] text-slate-200 leading-relaxed whitespace-pre-line ${
+                  showScratchpad && activeTool !== 'none'
+                    ? 'ring-1 ring-violet-500/30 cursor-text'
+                    : ''
+                }`}
+              >
+                {showScratchpad
+                  ? renderMarkableText(passageText, 'passage', false)
+                  : renderFormattedPassage(passageText)}
+              </div>
+            ))}
 
           <h3 className="w-full [text-wrap:wrap] font-display text-base sm:text-lg font-semibold text-white leading-snug">
             {question.prompt}
