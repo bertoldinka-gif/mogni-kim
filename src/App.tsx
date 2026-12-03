@@ -86,6 +86,7 @@ import { Shop } from './components/Shop';
 import { MentorRuleChat } from './components/MentorRuleChat';
 import { ActiveSessionConfig, TrainerSession } from './components/TrainerSession';
 import { TeacherDashboard } from './components/TeacherDashboard';
+import { BirthdayRockModal } from './components/BirthdayRockModal';
 
 function truncatePreview(text: string, maxLen = 150): string {
   const cleaned = text.replace(/\s+/g, ' ').trim();
@@ -1033,6 +1034,7 @@ export default function App() {
           )}
         </div>
       </main>
+            <BirthdayRockModal user={user} onUserUpdated={setUser} />
     </div>
   );
 }
