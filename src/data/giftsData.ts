@@ -36,6 +36,11 @@ export interface OwnedGiftRecord {
 
 export const GIFT_UPGRADE_COST = 500;
 
+const isBirthdayVinylReleased =
+  typeof window !== 'undefined' &&
+  (new Date() >= new Date(2026, 11, 11, 0, 0, 0) ||
+    new URLSearchParams(window.location.search).get('previewBday') === '1');
+
 export const GIFT_CATALOG: GiftCatalogItem[] = [
   {
     id: 'pushkin-quill',
@@ -87,6 +92,20 @@ export const GIFT_CATALOG: GiftCatalogItem[] = [
     description: 'Символ абсолютного мастерства русского языка и гроза любого пробника.',
     limited: true,
   },
+    ...(isBirthdayVinylReleased
+    ? [
+        {
+          id: 'casablancas-vinyl-100',
+          emoji: '💿',
+          name: 'Виниловая пластинка «100 баллов на ЕГЭ»',
+          cost: 9999,
+          tag: 'Birthday Limited',
+          limited: true,
+          description:
+            'Коллекционный винил с автографом Джулиана Касабланкоса и гравировкой «100 баллов на ЕГЭ». Эксклюзивный подарок ко Дню рождения!',
+        },
+      ]
+    : []),
 ];
 
 export const GIFT_UPGRADE_RARITIES: GiftUpgradeRarity[] = [
@@ -155,6 +174,8 @@ const MENTOR_SIGNATURES: Record<string, string> = {
   gandalf: 'Пусть этот артефакт освещает твой путь сквозь дебри пунктуации!',
   joker: 'Ха-ха! Отличная игрушка для победы над составителями тестов!',
   rick: 'Не потеряй эту штуку в другом измерении, гений грамматики.',
+  casablancas:
+    'С днём рождения! Пусть каждый вариант ЕГЭ звучит как идеальный гитарный рифф без единой фальшивой ноты.',
 };
 
 export function getMentorSignatureForGift(mentorId: string | null | undefined, mentorName?: string): string {
