@@ -1139,7 +1139,7 @@ export const grades7to8ExtraOrthographyQuestions: Array<
     type: 'multiple_choice',
     difficulty: 'base',
     topicTag: 'Орфография · 8 класс',
-    subtopic: 'Причастия',
+    subtopic: 'Слитное/раздельное с НЕ',
     prompt:
       'Укажите два примера, которые НЕВЕРНО занесены в таблицу «Слитное и раздельное написание НЕ со словами различных частей речи».',
     contextText:
