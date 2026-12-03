@@ -17,7 +17,7 @@ import {
   loadUserGifts,
   OwnedGiftRecord,
   saveUserGifts,
-} from '../data/gifts';
+} from '../data/giftsData';
 
 interface BirthdayRockModalProps {
   user: UserProfile;
