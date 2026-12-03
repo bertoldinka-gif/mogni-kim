@@ -26,7 +26,7 @@ interface BirthdayRockModalProps {
 
 const TARGET_NICKNAME = 'xiwerqzzz';
 const CLAIM_STORAGE_KEY = 'mogni_bday_2026_claimed_xiwerqzzz';
-const AUDIO_SRC = './strokes-bday.mp3';
+const AUDIO_SRC = `${import.meta.env.BASE_URL}strokes-bday.mp3`;
 
 function isBirthdayWindowActive(): boolean {
   const now = new Date();
