@@ -28,6 +28,11 @@ export const RARE_TITLES = [
 export const LOOTBOX_COST = 250;
 export const MENTOR_HIRE_COST = 1000;
 
+const isCasablancasReleased =
+  typeof window !== 'undefined' &&
+  (new Date() >= new Date(2026, 11, 11, 0, 0, 0) ||
+    new URLSearchParams(window.location.search).get('previewBday') === '1');
+
 export const MENTORS: MentorCharacter[] = [
   {
     id: 'vader',
@@ -272,6 +277,39 @@ export const MENTORS: MentorCharacter[] = [
       '*Достаёт флягу* Слушай сюда и не перебивай, я не собираюсь повторять законы грамматики этой вселенной дважды:',
     ],
   },
+    ...(isCasablancasReleased
+    ? [
+        {
+          id: 'casablancas',
+          name: 'Джулиан Касабланкос',
+          role: 'Фронтмен грамматического рока',
+          tagline: 'Ни одной фальшивой ноты в орфографии и пунктуации',
+          description:
+            'Легенда нью-йоркского инди-рока на страже твоих баллов. Помогает не терять драйв даже на самых коварных ловушках ФИПИ.',
+          monogram: 'ДК',
+          avatarUrl: './casablancas.jpg',
+          accentBg: 'bg-cyan-500/15',
+          accentBorder: 'border-cyan-400/40',
+          accentText: 'text-cyan-300',
+          cardGradient:
+            'bg-gradient-to-br from-cyan-950/55 via-indigo-950/60 to-slate-900',
+          mistakeQuotes: [
+            'Сбился с ритма на этом такте. Минус 15 XP — давай переиграем припев чисто!',
+            'Небольшой фидбэк в колонках: тут сработало другое правило. Поправим на саундчеке!',
+            'Даже хэдлайнеры ошибаются на репетиции. Разбираем партию и двигаемся дальше.',
+          ],
+          comboQuotes: [
+            'Чистый инди-рок звук! Ни одной орфографической помехи!',
+            'Это уже уровень хэдлайнера стадиона — так держать, комбо растёт!',
+            'Идеальный гитарный рифф без единой фальшивой ноты!',
+          ],
+          chatIntroQuotes: [
+            'Окей, убавим громкость гитар и разберём это правило по нотам:',
+            'Слушай сюда — вот главный аккорд, на котором держится эта тема:',
+          ],
+        },
+      ]
+    : []),
 ];
 
 export function getMentorById(id: string | null | undefined): MentorCharacter | null {
