@@ -237,6 +237,16 @@ export const TrainerSession: React.FC<TrainerSessionProps> = ({
     }
     onExit();
   };
+    const handleResetMockAndExit = () => {
+    if (mockDraftKey) {
+      try {
+        localStorage.removeItem(mockDraftKey);
+      } catch {
+        // ignore
+      }
+    }
+    onExit();
+  };
 
   const triggerXpToast = (amount: number, isPenalty: boolean) => {
     const key = Date.now() + Math.random();
@@ -600,15 +610,26 @@ export const TrainerSession: React.FC<TrainerSessionProps> = ({
             <span>Завершить</span>
           </button>
 
-          {session.isMockExam && (
-            <button
-              type="button"
-              onClick={handleSaveMockAndExit}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-xs font-semibold text-emerald-200 transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <Bookmark className="w-3.5 h-3.5" />
-              <span>Сохранить</span>
-            </button>
+                   {session.isMockExam && (
+            <>
+              <button
+                type="button"
+                onClick={handleSaveMockAndExit}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-xs font-semibold text-emerald-200 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Bookmark className="w-3.5 h-3.5" />
+                <span>Сохранить</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleResetMockAndExit}
+                title="Удалить сохранённый черновик и начать вариант заново"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-xs font-semibold text-rose-200 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Сбросить</span>
+              </button>
+            </>
           )}
         </div>
 
