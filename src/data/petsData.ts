@@ -287,7 +287,7 @@ export const MENTORS: MentorCharacter[] = [
           description:
             'Легенда нью-йоркского инди-рока на страже твоих баллов. Помогает не терять драйв даже на самых коварных ловушках ФИПИ.',
           monogram: 'ДК',
-          avatarUrl: './casablancas.jpg',
+          avatarUrl: `${import.meta.env.BASE_URL}casablancas.jpg`,
           accentBg: 'bg-cyan-500/15',
           accentBorder: 'border-cyan-400/40',
           accentText: 'text-cyan-300',
