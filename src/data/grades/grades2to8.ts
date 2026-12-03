@@ -1979,7 +1979,18 @@ function buildGrades5to8Modules(
         questions: punctuationQuestions,
       };
     }
-    if (mod.id === 'g-text-work') {
+           if (mod.id === 'g-text-work') {
+      if (isGrades7to8) {
+        return {
+          id: 'g-text-work',
+          title: 'Работа с текстом',
+          subtitle:
+            'Комплексный анализ текста по формату МЦКО (8 класс): содержание, лексика, средства связи и синтаксис',
+          engineType: 'mixed',
+          sessionSize: 9,
+          questions: grades7to8TextWorkQuestions,
+        };
+      }
       return {
         id: 'g-text-work',
         title: 'Работа с текстом',
@@ -2026,3 +2037,4 @@ export const grades7to8Modules: TaskModule[] = buildGrades5to8Modules(
 ).filter((mod) => mod.id !== 'g24-morphemes');
 
 export const grades5to8Modules: TaskModule[] = grades5to6Modules;
+
