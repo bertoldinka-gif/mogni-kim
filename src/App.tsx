@@ -575,14 +575,17 @@ export default function App() {
         ? () => (nextSub: string | null) => handleStartModule(mod, nextSub)
         : undefined
     );
-    setActiveSession({
+        setActiveSession({
       id: mod.id,
       title: mod.title,
       subtitle: mod.subtitle,
       questions,
       xpPerCorrect: 20,
       cycleResetNotice,
-      availableSubtopics,
+      availableSubtopics:
+        isOrderedTextModule && availableSubtopics.length < 2
+          ? []
+          : availableSubtopics,
       selectedSubtopic: resolvedSubtopic,
     });
   };
