@@ -459,7 +459,7 @@ export default function App() {
     });
   };
 
-  const handleStartModule = (
+    const handleStartModule = (
     mod: TaskModule,
     requestedSubtopic: string | null = null
   ) => {
@@ -470,6 +470,9 @@ export default function App() {
       mod.id.startsWith('ege-') ||
       currentUser.grade === 'oge' ||
       currentUser.grade === 'ege';
+    const isOrderedTextModule =
+      mod.id === 'g-text-work' && currentUser.grade === '7-8';
+
     let questions: PlatformQuestion[];
     let cycleResetNotice = false;
     let availableSubtopics: string[] = [];
@@ -486,6 +489,66 @@ export default function App() {
           .filter((s): s is string => Boolean(s))
       )
     );
+
+    if (isOrderedTextModule && availableSubtopics.length > 0) {
+      // Для «Работы с текстом» в 7–8 классах: если текст не выбран явно,
+      // берём первый текст, в котором ещё есть нерешённые вопросы (или самый первый текст)
+      const solvedSet = new Set(currentUser.solvedQuestionIds ?? []);
+      const firstUnsolvedText = availableSubtopics.find((textLabel) =>
+        filtered.some(
+          (q) => q.subtopic?.trim() === textLabel && !solvedSet.has(q.id)
+        )
+      );
+      resolvedSubtopic =
+        requestedSubtopic && availableSubtopics.includes(requestedSubtopic)
+          ? requestedSubtopic
+          : firstUnsolvedText ?? availableSubtopics[0];
+
+      // Берём ВСЕ вопросы выбранного текста строго в исходном порядке (№ 12 -> 20)
+      questions = filtered.filter(
+        (q) => q.subtopic?.trim() === resolvedSubtopic
+      );
+    } else {
+      resolvedSubtopic =
+        requestedSubtopic && availableSubtopics.includes(requestedSubtopic)
+          ? requestedSubtopic
+          : null;
+
+      const subtopicPool = resolvedSubtopic
+        ? filtered.filter((q) => q.subtopic?.trim() === resolvedSubtopic)
+        : filtered;
+
+      const batch = selectUnseenBatch(subtopicPool, 10, currentUser);
+      questions = batch.questions;
+      cycleResetNotice = batch.cycleResetNotice;
+      if (batch.updatedUser !== currentUser) {
+        setUser(batch.updatedUser);
+      }
+    }
+
+    setActiveBlitzMode(null);
+    setActiveSection('curriculum');
+    setSessionNonce((n) => n + 1);
+    setRestartAction(() => () => handleStartModule(mod, resolvedSubtopic));
+    setSubtopicAction(
+      availableSubtopics.length >= 2
+        ? () => (nextSub: string | null) => handleStartModule(mod, nextSub)
+        : undefined
+    );
+    setActiveSession({
+      id: mod.id,
+      title: mod.title,
+      subtitle: mod.subtitle,
+      questions,
+      xpPerCorrect: 20,
+      cycleResetNotice,
+      availableSubtopics:
+        isOrderedTextModule && availableSubtopics.length < 2
+          ? []
+          : availableSubtopics,
+      selectedSubtopic: resolvedSubtopic,
+    });
+  };
 
     resolvedSubtopic =
       requestedSubtopic && availableSubtopics.includes(requestedSubtopic)
