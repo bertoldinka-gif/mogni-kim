@@ -114,13 +114,12 @@ export function getSprintsForGrade(grade: GradeLevel): SprintModule[] {
       : s
   );
 }
-
 export function getModulesForGrade(grade: GradeLevel): TaskModule[] {
   if (grade === 'oge') return ogeModules;
   if (grade === 'ege') return egeModules;
   if (grade === 'grades_5_6') return grades5to6Modules;
   if (grade === 'grades_7_8') return grades7to8Modules;
-  return grades2to8Modules;
+  return grades2to4Modules;
 }
 
 export function filterQuestionsByDifficulty(
