@@ -470,6 +470,9 @@ export default function App() {
       mod.id.startsWith('ege-') ||
       currentUser.grade === 'oge' ||
       currentUser.grade === 'ege';
+    const isOrderedTextModule =
+      mod.id === 'g-text-work' && currentUser.grade === 'grades_7_8';
+
     let questions: PlatformQuestion[];
     let cycleResetNotice = false;
     let availableSubtopics: string[] = [];
@@ -487,20 +490,37 @@ export default function App() {
       )
     );
 
-    resolvedSubtopic =
-      requestedSubtopic && availableSubtopics.includes(requestedSubtopic)
-        ? requestedSubtopic
-        : null;
+    if (isOrderedTextModule && availableSubtopics.length > 0) {
+      const solvedSet = new Set(currentUser.solvedQuestionIds ?? []);
+      const firstUnsolvedText = availableSubtopics.find((textLabel) =>
+        filtered.some(
+          (q) => q.subtopic?.trim() === textLabel && !solvedSet.has(q.id)
+        )
+      );
+      resolvedSubtopic =
+        requestedSubtopic && availableSubtopics.includes(requestedSubtopic)
+          ? requestedSubtopic
+          : firstUnsolvedText ?? availableSubtopics[0];
 
-    const subtopicPool = resolvedSubtopic
-      ? filtered.filter((q) => q.subtopic?.trim() === resolvedSubtopic)
-      : filtered;
+      questions = filtered.filter(
+        (q) => q.subtopic?.trim() === resolvedSubtopic
+      );
+    } else {
+      resolvedSubtopic =
+        requestedSubtopic && availableSubtopics.includes(requestedSubtopic)
+          ? requestedSubtopic
+          : null;
 
-    const batch = selectUnseenBatch(subtopicPool, 10, currentUser);
-    questions = batch.questions;
-    cycleResetNotice = batch.cycleResetNotice;
-    if (batch.updatedUser !== currentUser) {
-      setUser(batch.updatedUser);
+      const subtopicPool = resolvedSubtopic
+        ? filtered.filter((q) => q.subtopic?.trim() === resolvedSubtopic)
+        : filtered;
+
+      const batch = selectUnseenBatch(subtopicPool, 10, currentUser);
+      questions = batch.questions;
+      cycleResetNotice = batch.cycleResetNotice;
+      if (batch.updatedUser !== currentUser) {
+        setUser(batch.updatedUser);
+      }
     }
 
     setActiveBlitzMode(null);
@@ -519,7 +539,10 @@ export default function App() {
       questions,
       xpPerCorrect: 20,
       cycleResetNotice,
-      availableSubtopics,
+      availableSubtopics:
+        isOrderedTextModule && availableSubtopics.length < 2
+          ? []
+          : availableSubtopics,
       selectedSubtopic: resolvedSubtopic,
     });
   };
