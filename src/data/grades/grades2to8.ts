@@ -499,7 +499,7 @@ export const grades2to8Modules: TaskModule[] = [
   },
 ];
 
-const grades5to6PunctuationQuestions: PunctuationInputQuestion[] = [
+export const grades5to6PunctuationQuestions: PunctuationInputQuestion[] = [
   {
     id: 'g56-punct-1',
     type: 'punctuation_input',
@@ -549,7 +549,7 @@ const grades5to6PunctuationQuestions: PunctuationInputQuestion[] = [
   },
 ];
 
-const grades7to8PunctuationQuestions: PunctuationInputQuestion[] = [
+export const grades7to8PunctuationQuestions: PunctuationInputQuestion[] = [
   {
     id: 'g78-punct-1',
     type: 'punctuation_input',
@@ -597,7 +597,7 @@ const grades7to8PunctuationQuestions: PunctuationInputQuestion[] = [
   },
 ];
 
-const grades5to8OrthographyQuestions = [
+export const grades5to8OrthographyQuestions = [
   ...grades2to8Modules[0].questions,
   {
     id: 'g-orth-part-1',
@@ -2013,27 +2013,3 @@ function buildGrades5to8Modules(
     return mod;
   });
 }
-
-export const grades5to6Modules: TaskModule[] = [
-  ...buildGrades5to8Modules(
-    grades5to6PunctuationQuestions,
-    'Прямая речь, однородные члены и сложное предложение с интерактивным синтаксическим маркером',
-    false
-  ),
-  {
-    id: 'g6-pre-pri',
-    title: 'Приставки ПРЕ- и ПРИ-',
-    subtitle: 'Значения приставок ПРИ- и ПРЕ- и слова-омофоны по контексту (6 класс)',
-    engineType: 'fill_letter',
-    sessionSize: 8,
-    questions: grades5to6PrePriQuestions,
-  },
-];
-
-export const grades7to8Modules: TaskModule[] = buildGrades5to8Modules(
-  grades7to8PunctuationQuestions,
-  'Причастные и деепричастные обороты, вводные слова с интерактивным синтаксическим маркером',
-  true
-).filter((mod) => mod.id !== 'g24-morphemes');
-
-export const grades5to8Modules: TaskModule[] = grades5to6Modules;
