@@ -16,11 +16,9 @@ import { paronymsQuestions } from './sprints/paronyms';
 import { phraseologyQuestions } from './sprints/phraseology';
 import { expressiveMeansQuestions } from './sprints/expressiveMeans';
 import { getVocabularyWordsForGrade } from './sprints/vocabularyWords';
-import {
-  grades2to8Modules,
-  grades5to6Modules,
-  grades7to8Modules,
-} from './grades/grades2to8';
+import { grades2to4Modules } from "./grades/grades2to4";
+import { grades5to6Modules } from "./grades/grades5to6";
+import { grades7to8Modules } from "./grades/grades7to8";
 import { ogeModules } from './oge/ogeTasks';
 import { egeModules } from './ege/egeOtherTasks';
 import { egeTask10Questions } from './ege/egeTask10';
