@@ -471,7 +471,7 @@ export default function App() {
       currentUser.grade === 'oge' ||
       currentUser.grade === 'ege';
     const isOrderedTextModule =
-      mod.id === 'g-text-work' && currentUser.grade === '7-8';
+      mod.id === 'g-text-work' && currentUser.grade === 'grades_7_8';
 
     let questions: PlatformQuestion[];
     let cycleResetNotice = false;
