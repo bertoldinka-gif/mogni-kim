@@ -511,11 +511,12 @@ exceptions:
         ],
         correctIndex: 2,
         explanation:
+          explanation:
           'Частица «пусть» («пускай», «да», «давай») образует повелительное наклонение глагола — это формообразующая частица. «Именно» — уточняющая, «даже» — усилительная, «вряд ли» — сомнение.',
       },
     ],
+  },
 ];
-},
 
 function normalizeQuery(raw: string): string {
   return raw
