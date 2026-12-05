@@ -348,7 +348,7 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
     ]);
   };
 
-    const renderMentorAvatar = () => {
+  const renderMentorAvatar = () => {
     if (activeMentor) {
       return (
         <MentorAvatar
@@ -455,7 +455,7 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
     );
   };
 
-    const renderMentorBubbleContent = (msgId: string, payload: ChatBubbleKind) => {
+  const renderMentorBubbleContent = (msgId: string, payload: ChatBubbleKind) => {
     if (payload.kind === 'welcome') {
       const greeting = activeMentor
         ? pickRandomQuote(activeMentor.chatIntroQuotes)
@@ -701,244 +701,315 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
               </div>
               <div className="text-xs leading-tight mt-0.5">
                 {isTyping ? (
-печатает...
+                  <span className="text-cyan-400">печатает...</span>
+                ) : (
+                  <span className="text-slate-400">в сети</span>
+                )}
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setShowSearchBar((prev) => !prev);
+              if (showSearchBar) setSearchFilter('');
+            }}
+            aria-label="Поиск по темам"
+            title="Фильтр тем"
+            className={`p-2 rounded-lg border transition-colors cursor-pointer ${
+              showSearchBar
+                ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-300'
+                : 'bg-[#242F3D]/80 border-slate-700/60 text-slate-300 hover:text-white'
+            }`}
+          >
+            <Search className="w-4 h-4" />
+          </button>
+        </header>
 
-) : (
-в сети
-)}
+        <div className="px-4 py-2 bg-[#0E1621] border-b border-slate-800/70 flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-2 text-xs text-slate-400 min-w-0">
+            <Pin className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+            <span className="truncate">Закреплённое сообщение</span>
+          </div>
+          <button
+            type="button"
+            onClick={handlePinnedClick}
+            className="text-xs font-medium text-cyan-400 hover:text-cyan-300 cursor-pointer truncate"
+            title="Показать все темы справочника"
+          >
+            Доступные правила в базе ({RULES_KNOWLEDGE_BASE.length} тем по 4 разделам)
+          </button>
+        </div>
 
+        {showSearchBar && (
+          <div className="px-3 py-2 bg-[#17212B] border-b border-slate-800/70 flex items-center gap-2 shrink-0">
+            <input
+              type="text"
+              value={searchFilter}
+              onChange={(e) => setSearchFilter(e.target.value)}
+              placeholder="Фильтр быстрых тем (например: местоимения, причастия, союзы)..."
+              className="flex-1 bg-transparent text-xs text-white placeholder:text-slate-400 focus:outline-none"
+            />
+            {searchFilter && (
+              <button
+                type="button"
+                onClick={() => setSearchFilter('')}
+                className="text-slate-400 hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        )}
 
-<button
-type="button"
-onClick={() => {
-setShowSearchBar((prev) => !prev);
-if (showSearchBar) setSearchFilter('');
-}}
-aria-label="Поиск по темам"
-title="Фильтр тем"
-className={p-2 rounded-lg border transition-colors cursor-pointer ${ showSearchBar ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-300' : 'bg-[#242F3D]/80 border-slate-700/60 text-slate-300 hover:text-white' }}
->
+        <div
+          className="flex-1 overflow-y-auto px-3 sm:px-5 py-4 space-y-3"
+          style={{
+            backgroundImage: `url("data:image/svg+xml,${TELEGRAM_DOODLE_SVG}")`,
+            backgroundRepeat: 'repeat',
+          }}
+        >
+          {messages.map((msg) => {
+            if (msg.sender === 'student') {
+              return (
+                <div key={msg.id} className="flex justify-end">
+                  <div className="max-w-[85%] px-3.5 py-2 rounded-2xl bg-cyan-600/30 border border-cyan-500/40 text-white text-xs sm:text-sm leading-relaxed">
+                    <div>{msg.text}</div>
+                    <div className="text-[10px] text-slate-400 mt-1 text-right">
+                      {msg.time}
+                    </div>
+                  </div>
+                </div>
+              );
+            }
+            const payload = msg.payload!;
+            const ruleForActions =
+              payload.kind === 'rule_summary' ||
+              payload.kind === 'rule_examples' ||
+              payload.kind === 'rule_exceptions'
+                ? payload.rule
+                : null;
+            const hasPractice = Boolean(
+              ruleForActions?.practiceQuestions &&
+                ruleForActions.practiceQuestions.length > 0
+            );
+            const showDirectoryButtons =
+              payload.kind === 'welcome' ||
+              payload.kind === 'topics_directory' ||
+              payload.kind === 'not_found';
 
-Закреплённое сообщение
+            return (
+              <div key={msg.id} className="flex items-start gap-2">
+                {renderMentorAvatar()}
+                <div className="max-w-[85%] min-w-0">
+                  <div
+                    className={`text-xs font-display font-semibold mb-1 ${mentorAccentText}`}
+                  >
+                    {mentorName}
+                  </div>
+                  <div className="px-3.5 py-2 rounded-2xl bg-[#17212B] border border-slate-700/50 text-slate-200">
+                    {renderMentorBubbleContent(msg.id, payload)}
 
+                    <div className="text-[10px] text-slate-500 mt-2 text-right">
+                      {msg.time}
+                    </div>
 
-Доступные правила в базе ({RULES_KNOWLEDGE_BASE.length} тем по 4 разделам)
+                    {ruleForActions && (
+                      <div
+                        className={`grid gap-1.5 mt-2 ${
+                          hasPractice ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleInlineAction('examples', ruleForActions)
+                          }
+                          className="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-xs font-medium text-emerald-200 transition-colors cursor-pointer truncate"
+                        >
+                          Примеры
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleInlineAction('exceptions', ruleForActions)
+                          }
+                          className="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-xs font-medium text-amber-200 transition-colors cursor-pointer truncate"
+                        >
+                          Исключения
+                        </button>
+                        {hasPractice && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleInlineAction('practice', ruleForActions)
+                            }
+                            className="px-2.5 py-1.5 rounded-lg bg-violet-500/20 hover:bg-violet-500/35 border border-violet-400/50 text-xs font-semibold text-violet-100 transition-colors cursor-pointer truncate"
+                          >
+                            Практика ({ruleForActions.practiceQuestions?.length})
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleInlineAction('all_topics')}
+                          className="px-2.5 py-1.5 rounded-lg bg-slate-700/60 hover:bg-slate-600/75 border border-slate-600/40 text-xs font-medium text-slate-100 transition-colors cursor-pointer truncate"
+                        >
+                          Все темы
+                        </button>
+                      </div>
+                    )}
 
+                    {showDirectoryButtons && (
+                      <div className="mt-3 space-y-2">
+                        <div className="flex flex-wrap gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedCategory('all')}
+                            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                              selectedCategory === 'all'
+                                ? 'bg-cyan-500/25 border-cyan-400 text-white'
+                                : 'bg-slate-800/80 border-slate-700 text-slate-300 hover:text-white'
+                            }`}
+                          >
+                            Все ({RULES_KNOWLEDGE_BASE.length})
+                          </button>
+                          {RULE_CATEGORIES.map((cat) => {
+                            const count = RULES_KNOWLEDGE_BASE.filter(
+                              (r) => inferRuleCategory(r) === cat
+                            ).length;
+                            return (
+                              <button
+                                key={`tab-${msg.id}-${cat}`}
+                                type="button"
+                                onClick={() => setSelectedCategory(cat)}
+                                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                                  selectedCategory === cat
+                                    ? 'bg-cyan-500/25 border-cyan-400 text-white'
+                                    : 'bg-slate-800/80 border-slate-700 text-slate-300 hover:text-white'
+                                }`}
+                              >
+                                {cat} ({count})
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <div className="space-y-1.5">
+                          {filteredByCategory.map((entry) => (
+                            <button
+                              key={`inline-${msg.id}-${entry.id}`}
+                              type="button"
+                              onClick={() => handleSendQuery(entry.topicTitle)}
+                              className="w-full px-2.5 py-1.5 rounded-lg bg-slate-700/60 hover:bg-slate-600/80 border border-slate-600/40 text-xs font-medium text-cyan-200 hover:text-white transition-colors cursor-pointer text-left"
+                            >
+                              {entry.topicTitle}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+          {isTyping && (
+            <div className="flex items-start gap-2">
+              {renderMentorAvatar()}
+              <div className="px-3.5 py-2 rounded-2xl bg-[#17212B] border border-slate-700/50">
+                <div className="flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-slate-400 animate-pulse" />
+                  <span
+                    className="w-1.5 h-1.5 rounded-full bg-slate-400 animate-pulse"
+                    style={{ animationDelay: '0.15s' }}
+                  />
+                  <span
+                    className="w-1.5 h-1.5 rounded-full bg-slate-400 animate-pulse"
+                    style={{ animationDelay: '0.3s' }}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+          <div ref={scrollEndRef} />
+        </div>
 
+        <div className="px-3 py-2 bg-[#17212B] border-t border-slate-800/70 flex items-center gap-1.5 overflow-x-auto shrink-0">
+          <button
+            type="button"
+            onClick={() => setSelectedCategory('all')}
+            className={`px-2 py-0.5 rounded-md text-[10px] font-semibold whitespace-nowrap cursor-pointer ${
+              selectedCategory === 'all'
+                ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/50'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            Все разделы
+          </button>
+          {RULE_CATEGORIES.map((cat) => (
+            <button
+              key={`bottom-cat-${cat}`}
+              type="button"
+              onClick={() => setSelectedCategory(cat)}
+              className={`px-2 py-0.5 rounded-md text-[10px] font-semibold whitespace-nowrap cursor-pointer ${
+                selectedCategory === cat
+                  ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/50'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
 
+        <div className="px-3 py-2 bg-[#17212B] border-t border-slate-800/70 flex items-center gap-1.5 overflow-x-auto shrink-0">
+          {filteredQuickTopics.map((topic) => (
+            <button
+              key={topic.id}
+              type="button"
+              onClick={() => handleSendQuery(topic.topicTitle)}
+              className="px-2.5 py-1 rounded-full bg-[#242F3D] hover:bg-[#2B394A] border border-slate-700/70 text-[11px] font-medium text-slate-200 hover:text-white whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+            >
+              {topic.topicTitle}
+            </button>
+          ))}
+        </div>
 
-{showSearchBar && (
-
-
-<input
-type="text"
-value={searchFilter}
-onChange={(e) => setSearchFilter(e.target.value)}
-placeholder="Фильтр быстрых тем (например: местоимения, причастия, союзы)..."
-className="flex-1 bg-transparent text-xs text-white placeholder:text-slate-400 focus:outline-none"
-/>
-{searchFilter && (
-<button
-type="button"
-onClick={() => setSearchFilter('')}
-className="text-slate-400 hover:text-white cursor-pointer"
->
-
-
-)}
-
-)}
-<div
-className="flex-1 overflow-y-auto px-3 sm:px-5 py-4 space-y-3"
-style={{
-backgroundImage: url("data:image/svg+xml,${TELEGRAM_DOODLE_SVG}"),
-backgroundRepeat: 'repeat',
-}}
->
-{messages.map((msg) => {
-if (msg.sender === 'student') {
-return (
-
-{msg.text}
-{msg.time}
-
-
-
-
-);
-}
-const payload = msg.payload!;
-const ruleForActions =
-payload.kind === 'rule_summary' ||
-payload.kind === 'rule_examples' ||
-payload.kind === 'rule_exceptions'
-? payload.rule
-: null;
-const hasPractice = Boolean(
-ruleForActions?.practiceQuestions &&
-ruleForActions.practiceQuestions.length > 0
-);
-const showDirectoryButtons =
-payload.kind === 'welcome' ||
-payload.kind === 'topics_directory' ||
-payload.kind === 'not_found';
-return (
-
-{renderMentorAvatar()}
-
-
-<div
-className={text-xs font-display font-semibold mb-1 ${mentorAccentText}}
->
-{mentorName}
-
-{renderMentorBubbleContent(msg.id, payload)}
-
-{msg.time}
-
-{ruleForActions && (
-<div
-className={grid gap-1.5 ${ hasPractice ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3' }}
->
-<button
-type="button"
-onClick={() =>
-handleInlineAction('examples', ruleForActions)
-}
-className="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-xs font-medium text-emerald-200 transition-colors cursor-pointer truncate"
->
-Примеры
-
-<button
-type="button"
-onClick={() =>
-handleInlineAction('exceptions', ruleForActions)
-}
-className="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-xs font-medium text-amber-200 transition-colors cursor-pointer truncate"
->
-Исключения
-
-{hasPractice && (
-<button
-type="button"
-onClick={() =>
-handleInlineAction('practice', ruleForActions)
-}
-className="px-2.5 py-1.5 rounded-lg bg-violet-500/20 hover:bg-violet-500/35 border border-violet-400/50 text-xs font-semibold text-violet-100 transition-colors cursor-pointer truncate"
->
-Практика ({ruleForActions.practiceQuestions?.length})
-
-)}
-<button
-type="button"
-onClick={() => handleInlineAction('all_topics')}
-className="px-2.5 py-1.5 rounded-lg bg-slate-700/60 hover:bg-slate-600/75 border border-slate-600/40 text-xs font-medium text-slate-100 transition-colors cursor-pointer truncate"
->
-Все темы
-
-
-)}
-{showDirectoryButtons && (
-
-
-<button
-type="button"
-onClick={() => setSelectedCategory('all')}
-className={px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${ selectedCategory === 'all' ? 'bg-cyan-500/25 border-cyan-400 text-white' : 'bg-slate-800/80 border-slate-700 text-slate-300 hover:text-white' }}
->
-Все ({RULES_KNOWLEDGE_BASE.length})
-
-{RULE_CATEGORIES.map((cat) => {
-const count = RULES_KNOWLEDGE_BASE.filter(
-(r) => inferRuleCategory(r) === cat
-).length;
-return (
-<button
-key={tab-${msg.id}-${cat}}
-type="button"
-onClick={() => setSelectedCategory(cat)}
-className={px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${ selectedCategory === cat ? 'bg-cyan-500/25 border-cyan-400 text-white' : 'bg-slate-800/80 border-slate-700 text-slate-300 hover:text-white' }}
->
-{cat} ({count})
-
-);
-})}
-{filteredByCategory.map((entry) => (
-<button
-key={inline-${msg.id}-${entry.id}}
-type="button"
-onClick={() => handleSendQuery(entry.topicTitle)}
-className="px-2.5 py-1.5 rounded-lg bg-slate-700/60 hover:bg-slate-600/80 border border-slate-600/40 text-xs font-medium text-cyan-200 hover:text-white transition-colors cursor-pointer text-left"
->
-{entry.topicTitle}
-
-))}
-
-
-)}
-
-
-);
-})}
-{isTyping && (
-
-{renderMentorAvatar()}
-
-
-
-
-
-
-)}
-<button
-type="button"
-onClick={() => setSelectedCategory('all')}
-className={px-2 py-0.5 rounded-md text-[10px] font-semibold whitespace-nowrap cursor-pointer ${ selectedCategory === 'all' ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/50' : 'text-slate-400 hover:text-slate-200' }}
->
-Все разделы
-
-{RULE_CATEGORIES.map((cat) => (
-<button
-key={bottom-cat-${cat}}
-type="button"
-onClick={() => setSelectedCategory(cat)}
-className={px-2 py-0.5 rounded-md text-[10px] font-semibold whitespace-nowrap cursor-pointer ${ selectedCategory === cat ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/50' : 'text-slate-400 hover:text-slate-200' }}
->
-{cat}
-
-))}
-{filteredQuickTopics.map((topic) => (
-<button
-key={topic.id}
-type="button"
-onClick={() => handleSendQuery(topic.topicTitle)}
-className="px-2.5 py-1 rounded-full bg-[#242F3D] hover:bg-[#2B394A] border border-slate-700/70 text-[11px] font-medium text-slate-200 hover:text-white whitespace-nowrap shrink-0 transition-colors cursor-pointer"
->
-{topic.topicTitle}
-
-))}
-<form
-onSubmit={(e) => {
-e.preventDefault();
-handleSendQuery(inputValue);
-inputRef.current?.focus();
-}}
-className="flex items-center gap-2"
->
-<input
-ref={inputRef}
-type="text"
-value={inputValue}
-onChange={(e) => setInputValue(e.target.value)}
-placeholder="Сообщение..."
-className="flex-1 bg-[#242F3D] border border-slate-700/60 focus:border-cyan-500/70 rounded-full px-4 py-2.5 text-sm text-white placeholder:text-slate-400 focus:outline-none transition-colors"
-/>
-
-
-
-
-
-
-
-);
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSendQuery(inputValue);
+            inputRef.current?.focus();
+          }}
+          className="px-3 py-2.5 bg-[#17212B] border-t border-slate-800/70 flex items-center gap-2 shrink-0"
+        >
+          <button
+            type="button"
+            onClick={handleResetChat}
+            aria-label="Сбросить чат"
+            title="Сбросить чат"
+            className="p-2 rounded-full bg-[#242F3D] hover:bg-[#2B394A] border border-slate-700/60 text-slate-300 hover:text-white transition-colors cursor-pointer shrink-0"
+          >
+            <RotateCcw className="w-4 h-4" />
+          </button>
+          <input
+            ref={inputRef}
+            type="text"
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            placeholder="Сообщение..."
+            className="flex-1 bg-[#242F3D] border border-slate-700/60 focus:border-cyan-500/70 rounded-full px-4 py-2.5 text-sm text-white placeholder:text-slate-400 focus:outline-none transition-colors"
+          />
+          <button
+            type="submit"
+            disabled={!inputValue.trim()}
+            aria-label="Отправить сообщение"
+            title="Отправить"
+            className="p-2.5 rounded-full bg-cyan-600/30 hover:bg-cyan-600/50 border border-cyan-500/50 text-cyan-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0"
+          >
+            <Send className="w-4 h-4" />
+          </button>
+        </form>
+      </div>
+    </div>
+  );
 };
