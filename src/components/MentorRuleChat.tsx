@@ -934,72 +934,20 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
           <div ref={scrollEndRef} />
         </div>
 
-        <div className="px-3 py-2 bg-[#17212B] border-t border-slate-800/70 flex items-center gap-1.5 overflow-x-auto shrink-0">
-          <button
-            type="button"
-            onClick={() => setSelectedCategory('all')}
-            className={`px-2 py-0.5 rounded-md text-[10px] font-semibold whitespace-nowrap cursor-pointer ${
-              selectedCategory === 'all'
-                ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/50'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            Все разделы
-          </button>
-          {RULE_CATEGORIES.map((cat) => (
-            <button
-              key={`bottom-cat-${cat}`}
-              type="button"
-              onClick={() => setSelectedCategory(cat)}
-              className={`px-2 py-0.5 rounded-md text-[10px] font-semibold whitespace-nowrap cursor-pointer ${
-                selectedCategory === cat
-                  ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/50'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
-
-                <div className="px-3 py-2 bg-[#17212B] border-t border-slate-800/70 space-y-2 shrink-0">
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-            {RULE_CATEGORIES.map((cat) => {
-              const isActive = selectedCategory === cat;
-              return (
-                <button
-                  key={`bottom-cat-${cat}`}
-                  type="button"
-                  onClick={() =>
-                    setSelectedCategory((prev) => (prev === cat ? null : cat))
-                  }
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap border transition-colors cursor-pointer ${
-                    isActive
-                      ? 'bg-cyan-500/25 text-cyan-200 border-cyan-400/50'
-                      : 'bg-[#242F3D]/70 text-slate-300 border-slate-700/60 hover:text-white'
-                  }`}
-                >
-                  {cat}
-                </button>
-              );
-            })}
+                {(selectedCategory || searchFilter.trim()) && (
+          <div className="px-3 py-2 bg-[#17212B] border-t border-slate-800/70 flex items-center gap-1.5 overflow-x-auto shrink-0">
+            {filteredQuickTopics.map((topic) => (
+              <button
+                key={topic.id}
+                type="button"
+                onClick={() => handleSendQuery(topic.topicTitle)}
+                className="px-2.5 py-1 rounded-full bg-[#242F3D] hover:bg-[#2B394A] border border-slate-700/70 text-[11px] font-medium text-slate-200 hover:text-white whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              >
+                {topic.topicTitle}
+              </button>
+            ))}
           </div>
-
-          {(selectedCategory || searchFilter.trim()) && (
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-              {filteredQuickTopics.map((topic) => (
-                <button
-                  key={topic.id}
-                  type="button"
-                  onClick={() => handleSendQuery(topic.topicTitle)}
-                  className="px-2.5 py-1 rounded-full bg-[#242F3D] hover:bg-[#2B394A] border border-slate-700/70 text-[11px] font-medium text-slate-200 hover:text-white whitespace-nowrap shrink-0 transition-colors cursor-pointer"
-                >
-                  {topic.topicTitle}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+        )}
 
         <form
           onSubmit={(e) => {
@@ -1040,3 +988,4 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
     </div>
   );
 };
+
