@@ -1120,7 +1120,7 @@ const MICRO_23 = createMicroTextBundle({
     ruleExplanation: 'Верный ответ — 245. В тексте много вводных слов, сочетаются эмоциональные средства с логической доказательностью, а второй абзац представляет собой рассуждение с выводом.',
     hint: 'Обратите внимание на вводные слова и структуру второго абзаца.',
   },
-  
+  });
   const PASSAGE_MICRO_24 = createMicroTextBundle({
   groupId: 'ege-micro-24',
   difficulty: 'hard',
@@ -1202,6 +1202,7 @@ MICRO_20,
 MICRO_21,
 MICRO_22,
 MICRO_23,
+MICRO_24,
 ];
 
 export const ege1MicroQuestions: WordInputQuestion[] = MICRO_BUNDLES.map((b) => b.t1);
