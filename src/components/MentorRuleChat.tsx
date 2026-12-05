@@ -244,6 +244,94 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
       </div>
     );
   };
+  const renderRuleRichText = (raw: string) => {
+    const blocks = raw.split(/\n(?=TABLE:\s*\n)/i);
+    return (
+      <div className="space-y-2.5">
+        {blocks.map((block, bIdx) => {
+          const trimmed = block.trim();
+          if (!trimmed) return null;
+
+          if (trimmed.toUpperCase().startsWith('TABLE:')) {
+            const lines = trimmed
+              .replace(/^TABLE:\s*/i, '')
+              .split('\n')
+              .map((l) => l.trim())
+              .filter(Boolean);
+
+            const tableLines: string[] = [];
+            const trailingLines: string[] = [];
+            for (const line of lines) {
+              if (line.includes('|') && trailingLines.length === 0) {
+                tableLines.push(line);
+              } else {
+                trailingLines.push(line);
+              }
+            }
+
+            const headers = (tableLines[0] || '')
+              .split('|')
+              .map((h) => h.trim());
+            const rows = tableLines
+              .slice(1)
+              .map((r) => r.split('|').map((c) => c.trim()));
+
+            return (
+              <React.Fragment key={`blk-${bIdx}`}>
+                <div className="overflow-x-auto rounded-xl border border-slate-700/80 bg-[#090E17]/90">
+                  <table className="w-full border-collapse text-left text-[11px] sm:text-xs">
+                    <thead>
+                      <tr className="bg-cyan-500/15 border-b border-slate-700">
+                        {headers.map((h, i) => (
+                          <th
+                            key={i}
+                            className="px-2.5 py-2 font-display font-bold uppercase tracking-wider text-cyan-200 border-r last:border-r-0 border-slate-700/70"
+                          >
+                            {h}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/80">
+                      {rows.map((cells, rIdx) => (
+                        <tr
+                          key={rIdx}
+                          className="hover:bg-slate-800/35 transition-colors"
+                        >
+                          {cells.map((cell, cIdx) => (
+                            <td
+                              key={cIdx}
+                              className="px-2.5 py-1.5 text-slate-200 border-r last:border-r-0 border-slate-800/80 align-top leading-snug"
+                            >
+                              {cell}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                {trailingLines.length > 0 && (
+                  <p className="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line">
+                    {trailingLines.join('\n')}
+                  </p>
+                )}
+              </React.Fragment>
+            );
+          }
+
+          return (
+            <p
+              key={`blk-${bIdx}`}
+              className="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line"
+            >
+              {trimmed}
+            </p>
+          );
+        })}
+      </div>
+    );
+  };
 
   const renderMentorBubbleContent = (payload: ChatBubbleKind) => {
     if (payload.kind === 'welcome') {
@@ -264,7 +352,7 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
       );
     }
 
-    if (payload.kind === 'rule_summary') {
+       if (payload.kind === 'rule_summary') {
       return (
         <div className="space-y-2.5">
           <p className="text-xs text-slate-300 italic leading-relaxed">
@@ -275,33 +363,27 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
               <BookMarked className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
               <span>{payload.rule.topicTitle}</span>
             </div>
-            <p className="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line">
-              {payload.rule.summary}
-            </p>
+            {renderRuleRichText(payload.rule.summary)}
           </div>
         </div>
       );
     }
 
-    if (payload.kind === 'rule_examples') {
+
+       if (payload.kind === 'rule_exceptions') {
       return (
-        <div className="space-y-2">
-          <div className="text-xs sm:text-sm font-display font-semibold text-white">
-            Примеры: {payload.rule.topicTitle}
+        <div className="space-y-1.5">
+          <div className="text-xs sm:text-sm font-display font-semibold text-amber-300">
+            Исключения и ловушки: {payload.rule.topicTitle}
           </div>
-          <ul className="space-y-1.5 text-xs sm:text-sm text-slate-200">
-            {payload.rule.examples.map((ex, i) => (
-              <li
-                key={`ex-${i}`}
-                className="px-2.5 py-1.5 rounded-lg bg-[#0E1621]/70 border border-slate-700/40 leading-relaxed"
-              >
-                • {ex}
-              </li>
-            ))}
-          </ul>
+          {renderRuleRichText(
+            payload.rule.exceptions ||
+              'Для этого правила строгих словарных исключений нет — действуйте по основному алгоритму.'
+          )}
         </div>
       );
     }
+
 
     if (payload.kind === 'rule_exceptions') {
       return (
