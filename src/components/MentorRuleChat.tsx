@@ -348,7 +348,7 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
     ]);
   };
 
-  const renderMentorAvatar = () => {
+    const renderMentorAvatar = () => {
     if (activeMentor) {
       return (
         <MentorAvatar
@@ -360,158 +360,250 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
       );
     }
     return (
-СФ
+      <div className="w-9 h-9 rounded-full bg-gradient-to-br from-cyan-500/25 to-violet-500/25 border border-cyan-400/40 flex items-center justify-center text-xs font-display font-bold text-cyan-200 shrink-0">
+        СФ
+      </div>
+    );
+  };
 
-);
-};
-const renderRuleRichText = (raw: string) => {
-const blocks = raw.split(/\n(?=TABLE:\s*\n)/i);
-return (
+  const renderRuleRichText = (raw: string) => {
+    const blocks = raw.split(/\n(?=TABLE:\s*\n)/i);
+    return (
+      <div className="space-y-2.5">
+        {blocks.map((block, bIdx) => {
+          const trimmed = block.trim();
+          if (!trimmed) return null;
 
-{blocks.map((block, bIdx) => {
-const trimmed = block.trim();
-if (!trimmed) return null;
-if (trimmed.toUpperCase().startsWith('TABLE:')) {
-const lines = trimmed
-.replace(/^TABLE:\s*/i, '')
-.split('\n')
-.map((l) => l.trim())
-.filter(Boolean);
-const tableLines: string[] = [];
-const trailingLines: string[] = [];
-for (const line of lines) {
-if (line.includes('|') && trailingLines.length === 0) {
-tableLines.push(line);
-} else {
-trailingLines.push(line);
-}
-}
-const headers = (tableLines[0] || '')
-.split('|')
-.map((h) => h.trim());
-const rows = tableLines
-.slice(1)
-.map((r) => r.split('|').map((c) => c.trim()));
-return (
-);
-}
-return (
-{trimmed}
-);
-})}
+          if (trimmed.toUpperCase().startsWith('TABLE:')) {
+            const lines = trimmed
+              .replace(/^TABLE:\s*/i, '')
+              .split('\n')
+              .map((l) => l.trim())
+              .filter(Boolean);
 
-);
-};
-const renderMentorBubbleContent = (msgId: string, payload: ChatBubbleKind) => {
-if (payload.kind === 'welcome') {
-const greeting = activeMentor
-? pickRandomQuote(activeMentor.chatIntroQuotes)
-: 'Добро пожаловать в быстрый справочник правил русского языка!';
-return (
-{greeting}
-Выберите раздел ниже или напишите название правила (например:{' '}
-,{' '}
-,{' '}
-) — я сразу выдам шпаргалку, примеры, исключения и мини-практику.
-);
-}
-if (payload.kind === 'rule_summary') {
-return (
-«{payload.introLine}»
-{payload.rule.topicTitle}
+            const tableLines: string[] = [];
+            const trailingLines: string[] = [];
+            for (const line of lines) {
+              if (line.includes('|') && trailingLines.length === 0) {
+                tableLines.push(line);
+              } else {
+                trailingLines.push(line);
+              }
+            }
 
+            const headers = (tableLines[0] || '')
+              .split('|')
+              .map((h) => h.trim());
+            const rows = tableLines
+              .slice(1)
+              .map((r) => r.split('|').map((c) => c.trim()));
 
-{inferRuleCategory(payload.rule)}
+            return (
+              <React.Fragment key={`blk-${bIdx}`}>
+                <div className="overflow-x-auto rounded-xl border border-slate-700/80 bg-[#090E17]/90">
+                  <table className="w-full border-collapse text-left text-[11px] sm:text-xs">
+                    <thead>
+                      <tr className="bg-cyan-500/15 border-b border-slate-700">
+                        {headers.map((h, i) => (
+                          <th
+                            key={i}
+                            className="px-2.5 py-2 font-display font-bold uppercase tracking-wider text-cyan-200 border-r last:border-r-0 border-slate-700/70"
+                          >
+                            {h}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/80">
+                      {rows.map((cells, rIdx) => (
+                        <tr
+                          key={rIdx}
+                          className="hover:bg-slate-800/35 transition-colors"
+                        >
+                          {cells.map((cell, cIdx) => (
+                            <td
+                              key={cIdx}
+                              className="px-2.5 py-1.5 text-slate-200 border-r last:border-r-0 border-slate-800/80 align-top leading-snug"
+                            >
+                              {cell}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                {trailingLines.length > 0 && (
+                  <p className="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line">
+                    {trailingLines.join('\n')}
+                  </p>
+                )}
+              </React.Fragment>
+            );
+          }
 
+          return (
+            <p
+              key={`blk-${bIdx}`}
+              className="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line"
+            >
+              {trimmed}
+            </p>
+          );
+        })}
+      </div>
+    );
+  };
 
-{renderRuleRichText(payload.rule.summary)}
+  const renderMentorBubbleContent = (msgId: string, payload: ChatBubbleKind) => {
+    if (payload.kind === 'welcome') {
+      const greeting = activeMentor
+        ? pickRandomQuote(activeMentor.chatIntroQuotes)
+        : 'Добро пожаловать в быстрый справочник правил русского языка!';
+      return (
+        <div className="space-y-2">
+          <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            {greeting}
+          </p>
+          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Выберите раздел ниже или напишите название правила (например:{' '}
+            <span className="text-cyan-300 font-medium">«причастия»</span>,{' '}
+            <span className="text-cyan-300 font-medium">«местоимения»</span>,{' '}
+            <span className="text-cyan-300 font-medium">«союзы»</span>) — я сразу выдам шпаргалку, примеры, исключения и мини-практику.
+          </p>
+        </div>
+      );
+    }
 
+    if (payload.kind === 'rule_summary') {
+      return (
+        <div className="space-y-2.5">
+          <p className="text-xs text-slate-300 italic leading-relaxed">
+            «{payload.introLine}»
+          </p>
+          <div className="p-2.5 rounded-xl bg-[#0E1621]/75 border border-slate-700/50 space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-xs sm:text-sm font-display font-semibold text-white">
+                <BookMarked className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                <span>{payload.rule.topicTitle}</span>
+              </div>
+              <span className="px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-400/30 text-[10px] font-semibold text-cyan-200 shrink-0">
+                {inferRuleCategory(payload.rule)}
+              </span>
+            </div>
+            {renderRuleRichText(payload.rule.summary)}
+          </div>
+        </div>
+      );
+    }
 
-);
-}
-if (payload.kind === 'rule_examples') {
-const examples = payload.rule.examples ?? [];
-return (
+    if (payload.kind === 'rule_examples') {
+      const examples = payload.rule.examples ?? [];
+      return (
+        <div className="space-y-2">
+          <div className="text-xs sm:text-sm font-display font-semibold text-emerald-300">
+            Примеры разбора: {payload.rule.topicTitle}
+          </div>
+          {examples.length > 0 ? (
+            <ul className="space-y-1.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+              {examples.map((ex, idx) => (
+                <li
+                  key={idx}
+                  className="p-2 rounded-lg bg-[#0E1621]/75 border border-slate-700/45 flex items-start gap-2"
+                >
+                  <span className="text-emerald-400 font-mono-num font-bold text-xs mt-0.5">
+                    {idx + 1}.
+                  </span>
+                  <span>{ex}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+              Подробные примеры приведены прямо в таблице правила выше.
+            </p>
+          )}
+        </div>
+      );
+    }
 
+    if (payload.kind === 'rule_exceptions') {
+      return (
+        <div className="space-y-1.5">
+          <div className="text-xs sm:text-sm font-display font-semibold text-amber-300">
+            Исключения и ловушки: {payload.rule.topicTitle}
+          </div>
+          {renderRuleRichText(
+            payload.rule.exceptions ||
+              'Для этого правила строгих словарных исключений нет — действуйте по основному алгоритму.'
+          )}
+        </div>
+      );
+    }
 
-Примеры разбора: {payload.rule.topicTitle}
+    if (payload.kind === 'practice_question') {
+      const practiceList = payload.rule.practiceQuestions ?? [];
+      const pq = practiceList[payload.questionIndex];
+      if (!pq) return null;
 
-{examples.length > 0 ? (
-{examples.map((ex, idx) => ())}
-) : (
-Подробные примеры приведены прямо в таблице правила выше.
-)}
+      const answerKey = `${msgId}-${payload.rule.id}-${payload.questionIndex}`;
+      const chosenIndex = answeredPracticeKeys[answerKey];
+      const isAnswered = chosenIndex !== undefined;
 
-);
-}
-if (payload.kind === 'rule_exceptions') {
-return (
+      return (
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between gap-2 text-xs text-violet-300 font-semibold">
+            <span className="inline-flex items-center gap-1">
+              <Dumbbell className="w-3.5 h-3.5" />
+              Мини-практика · Вопрос {payload.questionIndex + 1} из{' '}
+              {practiceList.length}
+            </span>
+            <span className="text-[11px] text-slate-400 truncate max-w-[160px]">
+              {payload.rule.topicTitle}
+            </span>
+          </div>
 
+          <p className="text-xs sm:text-sm text-white font-medium leading-relaxed">
+            {pq.prompt}
+          </p>
 
-Исключения и ловушки: {payload.rule.topicTitle}
+          <div className="space-y-1.5">
+            {pq.options.map((opt, idx) => {
+              const isChosen = chosenIndex === idx;
+              const isRight = idx === pq.correctIndex;
+              let btnStyle =
+                'bg-[#0E1621]/85 hover:bg-slate-800 border-slate-700/70 text-slate-200 cursor-pointer';
+              if (isAnswered) {
+                if (isRight) {
+                  btnStyle =
+                    'bg-emerald-500/20 border-emerald-500/70 text-emerald-100 cursor-default';
+                } else if (isChosen) {
+                  btnStyle =
+                    'bg-rose-500/20 border-rose-500/70 text-rose-200 cursor-default';
+                } else {
+                  btnStyle =
+                    'bg-[#0E1621]/45 border-slate-800 text-slate-500 cursor-default';
+                }
+              }
 
-{renderRuleRichText(
-payload.rule.exceptions ||
-'Для этого правила строгих словарных исключений нет — действуйте по основному алгоритму.'
-)}
-
-);
-}
-if (payload.kind === 'practice_question') {
-const practiceList = payload.rule.practiceQuestions ?? [];
-const pq = practiceList[payload.questionIndex];
-if (!pq) return null;
-const answerKey = ${msgId}-${payload.rule.id}-${payload.questionIndex};
-const chosenIndex = answeredPracticeKeys[answerKey];
-const isAnswered = chosenIndex !== undefined;
-return (
-
-
-
-
-Мини-практика · Вопрос {payload.questionIndex + 1} из{' '}
-{practiceList.length}
-
-
-{payload.rule.topicTitle}
-
-{pq.prompt}
-{pq.options.map((opt, idx) => {
-const isChosen = chosenIndex === idx;
-const isRight = idx === pq.correctIndex;
-let btnStyle =
-'bg-[#0E1621]/85 hover:bg-slate-800 border-slate-700/70 text-slate-200 cursor-pointer';
-if (isAnswered) {
-if (isRight) {
-btnStyle =
-'bg-emerald-500/20 border-emerald-500/70 text-emerald-100 cursor-default';
-} else if (isChosen) {
-btnStyle =
-'bg-rose-500/20 border-rose-500/70 text-rose-200 cursor-default';
-} else {
-btnStyle =
-'bg-[#0E1621]/45 border-slate-800 text-slate-500 cursor-default';
-}
-}
-return (
-<button
-key={idx}
-type="button"
-disabled={isAnswered}
-onClick={() =>
-handleAnswerPractice(
-msgId,
-payload.rule,
-payload.questionIndex,
-idx
-)
-}
-className={w-full px-3 py-2 rounded-xl border text-left text-xs sm:text-sm transition-all flex items-center justify-between gap-2 ${btnStyle}}
->
-
-
-{idx + 1})
-
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  disabled={isAnswered}
+                  onClick={() =>
+                    handleAnswerPractice(
+                      msgId,
+                      payload.rule,
+                      payload.questionIndex,
+                      idx
+                    )
+                  }
+                  className={`w-full px-3 py-2 rounded-xl border text-left text-xs sm:text-sm transition-all flex items-center justify-between gap-2 ${btnStyle}`}
+                >
+                  <span>
+                    <strong className="font-mono-num mr-1.5 opacity-75">
+                      {idx + 1})
 {opt}
 
 {isAnswered && isRight && (
@@ -606,6 +698,11 @@ aria-label="Поиск по темам"
 title="Фильтр тем"
 className={p-2 rounded-lg border transition-colors cursor-pointer ${ showSearchBar ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-300' : 'bg-[#242F3D]/80 border-slate-700/60 text-slate-300 hover:text-white' }}
 >
+
+
+
+
+
 
 {/* Pinned Message Banner */}
 
@@ -841,6 +938,13 @@ className="flex-1 bg-[#242F3D] border border-slate-700/60 focus:border-cyan-500/
 />
 
 
+
+
+
+
+
+);
+};
 
 
 
