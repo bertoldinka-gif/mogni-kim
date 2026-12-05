@@ -87,7 +87,7 @@ function inferRuleCategory(entry: RuleKnowledgeEntry): RuleCategory {
   const id = entry.id.toLowerCase();
   const title = entry.topicTitle.toLowerCase();
   if (id.includes('fipi-') || title.includes('задание 1')) {
-    return 'Анализ текста';
+    return 'Работа с текстом';
   }
   if (
     id.includes('comma') ||
