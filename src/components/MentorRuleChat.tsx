@@ -125,7 +125,7 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
   const [isTyping, setIsTyping] = useState(false);
   const [showSearchBar, setShowSearchBar] = useState(false);
   const [searchFilter, setSearchFilter] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<'all' | RuleCategory>('all');
+  const [selectedCategory, setSelectedCategory] = useState<RuleCategory | null>(null);
   const [answeredPracticeKeys, setAnsweredPracticeKeys] = useState<
     Record<string, number>
   >({});
@@ -149,8 +149,8 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
     };
   }, []);
 
-  const filteredByCategory = useMemo(() => {
-    if (selectedCategory === 'all') return RULES_KNOWLEDGE_BASE;
+    const filteredByCategory = useMemo(() => {
+    if (!selectedCategory) return [];
     return RULES_KNOWLEDGE_BASE.filter(
       (r) => inferRuleCategory(r) === selectedCategory
     );
@@ -158,13 +158,18 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
 
   const filteredQuickTopics = useMemo(() => {
     const q = searchFilter.trim().toLowerCase();
-    if (!q) return filteredByCategory;
-    return filteredByCategory.filter(
+    const base = selectedCategory
+      ? filteredByCategory
+      : q
+      ? RULES_KNOWLEDGE_BASE
+      : [];
+    if (!q) return base;
+    return base.filter(
       (r) =>
         r.topicTitle.toLowerCase().includes(q) ||
         r.keywords.some((kw) => kw.toLowerCase().includes(q))
     );
-  }, [filteredByCategory, searchFilter]);
+  }, [selectedCategory, filteredByCategory, searchFilter]);
 
   const scheduleMentorReply = (payload: ChatBubbleKind) => {
     if (typingTimerRef.current !== null) {
@@ -859,33 +864,27 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
                       </div>
                     )}
 
-                    {showDirectoryButtons && (
+                                        {showDirectoryButtons && (
                       <div className="mt-3 space-y-2">
                         <div className="flex flex-wrap gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => setSelectedCategory('all')}
-                            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
-                              selectedCategory === 'all'
-                                ? 'bg-cyan-500/25 border-cyan-400 text-white'
-                                : 'bg-slate-800/80 border-slate-700 text-slate-300 hover:text-white'
-                            }`}
-                          >
-                            Все ({RULES_KNOWLEDGE_BASE.length})
-                          </button>
                           {RULE_CATEGORIES.map((cat) => {
                             const count = RULES_KNOWLEDGE_BASE.filter(
                               (r) => inferRuleCategory(r) === cat
                             ).length;
+                            const isActive = selectedCategory === cat;
                             return (
                               <button
                                 key={`tab-${msg.id}-${cat}`}
                                 type="button"
-                                onClick={() => setSelectedCategory(cat)}
-                                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
-                                  selectedCategory === cat
+                                onClick={() =>
+                                  setSelectedCategory((prev) =>
+                                    prev === cat ? null : cat
+                                  )
+                                }
+                                className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                                  isActive
                                     ? 'bg-cyan-500/25 border-cyan-400 text-white'
-                                    : 'bg-slate-800/80 border-slate-700 text-slate-300 hover:text-white'
+                                    : 'bg-slate-800/85 border-slate-700 text-slate-200 hover:border-cyan-500/50 hover:text-white'
                                 }`}
                               >
                                 {cat} ({count})
@@ -893,18 +892,20 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
                             );
                           })}
                         </div>
-                        <div className="space-y-1.5">
-                          {filteredByCategory.map((entry) => (
-                            <button
-                              key={`inline-${msg.id}-${entry.id}`}
-                              type="button"
-                              onClick={() => handleSendQuery(entry.topicTitle)}
-                              className="w-full px-2.5 py-1.5 rounded-lg bg-slate-700/60 hover:bg-slate-600/80 border border-slate-600/40 text-xs font-medium text-cyan-200 hover:text-white transition-colors cursor-pointer text-left"
-                            >
-                              {entry.topicTitle}
-                            </button>
-                          ))}
-                        </div>
+                        {selectedCategory && (
+                          <div className="space-y-1.5 pt-0.5">
+                            {filteredByCategory.map((entry) => (
+                              <button
+                                key={`inline-${msg.id}-${entry.id}`}
+                                type="button"
+                                onClick={() => handleSendQuery(entry.topicTitle)}
+                                className="w-full px-2.5 py-1.5 rounded-lg bg-slate-700/60 hover:bg-slate-600/80 border border-slate-600/40 text-xs font-medium text-cyan-200 hover:text-white transition-colors cursor-pointer text-left"
+                              >
+                                {entry.topicTitle}
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
@@ -961,17 +962,43 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
           ))}
         </div>
 
-        <div className="px-3 py-2 bg-[#17212B] border-t border-slate-800/70 flex items-center gap-1.5 overflow-x-auto shrink-0">
-          {filteredQuickTopics.map((topic) => (
-            <button
-              key={topic.id}
-              type="button"
-              onClick={() => handleSendQuery(topic.topicTitle)}
-              className="px-2.5 py-1 rounded-full bg-[#242F3D] hover:bg-[#2B394A] border border-slate-700/70 text-[11px] font-medium text-slate-200 hover:text-white whitespace-nowrap shrink-0 transition-colors cursor-pointer"
-            >
-              {topic.topicTitle}
-            </button>
-          ))}
+                <div className="px-3 py-2 bg-[#17212B] border-t border-slate-800/70 space-y-2 shrink-0">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            {RULE_CATEGORIES.map((cat) => {
+              const isActive = selectedCategory === cat;
+              return (
+                <button
+                  key={`bottom-cat-${cat}`}
+                  type="button"
+                  onClick={() =>
+                    setSelectedCategory((prev) => (prev === cat ? null : cat))
+                  }
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap border transition-colors cursor-pointer ${
+                    isActive
+                      ? 'bg-cyan-500/25 text-cyan-200 border-cyan-400/50'
+                      : 'bg-[#242F3D]/70 text-slate-300 border-slate-700/60 hover:text-white'
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
+          </div>
+
+          {(selectedCategory || searchFilter.trim()) && (
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+              {filteredQuickTopics.map((topic) => (
+                <button
+                  key={topic.id}
+                  type="button"
+                  onClick={() => handleSendQuery(topic.topicTitle)}
+                  className="px-2.5 py-1 rounded-full bg-[#242F3D] hover:bg-[#2B394A] border border-slate-700/70 text-[11px] font-medium text-slate-200 hover:text-white whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                >
+                  {topic.topicTitle}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <form
