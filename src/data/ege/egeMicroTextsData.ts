@@ -1121,7 +1121,7 @@ const MICRO_23 = createMicroTextBundle({
     hint: 'Обратите внимание на вводные слова и структуру второго абзаца.',
   },
   });
-  const PASSAGE_MICRO_24 = createMicroTextBundle({
+  const MICRO_24 = createMicroTextBundle({
   groupId: 'ege-micro-24',
   difficulty: 'hard',
   textWithMarks: `Показания к применению препарата, содержащего ацетилсалициловую кислоту:
