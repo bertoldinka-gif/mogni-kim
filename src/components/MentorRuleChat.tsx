@@ -455,7 +455,7 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
     );
   };
 
-  const renderMentorBubbleContent = (msgId: string, payload: ChatBubbleKind) => {
+    const renderMentorBubbleContent = (msgId: string, payload: ChatBubbleKind) => {
     if (payload.kind === 'welcome') {
       const greeting = activeMentor
         ? pickRandomQuote(activeMentor.chatIntroQuotes)
@@ -604,83 +604,103 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
                   <span>
                     <strong className="font-mono-num mr-1.5 opacity-75">
                       {idx + 1})
-{opt}
+                    </strong>
+                    {opt}
+                  </span>
+                  {isAnswered && isRight && (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                  )}
+                  {isAnswered && isChosen && !isRight && (
+                    <XCircle className="w-4 h-4 text-rose-400 shrink-0" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
 
-{isAnswered && isRight && (
+    if (payload.kind === 'practice_feedback') {
+      return (
+        <div className="space-y-2">
+          <div
+            className={`text-xs sm:text-sm font-display font-semibold flex items-center gap-1.5 ${
+              payload.isCorrect ? 'text-emerald-300' : 'text-amber-300'
+            }`}
+          >
+            {payload.isCorrect ? (
+              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            ) : (
+              <XCircle className="w-4 h-4 text-rose-400 shrink-0" />
+            )}
+            <span>{payload.mentorLine}</span>
+          </div>
 
-)}
-{isAnswered && isChosen && !isRight && (
+          <p className="text-xs sm:text-sm text-slate-200 leading-relaxed bg-[#0E1621]/75 p-2.5 rounded-xl border border-slate-700/50">
+            {payload.explanation}
+          </p>
 
-)}
+          {payload.hasNext && (
+            <button
+              type="button"
+              onClick={() =>
+                scheduleMentorReply({
+                  kind: 'practice_question',
+                  rule: payload.rule,
+                  questionIndex: payload.questionIndex + 1,
+                })
+              }
+              className="px-3 py-1.5 rounded-xl bg-violet-600/30 hover:bg-violet-600/45 border border-violet-400/50 text-xs font-semibold text-violet-100 cursor-pointer transition-colors"
+            >
+              Следующий вопрос ({payload.questionIndex + 2} из{' '}
+              {payload.rule.practiceQuestions?.length ?? 2}) →
+            </button>
+          )}
+        </div>
+      );
+    }
 
-);
-})}
+    if (payload.kind === 'topics_directory') {
+      return (
+        <div className="space-y-2">
+          <div className="text-xs sm:text-sm font-display font-semibold text-white">
+            Справочник правил ФИПИ ({RULES_KNOWLEDGE_BASE.length} тем):
+          </div>
+          <p className="text-xs text-slate-300">
+            Переключайте разделы и выбирайте нужную тему:
+          </p>
+        </div>
+      );
+    }
 
+    return (
+      <div className="space-y-2">
+        <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+          По запросу «{payload.query}» точного правила в моей локальной базе пока нет.
+          Выберите раздел ниже или откройте готовую тему справочника:
+        </p>
+      </div>
+    );
+  };
 
-);
-}
-if (payload.kind === 'practice_feedback') {
-return (
-
-<div
-className={text-xs sm:text-sm font-display font-semibold flex items-center gap-1.5 ${ payload.isCorrect ? 'text-emerald-300' : 'text-amber-300' }}
->
-{payload.isCorrect ? (
-
-) : (
-
-)}
-{payload.mentorLine}
-{payload.explanation}
-{payload.hasNext && (
-<button
-type="button"
-onClick={() =>
-scheduleMentorReply({
-kind: 'practice_question',
-rule: payload.rule,
-questionIndex: payload.questionIndex + 1,
-})
-}
-className="px-3 py-1.5 rounded-xl bg-violet-600/30 hover:bg-violet-600/45 border border-violet-400/50 text-xs font-semibold text-violet-100 cursor-pointer transition-colors"
->
-Следующий вопрос ({payload.questionIndex + 2} из{' '}
-{payload.rule.practiceQuestions?.length ?? 2}) →
-
-)}
-
-);
-}
-if (payload.kind === 'topics_directory') {
-return (
-
-
-Справочник правил ФИПИ ({RULES_KNOWLEDGE_BASE.length} тем):
-Переключайте разделы и выбирайте нужную тему:
-);
-}
-return (
-По запросу «{payload.query}» точного правила в моей локальной базе пока нет.
-Выберите раздел ниже или откройте готовую тему справочника:
-);
-};
-return (
-
-
-{/* Top Telegram Header */}
-{renderMentorAvatar()}
-
-
-
-{mentorName}
-
-
-справочник
-
-
-
-{isTyping ? (
-
+  return (
+    <div className="max-w-4xl mx-auto">
+      <div className="flex flex-col h-[calc(100vh-8.5rem)] lg:h-[calc(100vh-4.5rem)] min-h-[540px] max-h-[840px] rounded-2xl overflow-hidden border border-slate-800/90 shadow-2xl bg-[#0E1621]">
+        <header className="px-4 py-3 bg-[#17212B] border-b border-slate-800/90 flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            {renderMentorAvatar()}
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <h1 className="font-display text-sm sm:text-base font-semibold text-white truncate">
+                  {mentorName}
+                </h1>
+                <span className="px-1.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-[10px] font-medium text-cyan-300 shrink-0">
+                  справочник
+                </span>
+              </div>
+              <div className="text-xs leading-tight mt-0.5">
+                {isTyping ? (
 печатает...
 
 ) : (
@@ -699,18 +719,6 @@ title="Фильтр тем"
 className={p-2 rounded-lg border transition-colors cursor-pointer ${ showSearchBar ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-300' : 'bg-[#242F3D]/80 border-slate-700/60 text-slate-300 hover:text-white' }}
 >
 
-
-
-
-
-
-{/* Pinned Message Banner */}
-
-
-
-
-
-
 Закреплённое сообщение
 
 
@@ -719,7 +727,6 @@ className={p-2 rounded-lg border transition-colors cursor-pointer ${ showSearchB
 
 
 
-{/* Optional Quick Filter Search Bar */}
 {showSearchBar && (
 
 
@@ -741,7 +748,6 @@ className="text-slate-400 hover:text-white cursor-pointer"
 )}
 
 )}
-{/* Messages Feed with Doodle Pattern */}
 <div
 className="flex-1 overflow-y-auto px-3 sm:px-5 py-4 space-y-3"
 style={{
@@ -790,7 +796,6 @@ className={text-xs font-display font-semibold mb-1 ${mentorAccentText}}
 
 {msg.time}
 
-{/* Inline Action Buttons beneath rule bubble */}
 {ruleForActions && (
 <div
 className={grid gap-1.5 ${ hasPractice ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3' }}
@@ -833,7 +838,6 @@ className="px-2.5 py-1.5 rounded-lg bg-slate-700/60 hover:bg-slate-600/75 border
 
 
 )}
-{/* Category Tabs + Grouped Topic Buttons */}
 {showDirectoryButtons && (
 
 
@@ -886,10 +890,6 @@ className="px-2.5 py-1.5 rounded-lg bg-slate-700/60 hover:bg-slate-600/80 border
 
 
 )}
-{/* Bottom Input Area with Category Filter + Quick-Topic Pills /}
-
-{/ Quick Category Pills */}
-
 <button
 type="button"
 onClick={() => setSelectedCategory('all')}
@@ -907,8 +907,6 @@ className={px-2 py-0.5 rounded-md text-[10px] font-semibold whitespace-nowrap cu
 {cat}
 
 ))}
-{/* Quick-Topic Pills */}
-
 {filteredQuickTopics.map((topic) => (
 <button
 key={topic.id}
@@ -919,7 +917,6 @@ className="px-2.5 py-1 rounded-full bg-[#242F3D] hover:bg-[#2B394A] border borde
 {topic.topicTitle}
 
 ))}
-{/* Telegram Message Composer */}
 <form
 onSubmit={(e) => {
 e.preventDefault();
@@ -938,13 +935,6 @@ className="flex-1 bg-[#242F3D] border border-slate-700/60 focus:border-cyan-500/
 />
 
 
-
-
-
-
-
-);
-};
 
 
 
