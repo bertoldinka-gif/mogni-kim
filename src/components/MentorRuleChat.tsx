@@ -21,6 +21,7 @@ import {
   findMatchingRule,
 } from '../data/rulesKnowledgeBase';
 import { MentorAvatar } from './MentorAvatar';
+import { AI_PROXY_ENDPOINT } from '../services/aiGrader';
 
 interface MentorRuleChatProps {
   activeMentor: MentorCharacter | null;
@@ -190,7 +191,10 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
     }, 450);
   };
 
-  const handleSendQuery = (rawText: string) => {
+  const handleSendQuery = async (
+    rawText: string,
+    preferLocalCatalog = false
+  ) => {
     const trimmed = rawText.trim();
     if (!trimmed) return;
 
@@ -205,6 +209,64 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
     ]);
     setInputValue('');
 
+    // 1. Если ученик выбрал тему из оглавления — сразу открываем интерактивную карточку базы
+    if (preferLocalCatalog) {
+      const matchedRule = findMatchingRule(trimmed);
+      if (matchedRule) {
+        const introLine = activeMentor
+          ? pickRandomQuote(activeMentor.chatIntroQuotes)
+          : pickRandomQuote(DEFAULT_GUIDE_INTROS);
+        scheduleMentorReply({
+          kind: 'rule_summary',
+          rule: matchedRule,
+          introLine,
+        });
+        return;
+      }
+    }
+
+    // 2. Свободный вопрос ученика -> отправляем в YandexGPT Lite от лица выбранного наставника
+    const endpoint = AI_PROXY_ENDPOINT.trim();
+    if (endpoint) {
+      if (typingTimerRef.current !== null) {
+        window.clearTimeout(typingTimerRef.current);
+      }
+      setIsTyping(true);
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            mode: 'ask_rule',
+            question: trimmed,
+            mentorName: activeMentor?.name ?? DEFAULT_GUIDE_NAME,
+            mentorStyle: activeMentor?.role ?? 'харизматичный репетитор по русскому языку',
+          }),
+        });
+        const data = (await response.json()) as {
+          reply?: string;
+          error?: string;
+        };
+        setIsTyping(false);
+
+        if (response.ok && data.reply) {
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: `m-${Date.now()}-${Math.random()}`,
+              sender: 'mentor',
+              text: data.reply,
+              time: formatNowTime(),
+            },
+          ]);
+          return;
+        }
+      } catch {
+        setIsTyping(false);
+      }
+    }
+
+    // 3. Запасной вариант (если нет сети или функция недоступна) — локальный поиск по базе
     const matchedRule = findMatchingRule(trimmed);
     if (matchedRule) {
       const introLine = activeMentor
@@ -898,7 +960,7 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
                               <button
                                 key={`inline-${msg.id}-${entry.id}`}
                                 type="button"
-                                onClick={() => handleSendQuery(entry.topicTitle)}
+                                onClick={() => handleSendQuery(entry.topicTitle, true)}
                                 className="w-full px-2.5 py-1.5 rounded-lg bg-slate-700/60 hover:bg-slate-600/80 border border-slate-600/40 text-xs font-medium text-cyan-200 hover:text-white transition-colors cursor-pointer text-left"
                               >
                                 {entry.topicTitle}
@@ -940,7 +1002,7 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
               <button
                 key={topic.id}
                 type="button"
-                onClick={() => handleSendQuery(topic.topicTitle)}
+                onClick={() => handleSendQuery(topic.topicTitle, true)}
                 className="px-2.5 py-1 rounded-full bg-[#242F3D] hover:bg-[#2B394A] border border-slate-700/70 text-[11px] font-medium text-slate-200 hover:text-white whitespace-nowrap shrink-0 transition-colors cursor-pointer"
               >
                 {topic.topicTitle}
