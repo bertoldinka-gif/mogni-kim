@@ -111,6 +111,8 @@ export const TrainerSession: React.FC<TrainerSessionProps> = ({
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const mockStartTimeRef = useRef<number>(Date.now());
 
+  const [finished, setFinished] = useState(false);
+
   useEffect(() => {
     if (!session.isMockExam || finished) return;
     const interval = window.setInterval(() => {
@@ -237,7 +239,8 @@ export const TrainerSession: React.FC<TrainerSessionProps> = ({
     }
     onExit();
   };
-    const handleResetMockAndExit = () => {
+
+  const handleResetMockAndExit = () => {
     if (mockDraftKey) {
       try {
         localStorage.removeItem(mockDraftKey);
@@ -339,9 +342,9 @@ export const TrainerSession: React.FC<TrainerSessionProps> = ({
 
   const handleNext = () => {
     if (isReviewingFinishedMock && currentIndex + 1 >= total) {
-  setFinished(true);
-  return;
-}
+      setFinished(true);
+      return;
+    }
     if (currentIndex + 1 >= total) {
       const finalDuration = Math.max(
         0,
@@ -493,31 +496,6 @@ export const TrainerSession: React.FC<TrainerSessionProps> = ({
 
           {session.isMockExam && (
             <div className="p-4 rounded-xl bg-[#080B14]/80 border border-slate-800/80 space-y-2.5">
-              <div className="flex items-center justify-between text-xs text-slate-400">
-                <span className="font-semibold text-slate-300">
-                  Результаты по заданиям КИМ
-                </span>
-                <span className="font-mono-num">
-                  Верно: {correctCount} · Ошибок: {wrongCount}
-                </span>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {questions.map((q, idx) => {
-                  const res = questionResults[idx];
-                  const taskNum = q.kimTaskNumber ?? idx + 1;
-                  return (
-                    <div
-                      key={`sheet-${q.id}-${idx}`}
-                      className={`min-w-[44px] px-2 py-1.5 rounded-lg border text-center font-mono-num text-xs font-semibold ${
-                        res === true
-                          ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-300'
-                          : res === false
-                          ? 'bg-rose-500/15 border-rose-500/50 text-rose-300'
-                          : 'bg-slate-900 border-slate-800 text-slate-400'
-                      }`}
-                    >
-                               {session.isMockExam && (
-            <div className="p-4 rounded-xl bg-[#080B14]/80 border border-slate-800/80 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
                 <span className="font-semibold text-slate-300">
                   Результаты по заданиям КИМ{' '}
@@ -650,7 +628,7 @@ export const TrainerSession: React.FC<TrainerSessionProps> = ({
             <span>Завершить</span>
           </button>
 
-                            {session.isMockExam && isReviewingFinishedMock && (
+          {session.isMockExam && isReviewingFinishedMock && (
             <button
               type="button"
               onClick={() => setFinished(true)}
@@ -681,7 +659,7 @@ export const TrainerSession: React.FC<TrainerSessionProps> = ({
               </button>
             </>
           )}
- </div>
+        </div>
         <div className="flex items-center gap-2 sm:gap-3 text-xs text-slate-400 min-w-0">
           {/* Glowing Combo Streak Badge when >= 2 */}
           {comboStreak >= 2 && (
@@ -928,7 +906,7 @@ export const TrainerSession: React.FC<TrainerSessionProps> = ({
           onNext={handleNext}
           onMarkLearned={handleReviewMarkLearned}
         />
-            ) : currentQuestion.type === 'open_essay' ? (
+      ) : currentQuestion.type === 'open_essay' ? (
         <OpenEssayEngine
           key={`${currentQuestion.id}-${currentIndex}`}
           question={currentQuestion}
@@ -997,7 +975,7 @@ export const TrainerSession: React.FC<TrainerSessionProps> = ({
           onNext={handleNext}
           onMarkLearned={handleReviewMarkLearned}
         />
-           ) : currentQuestion.type === 'morpheme' ? (
+      ) : currentQuestion.type === 'morpheme' ? (
         <MorphemeEngine
           key={`${currentQuestion.id}-${currentIndex}`}
           question={currentQuestion}
