@@ -368,7 +368,7 @@ export const MockExamJournal: React.FC<MockExamJournalProps> = ({
                         </div>
                       </div>
 
-                                            {/* Color-Coded Task-Number Grid */}
+                                                                 {/* Color-Coded Task-Number Grid */}
                       <div className="space-y-2">
                         <div className="text-[11px] text-slate-400">
                           Нажмите на номер задания КИМ, чтобы отработать эту тему:
@@ -393,6 +393,7 @@ export const MockExamJournal: React.FC<MockExamJournalProps> = ({
                           ))}
                         </div>
                       </div>
+                    </div>
                   );
                 })}
               </div>
@@ -403,3 +404,4 @@ export const MockExamJournal: React.FC<MockExamJournalProps> = ({
     </div>
   );
 };
+
