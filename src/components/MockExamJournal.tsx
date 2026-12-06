@@ -368,27 +368,31 @@ export const MockExamJournal: React.FC<MockExamJournalProps> = ({
                         </div>
                       </div>
 
-                      {/* Color-Coded Task-Number Grid */}
-                      <div className="flex flex-wrap gap-1.5">
-                        {record.taskResults.map((task, idx) => (
-                          <button
-                            key={`${record.id}-task-${task.taskNumber}-${idx}`}
-                            type="button"
-                            onClick={() =>
-                              onPracticeKimTask(record.examType, task.taskNumber)
-                            }
-                            title={`${task.taskTitle} — нажмите для тренировки`}
-                            className={`min-w-[44px] px-2 py-1.5 rounded-lg border text-center font-mono-num text-xs font-semibold transition-transform hover:scale-105 cursor-pointer ${
-                              task.isCorrect
-                                ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-300 hover:bg-emerald-500/25'
-                                : 'bg-rose-500/15 border-rose-500/50 text-rose-300 hover:bg-rose-500/25'
-                            }`}
-                          >
-                            №{task.taskNumber}
-                          </button>
-                        ))}
+                                            {/* Color-Coded Task-Number Grid */}
+                      <div className="space-y-2">
+                        <div className="text-[11px] text-slate-400">
+                          Нажмите на номер задания КИМ, чтобы отработать эту тему:
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {record.taskResults.map((task, idx) => (
+                            <button
+                              key={`${record.id}-task-${task.taskNumber}-${idx}`}
+                              type="button"
+                              onClick={() =>
+                                onPracticeKimTask(record.examType, task.taskNumber)
+                              }
+                              title={`${task.taskTitle} — нажмите для тренировки`}
+                              className={`min-w-[44px] px-2 py-1.5 rounded-lg border text-center font-mono-num text-xs font-semibold transition-transform hover:scale-105 cursor-pointer ${
+                                task.isCorrect
+                                  ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-300 hover:bg-emerald-500/25'
+                                  : 'bg-rose-500/15 border-rose-500/50 text-rose-300 hover:bg-rose-500/25'
+                              }`}
+                            >
+                              №{task.taskNumber}
+                            </button>
+                          ))}
+                        </div>
                       </div>
-                    </div>
                   );
                 })}
               </div>
