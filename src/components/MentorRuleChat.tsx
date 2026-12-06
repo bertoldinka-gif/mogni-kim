@@ -753,7 +753,7 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
 
   return (
     <div className="w-full max-w-none">
-      <div className="flex flex-col h-[calc(100vh-8.5rem)] lg:h-[calc(100vh-4.5rem)] min-h-[540px] max-h-[840px] rounded-2xl overflow-hidden border border-slate-800/90 shadow-2xl bg-[#0E1621]">
+          <div className="flex flex-col h-[calc(100vh-6.25rem)] lg:h-[calc(100vh-2rem)] min-h-[540px] rounded-2xl overflow-hidden border border-slate-800/90 shadow-2xl bg-[#0E1621]">
         <header className="px-4 py-3 bg-[#17212B] border-b border-slate-800/90 flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             {renderMentorAvatar()}
@@ -974,14 +974,14 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
                             );
                           })}
                         </div>
-                        {selectedCategory && (
-                          <div className="space-y-1.5 pt-0.5">
+                                              {selectedCategory && (
+                          <div className="flex flex-wrap gap-2 pt-1">
                             {filteredByCategory.map((entry) => (
                               <button
                                 key={`inline-${msg.id}-${entry.id}`}
                                 type="button"
                                 onClick={() => handleSendQuery(entry.topicTitle, true)}
-                                className="w-full px-2.5 py-1.5 rounded-lg bg-slate-700/60 hover:bg-slate-600/80 border border-slate-600/40 text-xs font-medium text-cyan-200 hover:text-white transition-colors cursor-pointer text-left"
+                                className="inline-flex items-center px-3.5 py-2 rounded-xl bg-slate-700/65 hover:bg-slate-600/85 border border-slate-600/50 hover:border-cyan-400/50 text-xs sm:text-[13px] font-medium text-cyan-100 hover:text-white transition-colors cursor-pointer text-left"
                               >
                                 {entry.topicTitle}
                               </button>
