@@ -465,16 +465,16 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
               .slice(1)
               .map((r) => r.split('|').map((c) => c.trim()));
 
-            return (
+                       return (
               <React.Fragment key={`blk-${bIdx}`}>
-                <div className="overflow-x-auto rounded-xl border border-slate-700/80 bg-[#090E17]/90">
-                  <table className="w-full border-collapse text-left text-xs sm:text-sm">
+                <div className="w-full overflow-x-auto rounded-xl border border-slate-700/80 bg-[#090E17]/90">
+                  <table className="w-full border-collapse text-left text-xs sm:text-[13px]">
                     <thead>
                       <tr className="bg-cyan-500/15 border-b border-slate-700">
                         {headers.map((h, i) => (
                           <th
                             key={i}
-                            className="px-2.5 py-2 font-display font-bold uppercase tracking-wider text-cyan-200 border-r last:border-r-0 border-slate-700/70"
+                            className="px-2 py-2 font-display font-bold uppercase tracking-wide text-cyan-200 border-r last:border-r-0 border-slate-700/70 break-words"
                           >
                             {h}
                           </th>
@@ -490,7 +490,7 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
                           {cells.map((cell, cIdx) => (
                             <td
                               key={cIdx}
-                              className="px-2.5 py-1.5 text-slate-200 border-r last:border-r-0 border-slate-800/80 align-top leading-snug"
+                              className="px-2 py-1.5 text-slate-200 border-r last:border-r-0 border-slate-800/80 align-top leading-snug break-words"
                             >
                               {cell}
                             </td>
@@ -501,7 +501,7 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
                   </table>
                 </div>
                 {trailingLines.length > 0 && (
-                  <p className="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line">
+                  <p className="text-sm sm:text-[15px] text-slate-200 leading-relaxed whitespace-pre-line">
                     {trailingLines.join('\n')}
                   </p>
                 )}
@@ -512,7 +512,7 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
           return (
             <p
               key={`blk-${bIdx}`}
-              className="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line"
+             className="text-sm sm:text-[15px] text-slate-200 leading-relaxed whitespace-pre-line"
             >
               {trimmed}
             </p>
@@ -752,7 +752,7 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
   };
 
   return (
-    <div className="max-w-4xl mx-auto">
+    <div className="w-full max-w-none">
       <div className="flex flex-col h-[calc(100vh-8.5rem)] lg:h-[calc(100vh-4.5rem)] min-h-[540px] max-h-[840px] rounded-2xl overflow-hidden border border-slate-800/90 shadow-2xl bg-[#0E1621]">
         <header className="px-4 py-3 bg-[#17212B] border-b border-slate-800/90 flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
@@ -853,7 +853,7 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
               return (
                 <div key={msg.id} className="flex items-start gap-2">
                   {renderMentorAvatar()}
-                  <div className="max-w-[96%] sm:max-w-[95%] flex-1 min-w-0">
+                  <div className="w-full flex-1 min-w-0">
                     <div
                       className={`text-xs font-display font-semibold mb-1 ${mentorAccentText}`}
                     >
@@ -888,7 +888,7 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
             return (
               <div key={msg.id} className="flex items-start gap-2">
                 {renderMentorAvatar()}
-                <div className="max-w-[85%] min-w-0">
+               <div className="w-full flex-1 min-w-0">
                   <div
                     className={`text-xs font-display font-semibold mb-1 ${mentorAccentText}`}
                   >
