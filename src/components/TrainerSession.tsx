@@ -107,7 +107,7 @@ export const TrainerSession: React.FC<TrainerSessionProps> = ({
     isPenalty: boolean;
   } | null>(null);
   const [shakeKey, setShakeKey] = useState(0);
-  const [finished, setFinished] = useState(false);
+  const [isReviewingFinishedMock, setIsReviewingFinishedMock] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const mockStartTimeRef = useRef<number>(Date.now());
 
@@ -338,6 +338,10 @@ export const TrainerSession: React.FC<TrainerSessionProps> = ({
   };
 
   const handleNext = () => {
+    if (isReviewingFinishedMock && currentIndex + 1 >= total) {
+  setFinished(true);
+  return;
+}
     if (currentIndex + 1 >= total) {
       const finalDuration = Math.max(
         0,
@@ -398,6 +402,7 @@ export const TrainerSession: React.FC<TrainerSessionProps> = ({
     setSavedStates({});
     answeredIndicesRef.current.clear();
     setFinished(false);
+    setIsReviewingFinishedMock(false);
   };
 
   if (total === 0) {
@@ -511,8 +516,43 @@ export const TrainerSession: React.FC<TrainerSessionProps> = ({
                           : 'bg-slate-900 border-slate-800 text-slate-400'
                       }`}
                     >
+                               {session.isMockExam && (
+            <div className="p-4 rounded-xl bg-[#080B14]/80 border border-slate-800/80 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                <span className="font-semibold text-slate-300">
+                  Результаты по заданиям КИМ{' '}
+                  <span className="font-normal text-cyan-300">
+                    (нажмите на номер, чтобы открыть разбор задания)
+                  </span>
+                </span>
+                <span className="font-mono-num">
+                  Верно: {correctCount} · Ошибок: {wrongCount}
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {questions.map((q, idx) => {
+                  const res = questionResults[idx];
+                  const taskNum = q.kimTaskNumber ?? idx + 1;
+                  return (
+                    <button
+                      key={`sheet-${q.id}-${idx}`}
+                      type="button"
+                      onClick={() => {
+                        setIsReviewingFinishedMock(true);
+                        setFinished(false);
+                        setCurrentIndex(idx);
+                      }}
+                      title={`Открыть разбор задания №${taskNum}`}
+                      className={`min-w-[44px] px-2.5 py-1.5 rounded-lg border text-center font-mono-num text-xs font-semibold transition-all cursor-pointer hover:scale-105 ${
+                        res === true
+                          ? 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-500/50 text-emerald-300'
+                          : res === false
+                          ? 'bg-rose-500/15 hover:bg-rose-500/25 border-rose-500/50 text-rose-300'
+                          : 'bg-slate-900 hover:bg-slate-800 border-slate-800 text-slate-400'
+                      }`}
+                    >
                       №{taskNum}
-                    </div>
+                    </button>
                   );
                 })}
               </div>
@@ -610,7 +650,17 @@ export const TrainerSession: React.FC<TrainerSessionProps> = ({
             <span>Завершить</span>
           </button>
 
-                   {session.isMockExam && (
+                            {session.isMockExam && isReviewingFinishedMock && (
+            <button
+              type="button"
+              onClick={() => setFinished(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/50 text-xs font-semibold text-violet-100 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <span>← К результатам пробника</span>
+            </button>
+          )}
+
+          {session.isMockExam && !isReviewingFinishedMock && (
             <>
               <button
                 type="button"
@@ -631,7 +681,6 @@ export const TrainerSession: React.FC<TrainerSessionProps> = ({
               </button>
             </>
           )}
-        </div>
 
         <div className="flex items-center gap-2 sm:gap-3 text-xs text-slate-400 min-w-0">
           {/* Glowing Combo Streak Badge when >= 2 */}
