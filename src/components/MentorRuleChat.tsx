@@ -870,7 +870,6 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
               );
             }
             const payload = msg.payload;
-            const payload = msg.payload!;
             const ruleForActions =
               payload.kind === 'rule_summary' ||
               payload.kind === 'rule_examples' ||
