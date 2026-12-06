@@ -468,7 +468,7 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
             return (
               <React.Fragment key={`blk-${bIdx}`}>
                 <div className="overflow-x-auto rounded-xl border border-slate-700/80 bg-[#090E17]/90">
-                  <table className="w-full border-collapse text-left text-[11px] sm:text-xs">
+                  <table className="w-full border-collapse text-left text-xs sm:text-sm">
                     <thead>
                       <tr className="bg-cyan-500/15 border-b border-slate-700">
                         {headers.map((h, i) => (
@@ -617,9 +617,9 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
       const chosenIndex = answeredPracticeKeys[answerKey];
       const isAnswered = chosenIndex !== undefined;
 
-      return (
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between gap-2 text-xs text-violet-300 font-semibold">
+       return (
+    <div className="w-full max-w-none">
+      <div className="flex flex-col h-[calc(100vh-6rem)] lg:h-[calc(100vh-3.5rem)] min-h-[620px] rounded-2xl overflow-hidden border border-slate-800/90 shadow-2xl bg-[#0E1621]">
             <span className="inline-flex items-center gap-1">
               <Dumbbell className="w-3.5 h-3.5" />
               Мини-практика · Вопрос {payload.questionIndex + 1} из{' '}
@@ -853,7 +853,7 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
               return (
                 <div key={msg.id} className="flex items-start gap-2">
                   {renderMentorAvatar()}
-                  <div className="max-w-[85%] min-w-0">
+                  <div className="max-w-[96%] sm:max-w-[95%] flex-1 min-w-0">
                     <div
                       className={`text-xs font-display font-semibold mb-1 ${mentorAccentText}`}
                     >
