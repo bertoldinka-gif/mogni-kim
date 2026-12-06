@@ -1029,9 +1029,6 @@ export function findMatchingRule(query: string): RuleKnowledgeEntry | null {
   for (const entry of RULES_KNOWLEDGE_BASE) {
     let score = 0;
     const normTitle = normalizeQuery(entry.topicTitle);
-  for (const entry of RULES_KNOWLEDGE_BASE) {
-    let score = 0;
-    const normTitle = normalizeQuery(entry.topicTitle);
 
     if (norm === normTitle) {
       return entry;
