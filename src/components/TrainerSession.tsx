@@ -681,7 +681,7 @@ export const TrainerSession: React.FC<TrainerSessionProps> = ({
               </button>
             </>
           )}
-
+ </div>
         <div className="flex items-center gap-2 sm:gap-3 text-xs text-slate-400 min-w-0">
           {/* Glowing Combo Streak Badge when >= 2 */}
           {comboStreak >= 2 && (
