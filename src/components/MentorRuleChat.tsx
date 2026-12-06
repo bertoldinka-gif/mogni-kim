@@ -849,6 +849,27 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
                 </div>
               );
             }
+                      if (!msg.payload) {
+              return (
+                <div key={msg.id} className="flex items-start gap-2">
+                  {renderMentorAvatar()}
+                  <div className="max-w-[85%] min-w-0">
+                    <div
+                      className={`text-xs font-display font-semibold mb-1 ${mentorAccentText}`}
+                    >
+                      {mentorName}
+                    </div>
+                    <div className="px-3.5 py-2.5 rounded-2xl bg-[#17212B] border border-cyan-500/30 text-slate-100 text-xs sm:text-sm leading-relaxed whitespace-pre-line">
+                      <div>{msg.text}</div>
+                      <div className="text-[10px] text-slate-500 mt-1.5 text-right">
+                        {msg.time}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            }
+            const payload = msg.payload;
             const payload = msg.payload!;
             const ruleForActions =
               payload.kind === 'rule_summary' ||
