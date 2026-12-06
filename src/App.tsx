@@ -956,7 +956,13 @@ export default function App() {
           className="app-ambient-glow pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[680px] h-[280px] rounded-full bg-violet-600/10 blur-3xl"
         />
 
-        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+                <div
+          className={`relative z-10 mx-auto px-4 sm:px-6 lg:px-8 ${
+            activeSection === 'rules_chat'
+              ? 'max-w-none py-3 lg:py-4'
+              : 'max-w-6xl py-6 lg:py-8'
+          }`}
+        >
           {activeSession ? (
             <TrainerSession
               key={`${activeSession.id}-${sessionNonce}`}
