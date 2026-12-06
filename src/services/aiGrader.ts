@@ -48,7 +48,7 @@ export interface AiGradingReport {
  * URL серверного прокси для YandexGPT (Алиса) или GigaChat API.
  * Пока пусто — используется встроенная демонстрационная проверка по критериям ФИПИ.
  */
-export const AI_PROXY_ENDPOINT = '';
+export const AI_PROXY_ENDPOINT = 'https://functions.yandexcloud.net/d4en8rcrdg6rcoajhu0o';
 
 export function countEssayWords(text: string): number {
   const trimmed = text.trim();
@@ -662,23 +662,118 @@ function buildDemoReport(payload: AiGradingPayload): AiGradingReport {
   };
 }
 
+function extractJsonObject(rawText: string): Record<string, unknown> | null {
+  const cleaned = rawText
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```\$/i, '')
+    .trim();
+  const firstBrace = cleaned.indexOf('{');
+  const lastBrace = cleaned.lastIndexOf('}');
+  if (firstBrace === -1 || lastBrace === -1 || lastBrace <= firstBrace) {
+    return null;
+  }
+  try {
+    return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1)) as Record<
+      string,
+      unknown
+    >;
+  } catch {
+    return null;
+  }
+}
+
 export async function evaluateEssayWithAI(
   payload: AiGradingPayload
 ): Promise<AiGradingReport> {
-  if (AI_PROXY_ENDPOINT.trim()) {
-    const response = await fetch(AI_PROXY_ENDPOINT, {
+  const endpoint = AI_PROXY_ENDPOINT.trim();
+  if (endpoint) {
+    const words = countEssayWords(payload.studentText);
+    const minWords = MIN_WORDS_BY_EXAM[payload.examType];
+    const isFinal = payload.examType === 'FINAL_ESSAY';
+
+    const systemPrompt = [
+      'Ты строгий и объективный эксперт ЕГЭ и ОГЭ по русскому языку.',
+      'Проверь письменную работу ученика строго по актуальным критериям ФИПИ и верни ответ ИСКЛЮЧИТЕЛЬНО в виде валидного JSON-объекта (без markdown-обёрток ```json и без лишнего текста до или после JSON).',
+      isFinal
+        ? 'Схема JSON для Итогового сочинения:\n{"totalScore":5,"maxTotalScore":5,"verdictLabel":"Итог: ЗАЧЁТ (YandexGPT Pro)","isPassFail":true,"overallPassed":true,"rubricNote":"...","requirements":[{"code":"Т1","title":"Объём не менее 250 слов","passed":true,"statusLabel":"Зачёт","comment":"..."},{"code":"Т2","title":"Самостоятельность написания","passed":true,"statusLabel":"Зачёт","comment":"..."}],"criteria":[{"code":"К1","title":"Соответствие теме","score":1,"maxScore":1,"passed":true,"statusLabel":"Зачёт","comment":"..."},{"code":"К2","title":"Аргументация. Привлечение литературного материала","score":1,"maxScore":1,"passed":true,"statusLabel":"Зачёт","comment":"..."},{"code":"К3","title":"Композиция и логика рассуждения","score":1,"maxScore":1,"passed":true,"statusLabel":"Зачёт","comment":"..."},{"code":"К4","title":"Качество письменной речи","score":1,"maxScore":1,"passed":true,"statusLabel":"Зачёт","comment":"..."},{"code":"К5","title":"Грамотность","score":1,"maxScore":1,"passed":true,"statusLabel":"Зачёт","comment":"..."}],"strengths":["Сильная сторона 1","Сильная сторона 2"],"improvements":["Конкретная ошибка с исправлением или совет 1","Совет 2"]}'
+        : 'Схема JSON для ОГЭ/ЕГЭ:\n{"totalScore":0,"maxTotalScore":22,"verdictLabel":"Оценка эксперта: X из Y баллов (YandexGPT Pro)","rubricNote":"...","criteria":[{"code":"К1","title":"Название критерия","score":0,"maxScore":1,"comment":"Подробный разбор по критерию"}],"strengths":["Что получилось хорошо 1","Что получилось хорошо 2"],"improvements":["Выписанная ошибка из текста ученика с правильным вариантом 1","Совет по доработке 2"]}',
+      'Обязательно проверь орфографию, пунктуацию, грамматику и речь в тексте ученика и выпиши найденные ошибки с исправлением в массив improvements.',
+    ].join('\n\n');
+
+    const userPrompt = [
+      `ТИП РАБОТЫ: ${EXAM_TITLES[payload.examType]}`,
+      `ЗАДАНИЕ: ${payload.promptText}`,
+      payload.sourceText ? `ИСХОДНЫЙ ТЕКСТ:\n${payload.sourceText}` : '',
+      `ТЕКСТ УЧЕНИКА (${words} слов, минимум по ФИПИ: ${minWords} слов):\n${payload.studentText.trim()}`,
+      getOfficialRubricInstructions(payload.examType),
+    ]
+      .filter(Boolean)
+      .join('\n\n');
+
+    const response = await fetch(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({
+        mode: 'check_essay',
+        systemPrompt,
+        userPrompt,
+      }),
     });
 
     if (!response.ok) {
       throw new Error(`Ошибка сервера проверки: ${response.status}`);
     }
 
-    return (await response.json()) as AiGradingReport;
+    const data = (await response.json()) as { reply?: string; error?: string };
+    if (data.error) {
+      throw new Error(data.error);
+    }
+
+    const parsed = data.reply ? extractJsonObject(data.reply) : null;
+    if (parsed && Array.isArray(parsed.criteria)) {
+      const demoFallback = buildDemoReport(payload);
+      return {
+        isDemo: false,
+        totalScore:
+          typeof parsed.totalScore === 'number'
+            ? parsed.totalScore
+            : demoFallback.totalScore,
+        maxTotalScore:
+          typeof parsed.maxTotalScore === 'number'
+            ? parsed.maxTotalScore
+            : demoFallback.maxTotalScore,
+        verdictLabel:
+          typeof parsed.verdictLabel === 'string'
+            ? parsed.verdictLabel
+            : demoFallback.verdictLabel,
+        isPassFail:
+          typeof parsed.isPassFail === 'boolean'
+            ? parsed.isPassFail
+            : demoFallback.isPassFail,
+        overallPassed:
+          typeof parsed.overallPassed === 'boolean'
+            ? parsed.overallPassed
+            : demoFallback.overallPassed,
+        requirements: Array.isArray(parsed.requirements)
+          ? (parsed.requirements as AiRequirementCheck[])
+          : demoFallback.requirements,
+        rubricNote:
+          typeof parsed.rubricNote === 'string'
+            ? parsed.rubricNote
+            : demoFallback.rubricNote,
+        criteria: parsed.criteria as AiCriterionScore[],
+        strengths: Array.isArray(parsed.strengths)
+          ? (parsed.strengths as string[])
+          : demoFallback.strengths,
+        improvements: Array.isArray(parsed.improvements)
+          ? (parsed.improvements as string[])
+          : demoFallback.improvements,
+      };
+    }
+
+    throw new Error('Не удалось распознать ответ эксперта YandexGPT');
   }
 
   await new Promise((resolve) => setTimeout(resolve, 1500));
