@@ -376,7 +376,32 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                         <button
                           key={m.questionId}
                           type="button"
-                          onClick={() =>
+                                                    onClick={() => {
+                            const matchingAttempt = [...selectedAttempts]
+                              .reverse()
+                              .find(
+                                (att) =>
+                                  !att.isCorrect &&
+                                  (att.questionId === m.questionId ||
+                                    (att.previewText &&
+                                      'sentence' in m.question &&
+                                      m.question.sentence &&
+                                      att.previewText.includes(
+                                        m.question.sentence.slice(0, 30)
+                                      )))
+                              );
+
+                            const q = m.question as Record<string, any>;
+                            const fallbackCorrect =
+                              q.correctAnswer ??
+                              q.correctIndex ??
+                              q.answer ??
+                              (Array.isArray(q.acceptedAnswers)
+                                ? q.acceptedAnswers[0]
+                                : Array.isArray(q.correctAnswers)
+                                ? q.correctAnswers[0]
+                                : undefined);
+
                             setInspectedTask({
                               title:
                                 m.sourceTitle ||
@@ -385,35 +410,17 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                               isCorrect: false,
                               failCount: m.failCount,
                               userAnswer:
-                                (m as any).lastUserAnswer ?? (m as any).userAnswer,
-                              question: m.question,
-                            })
-                          }
-                          className="w-full text-left p-3 rounded-xl bg-[#080B14] hover:bg-slate-900/90 border border-slate-800 hover:border-rose-500/40 transition-colors text-xs space-y-1 cursor-pointer group"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-medium text-slate-200 group-hover:text-white">
-                              {m.sourceTitle || m.question?.topicTag || 'Задание'}
-                            </span>
-                            <div className="flex items-center gap-2 shrink-0">
-                              <span className="px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-[10px] font-medium text-rose-300">
-                                Ошибок: {m.failCount}
-                              </span>
-                              <Maximize2 className="w-3.5 h-3.5 text-slate-500 group-hover:text-slate-300" />
-                            </div>
-                          </div>
-                          <p className="text-slate-400 line-clamp-2">
-                            {'sentence' in m.question && m.question.sentence
-                              ? m.question.sentence
-                              : 'prompt' in m.question
-                              ? m.question.prompt
-                              : m.questionId}
-                          </p>
-                        </button>
-                      ))
-                    )}
-                  </div>
-                )}
+                                (m as any).lastUserAnswer ??
+                                (m as any).userAnswer ??
+                                matchingAttempt?.userAnswer,
+                              question: {
+                                ...m.question,
+                                correctAnswer:
+                                  fallbackCorrect ?? matchingAttempt?.correctAnswer,
+                              },
+                            });
+                          }}
+
 
 
                 {detailTab === 'essays' && (
