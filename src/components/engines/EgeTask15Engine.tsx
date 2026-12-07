@@ -201,7 +201,7 @@ export const EgeTask15Engine: React.FC<EgeTask15EngineProps> = ({
     setDigitsOk(numbersCorrect);
     setIsCorrect(overallCorrect);
     setSubmitted(true);
-    onAnswered(overallCorrect, { slotValues, digitsInput }, quote);
+   onAnswered(overallCorrect, { slotValues, digitsInput, numbersCorrect }, quote);
   };
 
   const slotMap = new Map<number, EgeTask15Slot>(
