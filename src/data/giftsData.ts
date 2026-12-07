@@ -106,6 +106,16 @@ export const GIFT_CATALOG: GiftCatalogItem[] = [
         },
       ]
     : []),
+  {
+    id: 'hacker-mask-priceless',
+    emoji: '🎭',
+    name: 'Маска Белого Хакера (Zero-Day Edition)',
+    cost: 0,
+    tag: 'PRICELESS · BUG BOUNTY',
+    limited: true,
+    description:
+      'Бесценный коллекционный артефакт, вручённый лично создателем «могни КИМ» за обнаружение критической уязвимости на платформе (ошибки в задании). В обычном магазине не продаётся.',
+  },
 ];
 
 export const GIFT_UPGRADE_RARITIES: GiftUpgradeRarity[] = [
