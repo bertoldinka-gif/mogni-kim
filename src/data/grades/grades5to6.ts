@@ -537,363 +537,363 @@ export const grades5to6ExtraPhoneticParsingQuestions: PhoneticParsingQuestion[] 
       'В слове «воровство» 9 букв, 9 звуков и 3 слога (во-ров-ство), ударение падает на последний слог. Две безударные буквы «о» обозначают звук [а], а вторая буква «в» перед глухим «с» оглушается в [ф]. Третья «в» стоит перед гласным, поэтому остаётся звонкой [в].',
     hint: 'Ударение падает на последний слог; проверьте, какая из букв «в» стоит перед глухим согласным.',
   },
-  {
+    {
     id: 'g56-parse-phon-5',
     type: 'parsing',
     mode: 'phonetic',
     difficulty: 'base',
     topicTag: 'Фонетика · 5 класс',
     subtopic: 'Фонетический разбор',
-prompt:
-'Вставьте пропущенную букву, укажите количество слогов, разделите слово на слоги и выполните фонетический разбор слова:',
-displayWord: 'у..кий',
-missingLetter: 'з',
-fullWord: 'узкий',
-expectedSyllableCount: 2,
-expectedSyllableDivision: 'уз-кий',
-expectedLetterCount: 5,
-expectedSoundCount: 5,
-letterRows: [
-{
-letter: 'у',
-soundCount: 1,
-sounds: [
-{
-expectedSound: 'у\u0301',
-soundType: 'vowel',
-stress: 'stressed',
-},
-],
-},
-{
-letter: 'з',
-soundCount: 1,
-sounds: [
-{
-expectedSound: 'с',
-soundType: 'consonant',
-voicing: 'voiceless_paired',
-hardness: 'hard_paired',
-},
-],
-},
-{
-letter: 'к',
-soundCount: 1,
-sounds: [
-{
-expectedSound: "к'",
-soundType: 'consonant',
-voicing: 'voiceless_paired',
-hardness: 'soft_paired',
-},
-],
-},
-{
-letter: 'и',
-soundCount: 1,
-sounds: [
-{
-expectedSound: 'и',
-soundType: 'vowel',
-stress: 'unstressed',
-},
-],
-},
-{
-letter: 'й',
-soundCount: 1,
-sounds: [
-{
-expectedSound: "й'",
-soundType: 'consonant',
-voicing: 'voiced_unpaired',
-hardness: 'soft_unpaired',
-},
-],
-},
-],
-ruleTitle: 'Фонетический разбор слова «узкий»',
-ruleExplanation:
-'В слове «узкий» 5 букв, 5 звуков и 2 слога (уз-кий). Парный звонкий согласный «з» перед глухим «к» оглушается в [с]. Согласный [к'] мягкий перед гласным «и», а [й'] — всегда звонкий непарный и всегда мягкий непарный.',
-hint: 'Звонкий согласный «з» перед глухим «к» оглушается в [с].',
-},
-{
-id: 'g56-parse-phon-6',
-type: 'parsing',
-mode: 'phonetic',
-difficulty: 'hard',
-topicTag: 'Фонетика · 5 класс',
-subtopic: 'Фонетический разбор',
-prompt:
-'Вставьте пропущенную букву, укажите количество слогов, разделите слово на слоги и выполните фонетический разбор слова:',
-displayWord: 'по..полье',
-missingLetter: 'д',
-fullWord: 'подполье',
-expectedSyllableCount: 3,
-expectedSyllableDivision: 'под-по-лье',
-expectedLetterCount: 8,
-expectedSoundCount: 8,
-letterRows: [
-{
-letter: 'п',
-soundCount: 1,
-sounds: [
-{
-expectedSound: 'п',
-soundType: 'consonant',
-voicing: 'voiceless_paired',
-hardness: 'hard_paired',
-},
-],
-},
-{
-letter: 'о',
-soundCount: 1,
-sounds: [
-{
-expectedSound: 'а',
-soundType: 'vowel',
-stress: 'unstressed',
-},
-],
-},
-{
-letter: 'д',
-soundCount: 1,
-sounds: [
-{
-expectedSound: 'т',
-soundType: 'consonant',
-voicing: 'voiceless_paired',
-hardness: 'hard_paired',
-},
-],
-},
-{
-letter: 'п',
-soundCount: 1,
-sounds: [
-{
-expectedSound: 'п',
-soundType: 'consonant',
-voicing: 'voiceless_paired',
-hardness: 'hard_paired',
-},
-],
-},
-{
-letter: 'о',
-soundCount: 1,
-sounds: [
-{
-expectedSound: 'о\u0301',
-soundType: 'vowel',
-stress: 'stressed',
-},
-],
-},
-{
-letter: 'л',
-soundCount: 1,
-sounds: [
-{
-expectedSound: "л'",
-soundType: 'consonant',
-voicing: 'voiced_unpaired',
-hardness: 'soft_paired',
-},
-],
-},
-{
-letter: 'ь',
-soundCount: 0,
-sounds: [],
-},
-{
-letter: 'е',
-soundCount: 2,
-sounds: [
-{
-expectedSound: "й'",
-soundType: 'consonant',
-voicing: 'voiced_unpaired',
-hardness: 'soft_unpaired',
-},
-{
-expectedSound: 'э',
-soundType: 'vowel',
-stress: 'unstressed',
-},
-],
-},
-],
-ruleTitle: 'Фонетический разбор слова «подполье»',
-ruleExplanation:
-'В слове «подполье» 8 букв, 8 звуков и 3 слога (под-по-лье). Звонкий согласный «д» в приставке перед глухим «п» оглушается в [т]. Разделительный Ь звука не обозначает (0 звуков), но буква «е» после него даёт два звука: [й'] и безударный [э].',
-hint: 'Разделительный Ь даёт 0 звуков, а стоящая после него буква «е» — 2 звука ([й'э]).',
-},
-{
-id: 'g56-parse-phon-7',
-type: 'parsing',
-mode: 'phonetic',
-difficulty: 'base',
-topicTag: 'Фонетика · 5 класс',
-subtopic: 'Фонетический разбор',
-prompt:
-'Вставьте пропущенную букву, укажите количество слогов, разделите слово на слоги и выполните фонетический разбор слова:',
-displayWord: 'т..рся',
-missingLetter: 'ё',
-fullWord: 'тёрся',
-expectedSyllableCount: 2,
-expectedSyllableDivision: 'тёр-ся',
-expectedLetterCount: 5,
-expectedSoundCount: 5,
-letterRows: [
-{
-letter: 'т',
-soundCount: 1,
-sounds: [
-{
-expectedSound: "т'",
-soundType: 'consonant',
-voicing: 'voiceless_paired',
-hardness: 'soft_paired',
-},
-],
-},
-{
-letter: 'ё',
-soundCount: 1,
-sounds: [
-{
-expectedSound: 'о\u0301',
-soundType: 'vowel',
-stress: 'stressed',
-},
-],
-},
-{
-letter: 'р',
-soundCount: 1,
-sounds: [
-{
-expectedSound: 'р',
-soundType: 'consonant',
-voicing: 'voiced_unpaired',
-hardness: 'hard_paired',
-},
-],
-},
-{
-letter: 'с',
-soundCount: 1,
-sounds: [
-{
-expectedSound: "с'",
-soundType: 'consonant',
-voicing: 'voiceless_paired',
-hardness: 'soft_paired',
-},
-],
-},
-{
-letter: 'я',
-soundCount: 1,
-sounds: [
-{
-expectedSound: 'а',
-soundType: 'vowel',
-stress: 'unstressed',
-},
-],
-},
-],
-ruleTitle: 'Фонетический разбор слова «тёрся»',
-ruleExplanation:
-'В слове «тёрся» 5 букв, 5 звуков и 2 слога (тёр-ся). Буква «ё» после согласного «т» обозначает его мягкость [т'] и один ударный звук [о́], а буква «я» после согласного «с» обозначает его мягкость [с'] и один безударный звук [а].',
-hint: 'После мягких согласных буквы «ё» и «я» обозначают по одному гласному звуку ([о́] и [а]).',
-},
-{
-id: 'g56-parse-phon-8',
-type: 'parsing',
-mode: 'phonetic',
-difficulty: 'base',
-topicTag: 'Фонетика · 5 класс',
-subtopic: 'Фонетический разбор',
-prompt:
-'Вставьте пропущенную букву, укажите количество слогов, разделите слово на слоги и выполните фонетический разбор слова:',
-displayWord: 'пер..я',
-missingLetter: 'ь',
-fullWord: 'перья',
-expectedSyllableCount: 2,
-expectedSyllableDivision: 'пе-рья',
-expectedLetterCount: 5,
-expectedSoundCount: 5,
-letterRows: [
-{
-letter: 'п',
-soundCount: 1,
-sounds: [
-{
-expectedSound: "п'",
-soundType: 'consonant',
-voicing: 'voiceless_paired',
-hardness: 'soft_paired',
-},
-],
-},
-{
-letter: 'е',
-soundCount: 1,
-sounds: [
-{
-expectedSound: 'э\u0301',
-soundType: 'vowel',
-stress: 'stressed',
-},
-],
-},
-{
-letter: 'р',
-soundCount: 1,
-sounds: [
-{
-expectedSound: "р'",
-soundType: 'consonant',
-voicing: 'voiced_unpaired',
-hardness: 'soft_paired',
-},
-],
-},
-{
-letter: 'ь',
-soundCount: 0,
-sounds: [],
-},
-{
-letter: 'я',
-soundCount: 2,
-sounds: [
-{
-expectedSound: "й'",
-soundType: 'consonant',
-voicing: 'voiced_unpaired',
-hardness: 'soft_unpaired',
-},
-{
-expectedSound: 'а',
-soundType: 'vowel',
-stress: 'unstressed',
-},
-],
-},
-],
-ruleTitle: 'Фонетический разбор слова «перья»',
-ruleExplanation:
-'В слове «перья» 5 букв, 5 звуков и 2 слога (пе-рья). Согласный [р'] мягкий перед разделительным Ь, сам Ь звука не обозначает (0 звуков), а буква «я» после разделительного Ь распадается на два звука: [й'] и безударный [а].',
-hint: 'Разделительный Ь обозначает 0 звуков и смягчает предшествующий [р'], а буква «я» после него даёт 2 звука.',
-},
+    prompt:
+      'Вставьте пропущенную букву, укажите количество слогов, разделите слово на слоги и выполните фонетический разбор слова:',
+    displayWord: 'у..кий',
+    missingLetter: 'з',
+    fullWord: 'узкий',
+    expectedSyllableCount: 2,
+    expectedSyllableDivision: 'уз-кий',
+    expectedLetterCount: 5,
+    expectedSoundCount: 5,
+    letterRows: [
+      {
+        letter: 'у',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: 'у\u0301',
+            soundType: 'vowel',
+            stress: 'stressed',
+          },
+        ],
+      },
+      {
+        letter: 'з',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: 'с',
+            soundType: 'consonant',
+            voicing: 'voiceless_paired',
+            hardness: 'hard_paired',
+          },
+        ],
+      },
+      {
+        letter: 'к',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: "к'",
+            soundType: 'consonant',
+            voicing: 'voiceless_paired',
+            hardness: 'soft_paired',
+          },
+        ],
+      },
+      {
+        letter: 'и',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: 'и',
+            soundType: 'vowel',
+            stress: 'unstressed',
+          },
+        ],
+      },
+      {
+        letter: 'й',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: "й'",
+            soundType: 'consonant',
+            voicing: 'voiced_unpaired',
+            hardness: 'soft_unpaired',
+          },
+        ],
+      },
+    ],
+    ruleTitle: 'Фонетический разбор слова «узкий»',
+    ruleExplanation:
+      "В слове «узкий» 5 букв, 5 звуков и 2 слога (уз-кий). Парный звонкий согласный «з» перед глухим «к» оглушается в [с]. Согласный [к'] мягкий перед гласным «и», а [й'] — всегда звонкий непарный и всегда мягкий непарный.",
+    hint: "Звонкий согласный «з» перед глухим «к» оглушается в [с].",
+  },
+  {
+    id: 'g56-parse-phon-6',
+    type: 'parsing',
+    mode: 'phonetic',
+    difficulty: 'hard',
+    topicTag: 'Фонетика · 5 класс',
+    subtopic: 'Фонетический разбор',
+    prompt:
+      'Вставьте пропущенную букву, укажите количество слогов, разделите слово на слоги и выполните фонетический разбор слова:',
+    displayWord: 'по..полье',
+    missingLetter: 'д',
+    fullWord: 'подполье',
+    expectedSyllableCount: 3,
+    expectedSyllableDivision: 'под-по-лье',
+    expectedLetterCount: 8,
+    expectedSoundCount: 8,
+    letterRows: [
+      {
+        letter: 'п',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: 'п',
+            soundType: 'consonant',
+            voicing: 'voiceless_paired',
+            hardness: 'hard_paired',
+          },
+        ],
+      },
+      {
+        letter: 'о',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: 'а',
+            soundType: 'vowel',
+            stress: 'unstressed',
+          },
+        ],
+      },
+      {
+        letter: 'д',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: 'т',
+            soundType: 'consonant',
+            voicing: 'voiceless_paired',
+            hardness: 'hard_paired',
+          },
+        ],
+      },
+      {
+        letter: 'п',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: 'п',
+            soundType: 'consonant',
+            voicing: 'voiceless_paired',
+            hardness: 'hard_paired',
+          },
+        ],
+      },
+      {
+        letter: 'о',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: 'о\u0301',
+            soundType: 'vowel',
+            stress: 'stressed',
+          },
+        ],
+      },
+      {
+        letter: 'л',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: "л'",
+            soundType: 'consonant',
+            voicing: 'voiced_unpaired',
+            hardness: 'soft_paired',
+          },
+        ],
+      },
+      {
+        letter: 'ь',
+        soundCount: 0,
+        sounds: [],
+      },
+      {
+        letter: 'е',
+        soundCount: 2,
+        sounds: [
+          {
+            expectedSound: "й'",
+            soundType: 'consonant',
+            voicing: 'voiced_unpaired',
+            hardness: 'soft_unpaired',
+          },
+          {
+            expectedSound: 'э',
+            soundType: 'vowel',
+            stress: 'unstressed',
+          },
+        ],
+      },
+    ],
+    ruleTitle: 'Фонетический разбор слова «подполье»',
+    ruleExplanation:
+      "В слове «подполье» 8 букв, 8 звуков и 3 слога (под-по-лье). Звонкий согласный «д» в приставке перед глухим «п» оглушается в [т]. Разделительный Ь звука не обозначает (0 звуков), но буква «е» после него даёт два звука: [й'] и безударный [э].",
+    hint: "Разделительный Ь даёт 0 звуков, а стоящая после него буква «е» — 2 звука ([й'э]).",
+  },
+  {
+    id: 'g56-parse-phon-7',
+    type: 'parsing',
+    mode: 'phonetic',
+    difficulty: 'base',
+    topicTag: 'Фонетика · 5 класс',
+    subtopic: 'Фонетический разбор',
+    prompt:
+      'Вставьте пропущенную букву, укажите количество слогов, разделите слово на слоги и выполните фонетический разбор слова:',
+    displayWord: 'т..рся',
+    missingLetter: 'ё',
+    fullWord: 'тёрся',
+    expectedSyllableCount: 2,
+    expectedSyllableDivision: 'тёр-ся',
+    expectedLetterCount: 5,
+    expectedSoundCount: 5,
+    letterRows: [
+      {
+        letter: 'т',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: "т'",
+            soundType: 'consonant',
+            voicing: 'voiceless_paired',
+            hardness: 'soft_paired',
+          },
+        ],
+      },
+      {
+        letter: 'ё',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: 'о\u0301',
+            soundType: 'vowel',
+            stress: 'stressed',
+          },
+        ],
+      },
+      {
+        letter: 'р',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: 'р',
+            soundType: 'consonant',
+            voicing: 'voiced_unpaired',
+            hardness: 'hard_paired',
+          },
+        ],
+      },
+      {
+        letter: 'с',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: "с'",
+            soundType: 'consonant',
+            voicing: 'voiceless_paired',
+            hardness: 'soft_paired',
+          },
+        ],
+      },
+      {
+        letter: 'я',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: 'а',
+            soundType: 'vowel',
+            stress: 'unstressed',
+          },
+        ],
+      },
+    ],
+    ruleTitle: 'Фонетический разбор слова «тёрся»',
+    ruleExplanation:
+      "В слове «тёрся» 5 букв, 5 звуков и 2 слога (тёр-ся). Буква «ё» после согласного «т» обозначает его мягкость [т'] и один ударный звук [о́], а буква «я» после согласного «с» обозначает его мягкость [с'] и один безударный звук [а].",
+    hint: 'После мягких согласных буквы «ё» и «я» обозначают по одному гласному звуку ([о́] и [а]).',
+  },
+  {
+    id: 'g56-parse-phon-8',
+    type: 'parsing',
+    mode: 'phonetic',
+    difficulty: 'base',
+    topicTag: 'Фонетика · 5 класс',
+    subtopic: 'Фонетический разбор',
+    prompt:
+      'Вставьте пропущенную букву, укажите количество слогов, разделите слово на слоги и выполните фонетический разбор слова:',
+    displayWord: 'пер..я',
+    missingLetter: 'ь',
+    fullWord: 'перья',
+    expectedSyllableCount: 2,
+    expectedSyllableDivision: 'пе-рья',
+    expectedLetterCount: 5,
+    expectedSoundCount: 5,
+    letterRows: [
+      {
+        letter: 'п',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: "п'",
+            soundType: 'consonant',
+            voicing: 'voiceless_paired',
+            hardness: 'soft_paired',
+          },
+        ],
+      },
+      {
+        letter: 'е',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: 'э\u0301',
+            soundType: 'vowel',
+            stress: 'stressed',
+          },
+        ],
+      },
+      {
+        letter: 'р',
+        soundCount: 1,
+        sounds: [
+          {
+            expectedSound: "р'",
+            soundType: 'consonant',
+            voicing: 'voiced_unpaired',
+            hardness: 'soft_paired',
+          },
+        ],
+      },
+      {
+        letter: 'ь',
+        soundCount: 0,
+        sounds: [],
+      },
+      {
+        letter: 'я',
+        soundCount: 2,
+        sounds: [
+          {
+            expectedSound: "й'",
+            soundType: 'consonant',
+            voicing: 'voiced_unpaired',
+            hardness: 'soft_unpaired',
+          },
+          {
+            expectedSound: 'а',
+            soundType: 'vowel',
+            stress: 'unstressed',
+          },
+        ],
+      },
+    ],
+    ruleTitle: 'Фонетический разбор слова «перья»',
+    ruleExplanation:
+      "В слове «перья» 5 букв, 5 звуков и 2 слога (пе-рья). Согласный [р'] мягкий перед разделительным Ь, сам Ь звука не обозначает (0 звуков), а буква «я» после разделительного Ь распадается на два звука: [й'] и безударный [а].",
+    hint: "Разделительный Ь обозначает 0 звуков и смягчает предшествующий [р'], а буква «я» после него даёт 2 звука.",
+  },
 ];
 
 export const grades5to6Modules: TaskModule[] = [
