@@ -411,6 +411,95 @@ const handleBuyGift = (giftId: string) => {
           })}
         </div>
       </div>
+      {/* UI Themes Catalog Section */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h2 className="font-display text-lg font-semibold text-white flex items-center gap-2">
+              <Palette className="w-5 h-5 text-cyan-400" />
+              <span>Темы оформления</span>
+            </h2>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Меняйте цветовую палитру и атмосферу тренажёра под своё настроение.
+            </p>
+          </div>
+          <span className="font-mono-num text-xs text-slate-400 whitespace-nowrap">
+            Открыто: {unlockedThemes.length} / {UI_THEMES.length}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {UI_THEMES.map((theme) => {
+            const isOwned = unlockedThemes.includes(theme.id);
+            const isActive = activeTheme === theme.id;
+            const canAfford = user.xp >= theme.cost;
+
+            return (
+              <div
+                key={theme.id}
+                className={`p-5 rounded-xl backdrop-blur-md border transition-all flex flex-col justify-between gap-4 ${
+                  isActive
+                    ? 'bg-slate-900/90 border-cyan-400/60 shadow-lg shadow-cyan-950/30'
+                    : 'bg-slate-900/75 border-slate-800/80 hover:border-slate-700'
+                }`}
+              >
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      {theme.swatches.map((hex, i) => (
+                        <span
+                          key={i}
+                          className="w-6 h-6 rounded-full border border-white/20 shadow-inner"
+                          style={{ backgroundColor: hex }}
+                        />
+                      ))}
+                    </div>
+
+                    {isActive ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-[11px] font-semibold text-emerald-300 shrink-0">
+                        <Check className="w-3 h-3" />
+                        Активна
+                      </span>
+                    ) : isOwned ? (
+                      <span className="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[11px] text-slate-300 shrink-0">
+                        Куплена
+                      </span>
+                    ) : null}
+                  </div>
+
+                  <div>
+                    <h3 className="font-display text-base font-semibold text-white">
+                      {theme.name}
+                    </h3>
+                    <p className="text-xs text-slate-400 leading-relaxed mt-1">
+                      {theme.description}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  disabled={!isOwned && !canAfford}
+                  onClick={() => handleBuyOrSelectTheme(theme)}
+                  className={`w-full py-2.5 px-4 rounded-lg text-xs sm:text-sm font-medium transition-all cursor-pointer whitespace-nowrap ${
+                    isActive
+                      ? 'bg-slate-800 text-slate-300 border border-slate-700 cursor-default'
+                      : isOwned
+                      ? 'bg-cyan-600/25 hover:bg-cyan-600/40 border border-cyan-500/50 text-cyan-100'
+                      : 'bg-gradient-to-r from-cyan-600 to-violet-600 hover:from-cyan-500 hover:to-violet-500 disabled:opacity-40 disabled:cursor-not-allowed text-white shadow-lg shadow-cyan-950/30'
+                  }`}
+                >
+                  {isActive
+                    ? 'Выбрана сейчас'
+                    : isOwned
+                    ? 'Применить тему'
+                    : `Открыть за ${theme.cost} XP`}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
 
       {/* Gifts Shelf Catalog Section */}
       <div className="space-y-4">
