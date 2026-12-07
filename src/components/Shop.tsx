@@ -354,20 +354,21 @@ const handleBuyGift = (giftId: string) => {
                     : 'bg-slate-900/75 border-slate-800/80 hover:border-slate-700'
                 }`}
               >
-                                 <div className="space-y-3">
+                <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      {theme.previewSwatches.map((hex, i) => (
-                        <span
-                          key={i}
-                          className="w-6 h-6 rounded-full border border-white/25 shadow-inner"
-                          style={{ backgroundColor: hex }}
-                        />
-                      ))}
+                    <div className="flex items-center gap-3 min-w-0">
+                      <MentorAvatar mentor={mentor} size="md" />
+                      <div className="min-w-0">
+                        <div className="font-display text-sm font-semibold text-white truncate">
+                          {mentor.name}
+                        </div>
+                        <div className={`text-xs ${mentor.accentText} truncate`}>
+                          {mentor.role}
+                        </div>
+                      </div>
                     </div>
 
                     {isActive ? (
-
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-[11px] font-semibold text-emerald-300 shrink-0">
                         <Check className="w-3 h-3" />
                         Активен
@@ -444,18 +445,7 @@ const handleBuyGift = (giftId: string) => {
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
-                                       <div className="flex items-center gap-2">
-                      {Array.isArray((theme as { swatches?: string[] }).swatches) &&
-                      (theme as { swatches?: string[] }).swatches!.length > 0 ? (
-                        (theme as { swatches?: string[] }).swatches!.map((hex, i) => (
-                          <span
-                            key={i}
-                            className="w-6 h-6 rounded-full border border-white/20 shadow-inner"
-                            style={{ backgroundColor: hex }}
-                          />
-                        ))
-                      ) : (
-                                            <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2">
                       {theme.previewSwatches.map((hex, i) => (
                         <span
                           key={i}
@@ -464,7 +454,6 @@ const handleBuyGift = (giftId: string) => {
                         />
                       ))}
                     </div>
-
 
                     {isActive ? (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-[11px] font-semibold text-emerald-300 shrink-0">
