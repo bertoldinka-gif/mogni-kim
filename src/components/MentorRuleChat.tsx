@@ -608,7 +608,7 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
       );
     }
 
-    if (payload.kind === 'practice_question') {
+     if (payload.kind === 'practice_question') {
       const practiceList = payload.rule.practiceQuestions ?? [];
       const pq = practiceList[payload.questionIndex];
       if (!pq) return null;
@@ -617,8 +617,9 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
       const chosenIndex = answeredPracticeKeys[answerKey];
       const isAnswered = chosenIndex !== undefined;
 
-       return (
-    <div className="w-full max-w-none">
+      return (
+        <div className="space-y-2.5 max-w-xl">
+          <div className="flex items-center justify-between gap-2 text-xs font-display font-semibold text-violet-300">
             <span className="inline-flex items-center gap-1">
               <Dumbbell className="w-3.5 h-3.5" />
               Мини-практика · Вопрос {payload.questionIndex + 1} из{' '}
