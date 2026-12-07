@@ -175,7 +175,7 @@ export const grades5to6MorphemeQuestions: MorphemeQuestion[] = [
       { text: 'н', kind: 'suffix' },
       { text: 'ый', kind: 'ending' },
     ],
-    expectedStem: 'прибрежн',
+    expectedStem: 'бреж', 'берег'
     includeWordFormation: true,
     acceptedBaseStems: ['брег', 'береж', 'берег'],
     displayBaseStem: 'брег- / берег- (чередование г//ж)',
