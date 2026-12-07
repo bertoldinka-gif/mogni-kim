@@ -9,15 +9,17 @@ import {
   Flame,
   GraduationCap,
   History,
+  Maximize2,
   RefreshCw,
   Search,
   Users,
+  X,
   Zap,
 } from 'lucide-react';
 import { GRADE_LABELS } from '../data/curriculum';
-import { GradeLevel } from '../types/platform';
 import { CloudStudentSummary, listStudentsFromCloud } from '../utils/cloudSync';
 import { LogoMark } from './LogoMark';
+import { AttemptRecord, GradeLevel, PlatformQuestion } from '../types/platform';
 
 interface TeacherDashboardProps {
   onExit: () => void;
@@ -33,6 +35,18 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
   const [gradeFilter, setGradeFilter] = useState<'all' | GradeLevel>('all');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [detailTab, setDetailTab] = useState<DetailTab>('mistakes');
+
+    const [detailTab, setDetailTab] = useState<DetailTab>('mistakes');
+  const [inspectedTask, setInspectedTask] = useState<{
+    title: string;
+    isCorrect?: boolean;
+    failCount?: number;
+    timestamp?: string;
+    userAnswer?: string;
+    correctAnswer?: string;
+    previewText?: string;
+    question?: PlatformQuestion;
+  } | null>(null);
 
   const fetchStudents = async () => {
     setLoading(true);
@@ -351,7 +365,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                 </div>
 
                 {/* Tab Content */}
-                {detailTab === 'mistakes' && (
+                               {detailTab === 'mistakes' && (
                   <div className="space-y-2.5">
                     {selectedMistakes.length === 0 ? (
                       <div className="p-6 text-center text-xs text-slate-400">
@@ -359,31 +373,41 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                       </div>
                     ) : (
                       selectedMistakes.map((m) => (
-                        <div
+                        <button
                           key={m.questionId}
-                          className="p-3 rounded-xl bg-[#080B14] border border-slate-800 text-xs space-y-1"
+                          type="button"
+                          onClick={() =>
+                            setInspectedTask({
+                              title:
+                                m.sourceTitle ||
+                                m.question?.topicTag ||
+                                'Задание из папки ошибок',
+                              isCorrect: false,
+                              failCount: m.failCount,
+                              question: m.question,
+                            })
+                          }
+                          className="w-full text-left p-3 rounded-xl bg-[#080B14] hover:bg-slate-900/90 border border-slate-800 hover:border-rose-500/40 transition-colors text-xs space-y-1 cursor-pointer group"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-medium text-slate-200">
+                            <span className="font-medium text-slate-200 group-hover:text-white">
                               {m.sourceTitle || m.question?.topicTag || 'Задание'}
                             </span>
-                            <span className="px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-[10px] font-medium text-rose-300">
-                              Ошибок: {m.failCount}
-                            </span>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <span className="px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-[10px] font-medium text-rose-300">
+                                Ошибок: {m.failCount}
+                              </span>
+                              <Maximize2 className="w-3.5 h-3.5 text-slate-500 group-hover:text-slate-300" />
+                            </div>
                           </div>
-                          <p className="text-slate-400">
+                          <p className="text-slate-400 line-clamp-2">
                             {'sentence' in m.question && m.question.sentence
                               ? m.question.sentence
                               : 'prompt' in m.question
                               ? m.question.prompt
                               : m.questionId}
                           </p>
-                          {'ruleExplanation' in m.question && m.question.ruleExplanation && (
-                            <p className="text-[11px] text-slate-500">
-                              {m.question.ruleExplanation}
-                            </p>
-                          )}
-                        </div>
+                        </button>
                       ))
                     )}
                   </div>
@@ -419,35 +443,87 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                   </div>
                 )}
 
-                                {detailTab === 'history' && (
-                  <div className="space-y-2.5 max-h-[480px] overflow-y-auto pr-1">
-                    {selectedMocks.length > 0 && (
-                      <div className="space-y-2 mb-3">
-                        <div className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
-                          Пробные экзамены ({selectedMocks.length})
-                        </div>
-                        {selectedMocks.map((mock) => (
-                          <div
-                            key={mock.id}
-                            className="p-3 rounded-xl bg-[#080B14]/85 border border-amber-500/25 flex items-center justify-between gap-2 text-xs"
+                                          {detailTab === 'history' && (
+              <div className="space-y-3">
+                {detailLoading ? (
+                  <div className="p-8 text-center text-sm text-slate-400">
+                    Загрузка истории попыток из облака...
+                  </div>
+                ) : selectedStudent.attemptHistory.length === 0 ? (
+                  <div className="p-8 rounded-2xl bg-[#0F1629]/80 border border-slate-800 text-center text-sm text-slate-400">
+                    В облачной истории этого ученика пока нет сохранённых ответов.
+                  </div>
+                ) : (
+                  selectedStudent.attemptHistory.map((attempt) => (
+                    <div
+                      key={attempt.id}
+                      onClick={() => setSelectedAttempt(attempt)}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setSelectedAttempt(attempt);
+                        }
+                      }}
+                      className={`p-4 rounded-2xl border transition-all cursor-pointer group ${
+                        attempt.isCorrect
+                          ? 'bg-emerald-500/5 border-emerald-500/25 hover:border-emerald-400/60 hover:bg-emerald-500/10'
+                          : 'bg-rose-500/5 border-rose-500/25 hover:border-rose-400/60 hover:bg-rose-500/10'
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`px-2 py-0.5 rounded-md text-[11px] font-semibold ${
+                              attempt.isCorrect
+                                ? 'bg-emerald-500/20 text-emerald-300'
+                                : 'bg-rose-500/20 text-rose-300'
+                            }`}
                           >
-                            <div>
-                              <div className="font-semibold text-white">
-                                Пробный вариант {mock.examType === 'oge' ? 'ОГЭ' : 'ЕГЭ'}
-                              </div>
-                              <div className="text-[11px] text-slate-400">
-                                {mock.timestamp
-                                  ? new Date(mock.timestamp).toLocaleString('ru-RU')
-                                  : '—'}
-                              </div>
-                            </div>
-                            <div className="font-mono-num font-bold text-amber-300">
-                              {mock.score} / {mock.maxScore} б.
-                            </div>
-                          </div>
-                        ))}
+                            {attempt.isCorrect ? 'Верно' : 'Ошибка'}
+                          </span>
+                          <span className="text-xs font-semibold text-white">
+                            {attempt.moduleTitle}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 text-[11px] text-slate-500">
+                          <span className="hidden sm:inline text-violet-400 opacity-0 group-hover:opacity-100 transition-opacity font-medium">
+                            Нажмите, чтобы посмотреть задание →
+                          </span>
+                          <span>{formatDateTime(attempt.timestamp)}</span>
+                        </div>
                       </div>
-                    )}
+
+                      <p className="text-xs sm:text-sm text-slate-200 leading-relaxed mb-2.5">
+                        {attempt.previewText}
+                      </p>
+
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                        <span className="text-slate-400">
+                          Ответ ученика:{' '}
+                          <strong
+                            className={
+                              attempt.isCorrect ? 'text-emerald-300' : 'text-rose-300'
+                            }
+                          >
+                            {attempt.userAnswer}
+                          </strong>
+                        </span>
+                        {!attempt.isCorrect && (
+                          <span className="text-slate-400">
+                            Правильно:{' '}
+                            <strong className="text-emerald-300">
+                              {attempt.correctAnswer}
+                            </strong>
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
 
                     {selectedAttempts.length === 0 && selectedMocks.length === 0 ? (
                       <div className="p-6 rounded-xl bg-[#080B14]/70 border border-slate-800 text-center text-xs text-slate-400">
