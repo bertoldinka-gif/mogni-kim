@@ -1041,8 +1041,10 @@ export default function App() {
           ) : activeSection === 'mock_journal' ? (
             <MockExamJournal
               records={user.mockExamHistory ?? []}
+              attempts={user.attemptHistory ?? []}
               grade={user.grade}
               onPracticeKimTask={handlePracticeKimTask}
+              onReopenAttempt={handleReopenAttempt}
               onStartMockTest={handleStartNewMockVariant}
             />
           ) : activeSection === 'saved_essays' ? (
