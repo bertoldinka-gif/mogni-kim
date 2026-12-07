@@ -11,13 +11,20 @@ import {
   Target,
   TrendingUp,
 } from 'lucide-react';
-import { GradeLevel, MockExamRecord } from '../types/platform';
+import {
+  AttemptRecord,
+  GradeLevel,
+  MockExamRecord,
+  MockExamTaskResult,
+} from '../types/platform';
 import { formatDurationRu } from '../utils/timeFormat';
 
 interface MockExamJournalProps {
   records: MockExamRecord[];
+  attempts?: AttemptRecord[];
   grade: GradeLevel;
   onPracticeKimTask: (examType: 'oge' | 'ege', taskNumber: number) => void;
+  onReopenAttempt?: (record: AttemptRecord) => void;
   onStartMockTest: () => void;
 }
 
@@ -41,8 +48,10 @@ function formatMockDate(iso: string): string {
 
 export const MockExamJournal: React.FC<MockExamJournalProps> = ({
   records,
+  attempts = [],
   grade,
   onPracticeKimTask,
+  onReopenAttempt,
   onStartMockTest,
 }) => {
   const [examFilter, setExamFilter] = useState<ExamFilter>('all');
@@ -135,6 +144,56 @@ export const MockExamJournal: React.FC<MockExamJournalProps> = ({
 
   const canLaunchMockDirectly = grade === 'oge' || grade === 'ege';
 
+    const findAttemptForMockTask = (
+    record: MockExamRecord,
+    task: MockExamTaskResult
+  ): AttemptRecord | undefined => {
+    const taskWithId = task as MockExamTaskResult & { questionId?: string };
+    const endTime = new Date(record.timestamp).getTime();
+    const startTime =
+      typeof record.durationSeconds === 'number' && !Number.isNaN(endTime)
+        ? endTime - (record.durationSeconds + 120) * 1000
+        : 0;
+
+    // 1. Сначала ищем по точному questionId, если он сохранён в результате задания
+    if (taskWithId.questionId) {
+      const byIdInWindow = attempts.find((a) => {
+        if (a.questionId !== taskWithId.questionId) return false;
+        if (!startTime || Number.isNaN(endTime)) return true;
+        const t = new Date(a.timestamp).getTime();
+        return t >= startTime && t <= endTime + 15000;
+      });
+      if (byIdInWindow) return byIdInWindow;
+
+      const byIdAny = attempts.find((a) => a.questionId === taskWithId.questionId);
+      if (byIdAny) return byIdAny;
+    }
+
+    // 2. Иначе ищем по номеру задания КИМ (№2, №3...) и экзамену внутри временного окна пробника
+    const taskTagRegex = new RegExp(`(?:Задание|№)\\s*${task.taskNumber}(?:\\D|$)`, 'i');
+    const examTag = record.examType === 'ege' ? 'ЕГЭ' : 'ОГЭ';
+
+    const matchesTask = (a: AttemptRecord) => {
+      const tag = `${a.moduleTitle ?? ''} ${a.questionSnapshot?.topicTag ?? ''}`;
+      return (
+        a.gradeLevel === record.examType &&
+        tag.includes(examTag) &&
+        taskTagRegex.test(tag)
+      );
+    };
+
+    if (startTime && !Number.isNaN(endTime)) {
+      const inWindow = attempts.find((a) => {
+        if (!matchesTask(a)) return false;
+        const t = new Date(a.timestamp).getTime();
+        return t >= startTime && t <= endTime + 15000;
+      });
+      if (inWindow) return inWindow;
+    }
+
+    return attempts.find(matchesTask);
+  };
+  
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -368,29 +427,40 @@ export const MockExamJournal: React.FC<MockExamJournalProps> = ({
                         </div>
                       </div>
 
-                                                                 {/* Color-Coded Task-Number Grid */}
+                                                                  {/* Color-Coded Task-Number Grid */}
                       <div className="space-y-2">
                         <div className="text-[11px] text-slate-400">
-                          Нажмите на номер задания КИМ, чтобы отработать эту тему:
+                          Нажмите на номер задания КИМ, чтобы открыть решённое задание из этого пробника:
                         </div>
                         <div className="flex flex-wrap gap-1.5">
-                          {record.taskResults.map((task, idx) => (
-                            <button
-                              key={`${record.id}-task-${task.taskNumber}-${idx}`}
-                              type="button"
-                              onClick={() =>
-                                onPracticeKimTask(record.examType, task.taskNumber)
-                              }
-                              title={`${task.taskTitle} — нажмите для тренировки`}
-                              className={`min-w-[44px] px-2 py-1.5 rounded-lg border text-center font-mono-num text-xs font-semibold transition-transform hover:scale-105 cursor-pointer ${
-                                task.isCorrect
-                                  ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-300 hover:bg-emerald-500/25'
-                                  : 'bg-rose-500/15 border-rose-500/50 text-rose-300 hover:bg-rose-500/25'
-                              }`}
-                            >
-                              №{task.taskNumber}
-                            </button>
-                          ))}
+                          {record.taskResults.map((task, idx) => {
+                            const matchedAttempt = findAttemptForMockTask(record, task);
+                            return (
+                              <button
+                                key={`${record.id}-task-${task.taskNumber}-${idx}`}
+                                type="button"
+                                onClick={() => {
+                                  if (matchedAttempt && onReopenAttempt) {
+                                    onReopenAttempt(matchedAttempt);
+                                  } else {
+                                    onPracticeKimTask(record.examType, task.taskNumber);
+                                  }
+                                }}
+                                title={
+                                  matchedAttempt
+                                    ? `${task.taskTitle} — открыть решённое задание`
+                                    : `${task.taskTitle} — отработать эту тему`
+                                }
+                                className={`min-w-[44px] px-2 py-1.5 rounded-lg border text-center font-mono-num text-xs font-semibold transition-transform hover:scale-105 cursor-pointer ${
+                                  task.isCorrect
+                                    ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-300 hover:bg-emerald-500/25'
+                                    : 'bg-rose-500/15 border-rose-500/50 text-rose-300 hover:bg-rose-500/25'
+                                }`}
+                              >
+                                №{task.taskNumber}
+                              </button>
+                            );
+                          })}
                         </div>
                       </div>
                     </div>
