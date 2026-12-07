@@ -442,141 +442,200 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                     )}
                   </div>
                 )}
-
-                                          {detailTab === 'history' && (
+            {detailTab === 'history' && (
               <div className="space-y-3">
-                {detailLoading ? (
-                  <div className="p-8 text-center text-sm text-slate-400">
-                    Загрузка истории попыток из облака...
-                  </div>
-                ) : selectedStudent.attemptHistory.length === 0 ? (
-                  <div className="p-8 rounded-2xl bg-[#0F1629]/80 border border-slate-800 text-center text-sm text-slate-400">
-                    В облачной истории этого ученика пока нет сохранённых ответов.
+                {selectedAttempts.length === 0 && selectedMocks.length === 0 ? (
+                  <div className="p-6 rounded-xl bg-[#080B14]/70 border border-slate-800 text-center text-xs text-slate-400">
+                    История попыток пока пуста.
                   </div>
                 ) : (
-                  selectedStudent.attemptHistory.map((attempt) => (
+                  selectedAttempts.slice(0, 40).map((att) => (
                     <div
-                      key={attempt.id}
-                      onClick={() => setSelectedAttempt(attempt)}
+                      key={att.id}
+                      onClick={() => setSelectedAttempt(att)}
                       role="button"
                       tabIndex={0}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault();
-                          setSelectedAttempt(attempt);
+                          setSelectedAttempt(att);
                         }
                       }}
-                      className={`p-4 rounded-2xl border transition-all cursor-pointer group ${
-                        attempt.isCorrect
-                          ? 'bg-emerald-500/5 border-emerald-500/25 hover:border-emerald-400/60 hover:bg-emerald-500/10'
-                          : 'bg-rose-500/5 border-rose-500/25 hover:border-rose-400/60 hover:bg-rose-500/10'
+                      className={`p-3.5 rounded-xl border transition-all cursor-pointer group flex items-start justify-between gap-3 text-xs ${
+                        att.isCorrect
+                          ? 'bg-[#080B14]/85 border-slate-800 hover:border-emerald-500/50 hover:bg-emerald-500/5'
+                          : 'bg-[#080B14]/85 border-slate-800 hover:border-rose-500/50 hover:bg-rose-500/5'
                       }`}
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                      <div className="min-w-0 space-y-1">
                         <div className="flex items-center gap-2">
-                          <span
-                            className={`px-2 py-0.5 rounded-md text-[11px] font-semibold ${
-                              attempt.isCorrect
-                                ? 'bg-emerald-500/20 text-emerald-300'
-                                : 'bg-rose-500/20 text-rose-300'
-                            }`}
-                          >
-                            {attempt.isCorrect ? 'Верно' : 'Ошибка'}
+                          <span className="font-semibold text-violet-300 truncate">
+                            {att.moduleTitle || 'Тренировочное задание'}
                           </span>
-                          <span className="text-xs font-semibold text-white">
-                            {attempt.moduleTitle}
+                          <span className="hidden sm:inline text-[11px] text-violet-400 opacity-0 group-hover:opacity-100 transition-opacity">
+                            · Открыть задание →
                           </span>
                         </div>
-                        <div className="flex items-center gap-2 text-[11px] text-slate-500">
-                          <span className="hidden sm:inline text-violet-400 opacity-0 group-hover:opacity-100 transition-opacity font-medium">
-                            Нажмите, чтобы посмотреть задание →
-                          </span>
-                          <span>{formatDateTime(attempt.timestamp)}</span>
-                        </div>
-                      </div>
-
-                      <p className="text-xs sm:text-sm text-slate-200 leading-relaxed mb-2.5">
-                        {attempt.previewText}
-                      </p>
-
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-                        <span className="text-slate-400">
-                          Ответ ученика:{' '}
-                          <strong
-                            className={
-                              attempt.isCorrect ? 'text-emerald-300' : 'text-rose-300'
-                            }
-                          >
-                            {attempt.userAnswer}
-                          </strong>
-                        </span>
-                        {!attempt.isCorrect && (
-                          <span className="text-slate-400">
-                            Правильно:{' '}
-                            <strong className="text-emerald-300">
-                              {attempt.correctAnswer}
-                            </strong>
-                          </span>
+                        {att.previewText && (
+                          <div className="text-slate-200 line-clamp-2">
+                            {att.previewText}
+                          </div>
                         )}
+                        <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                          <span>
+                            {att.timestamp
+                              ? new Date(att.timestamp).toLocaleString('ru-RU')
+                              : '—'}
+                          </span>
+                          {att.userAnswer && (
+                            <span>
+                              · Ответ: <strong className="text-slate-300">{att.userAnswer}</strong>
+                            </span>
+                          )}
+                          {!att.isCorrect && att.correctAnswer && (
+                            <span>
+                              · Верно: <strong className="text-emerald-300">{att.correctAnswer}</strong>
+                            </span>
+                          )}
+                        </div>
                       </div>
+
+                      <span
+                        className={`px-2 py-0.5 rounded text-[11px] font-medium shrink-0 ${
+                          att.isCorrect
+                            ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-300'
+                            : 'bg-rose-500/15 border border-rose-500/30 text-rose-300'
+                        }`}
+                      >
+                        {att.isCorrect ? 'Верно' : 'Ошибка'}
+                      </span>
                     </div>
                   ))
                 )}
               </div>
             )}
-
-                    {selectedAttempts.length === 0 && selectedMocks.length === 0 ? (
-                      <div className="p-6 rounded-xl bg-[#080B14]/70 border border-slate-800 text-center text-xs text-slate-400">
-                        История попыток пока пуста.
-                      </div>
-                    ) : (
-                      selectedAttempts.slice(0, 40).map((att) => (
-                        <div
-                          key={att.id}
-                          className="p-3 rounded-xl bg-[#080B14]/85 border border-slate-800 flex items-start justify-between gap-3 text-xs"
-                        >
-                          <div className="min-w-0 space-y-1">
-                            <div className="font-semibold text-violet-300 truncate">
-                              {att.moduleTitle || 'Тренировочное задание'}
-                            </div>
-                            {att.previewText && (
-                              <div className="text-slate-200 line-clamp-2">
-                                {att.previewText}
-                              </div>
-                            )}
-                            <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
-                              <span>
-                                {att.timestamp
-                                  ? new Date(att.timestamp).toLocaleString('ru-RU')
-                                  : '—'}
-                              </span>
-                              {att.userAnswer && (
-                                <span>
-                                  · Ответ: <strong className="text-slate-300">{att.userAnswer}</strong>
-                                </span>
-                              )}
-                            </div>
-                          </div>
-
-                          <span
-                            className={`px-2 py-0.5 rounded text-[11px] font-medium shrink-0 ${
-                              att.isCorrect
-                                ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-300'
-                                : 'bg-rose-500/15 border border-rose-500/30 text-rose-300'
-                            }`}
-                          >
-                            {att.isCorrect ? 'Верно' : 'Ошибка'}
-                          </span>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                )}
-              </>
-            )}
+          </>
+        )}
           </div>
         </div>
       </main>
+
+      {/* Модальное окно детального просмотра задания из истории ученика */}
+      {selectedAttempt && (
+        <div
+          onClick={() => setSelectedAttempt(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl border border-slate-700 bg-[#0D1324] p-5 sm:p-6 shadow-2xl space-y-4 text-slate-100"
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <span
+                    className={`px-2 py-0.5 rounded text-xs font-semibold ${
+                      selectedAttempt.isCorrect
+                        ? 'bg-emerald-500/20 text-emerald-300'
+                        : 'bg-rose-500/20 text-rose-300'
+                    }`}
+                  >
+                    {selectedAttempt.isCorrect ? 'Верно' : 'Ошибка'}
+                  </span>
+                  <span className="text-xs text-slate-400">
+                    {selectedAttempt.timestamp
+                      ? new Date(selectedAttempt.timestamp).toLocaleString('ru-RU')
+                      : ''}
+                  </span>
+                </div>
+                <h3 className="font-display text-base sm:text-lg font-bold text-white">
+                  {selectedAttempt.moduleTitle || 'Разбор задания'}
+                </h3>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setSelectedAttempt(null)}
+                aria-label="Закрыть разбор"
+                className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {selectedAttempt.questionSnapshot ? (
+              <div className="space-y-3 text-sm">
+                {'passage' in selectedAttempt.questionSnapshot &&
+                  selectedAttempt.questionSnapshot.passage && (
+                    <div className="p-3.5 rounded-xl bg-[#080B14] border border-slate-800 text-xs sm:text-sm text-slate-300 whitespace-pre-line leading-relaxed max-h-48 overflow-y-auto">
+                      {selectedAttempt.questionSnapshot.passage}
+                    </div>
+                  )}
+
+                <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 font-medium text-white whitespace-pre-line">
+                  {selectedAttempt.questionSnapshot.prompt}
+                </div>
+
+                {'sentence' in selectedAttempt.questionSnapshot &&
+                  selectedAttempt.questionSnapshot.sentence && (
+                    <div className="p-3 rounded-xl bg-[#080B14] border border-slate-800 text-slate-200 whitespace-pre-line">
+                      {selectedAttempt.questionSnapshot.sentence}
+                    </div>
+                  )}
+
+                {'options' in selectedAttempt.questionSnapshot &&
+                  Array.isArray(selectedAttempt.questionSnapshot.options) && (
+                    <div className="space-y-1.5">
+                      <div className="text-xs font-semibold text-slate-400">
+                        Варианты ответа:
+                      </div>
+                      {selectedAttempt.questionSnapshot.options.map((opt, i) => (
+                        <div
+                          key={i}
+                          className="px-3 py-2 rounded-lg bg-[#080B14]/90 border border-slate-800 text-xs sm:text-sm text-slate-300"
+                        >
+                          {i + 1}) {opt}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                {selectedAttempt.questionSnapshot.ruleExplanation && (
+                  <div className="p-3.5 rounded-xl bg-violet-500/10 border border-violet-500/30 text-xs sm:text-sm text-slate-200 whitespace-pre-line">
+                    <div className="font-semibold text-violet-300 mb-1">
+                      {selectedAttempt.questionSnapshot.ruleTitle || 'Пояснение правила'}
+                    </div>
+                    {selectedAttempt.questionSnapshot.ruleExplanation}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="p-3.5 rounded-xl bg-[#080B14] border border-slate-800 text-sm text-slate-200">
+                {selectedAttempt.previewText}
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-800 text-xs sm:text-sm">
+              <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+                <span className="text-slate-400 block mb-0.5">Ответ ученика:</span>
+                <strong
+                  className={
+                    selectedAttempt.isCorrect ? 'text-emerald-300' : 'text-rose-300'
+                  }
+                >
+                  {selectedAttempt.userAnswer || '—'}
+                </strong>
+              </div>
+              <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+                <span className="text-slate-400 block mb-0.5">Правильный ответ:</span>
+                <strong className="text-emerald-300">
+                  {selectedAttempt.correctAnswer || '—'}
+                </strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
