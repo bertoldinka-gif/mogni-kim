@@ -262,6 +262,42 @@ export const TrainerSession: React.FC<TrainerSessionProps> = ({
     }, 1000);
   };
 
+  const handleAnswered = (
+    isCorrect: boolean,
+    userState?: unknown,
+    mentorQuote?: string | null
+  ) => {
+    setSavedStates((prev) => ({
+      ...prev,
+      [currentIndex]: {
+        isCorrect,
+        userState: userState ?? null,
+        mentorQuote: mentorQuote ?? null,
+      },
+    }));
+
+    if (
+      answeredIndicesRef.current.has(currentIndex) ||
+      questionResults[currentIndex] !== null
+    ) {
+      return;
+    }
+    answeredIndicesRef.current.add(currentIndex);
+
+    const isReview = Boolean(session.isReviewMode);
+    setQuestionResults((prev) => {
+      const next = [...prev];
+      next[currentIndex] = isCorrect;
+      return next;
+    });
+    if (isCorrect) {
+      setCorrectCount((c) => c + 1);
+      setComboStreak((s) => s + 1);
+    } else {
+      setWrongCount((w) => w + 1);
+      setComboStreak(0);
+    }
+
     const isEgeSpellingComplex =
       currentQuestion.type === 'ege_row_spelling' ||
       currentQuestion.type === 'ege_task14' ||
@@ -310,6 +346,7 @@ export const TrainerSession: React.FC<TrainerSessionProps> = ({
     } else {
       triggerXpToast(rawDelta, true);
     }
+  };
 
   const handleReviewMarkLearned = (questionId: string) => {
     onMarkLearned(questionId, Boolean(session.isReviewMode));
