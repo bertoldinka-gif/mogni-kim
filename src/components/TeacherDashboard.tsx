@@ -520,6 +520,105 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
         </div>
       </main>
 
+            {/* Модальное окно просмотра задания из папки ошибок */}
+      {inspectedTask && (
+        <div
+          onClick={() => setInspectedTask(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl border border-slate-700 bg-[#0D1324] p-5 sm:p-6 shadow-2xl space-y-4 text-slate-100"
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="px-2 py-0.5 rounded text-xs font-semibold bg-rose-500/20 text-rose-300">
+                    Ошибок: {inspectedTask.failCount ?? 1}
+                  </span>
+                </div>
+                <h3 className="font-display text-base sm:text-lg font-bold text-white">
+                  {inspectedTask.title || 'Задание из папки ошибок'}
+                </h3>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setInspectedTask(null)}
+                aria-label="Закрыть задание"
+                className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {inspectedTask.question && (
+              <div className="space-y-3 text-sm">
+                {'passage' in inspectedTask.question &&
+                  inspectedTask.question.passage && (
+                    <div className="p-3.5 rounded-xl bg-[#080B14] border border-slate-800 text-xs sm:text-sm text-slate-300 whitespace-pre-line leading-relaxed max-h-48 overflow-y-auto">
+                      {inspectedTask.question.passage}
+                    </div>
+                  )}
+
+                {'prompt' in inspectedTask.question &&
+                  inspectedTask.question.prompt && (
+                    <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 font-medium text-white whitespace-pre-line">
+                      {inspectedTask.question.prompt}
+                    </div>
+                  )}
+
+                {'sentence' in inspectedTask.question &&
+                  inspectedTask.question.sentence && (
+                    <div className="p-3 rounded-xl bg-[#080B14] border border-slate-800 text-slate-200 whitespace-pre-line">
+                      {inspectedTask.question.sentence}
+                    </div>
+                  )}
+
+                {'options' in inspectedTask.question &&
+                  Array.isArray(inspectedTask.question.options) && (
+                    <div className="space-y-1.5">
+                      <div className="text-xs font-semibold text-slate-400">
+                        Варианты ответа:
+                      </div>
+                      {inspectedTask.question.options.map((opt, i) => (
+                        <div
+                          key={i}
+                          className="px-3 py-2 rounded-lg bg-[#080B14]/90 border border-slate-800 text-xs sm:text-sm text-slate-300"
+                        >
+                          {i + 1}) {opt}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                {'correctAnswer' in inspectedTask.question &&
+                  inspectedTask.question.correctAnswer && (
+                    <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs sm:text-sm text-slate-200">
+                      <span className="text-slate-400">Правильный ответ: </span>
+                      <strong className="text-emerald-300">
+                        {String(inspectedTask.question.correctAnswer)}
+                      </strong>
+                    </div>
+                  )}
+
+                {'ruleExplanation' in inspectedTask.question &&
+                  inspectedTask.question.ruleExplanation && (
+                    <div className="p-3.5 rounded-xl bg-violet-500/10 border border-violet-500/30 text-xs sm:text-sm text-slate-200 whitespace-pre-line">
+                      <div className="font-semibold text-violet-300 mb-1">
+                        {('ruleTitle' in inspectedTask.question &&
+                          inspectedTask.question.ruleTitle) ||
+                          'Пояснение правила'}
+                      </div>
+                      {inspectedTask.question.ruleExplanation}
+                    </div>
+                  )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Модальное окно детального просмотра задания из истории ученика */}
       {selectedAttempt && (
         <div
