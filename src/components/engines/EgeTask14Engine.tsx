@@ -228,7 +228,7 @@ export const EgeTask14Engine: React.FC<EgeTask14EngineProps> = ({
     setAnswerNumbersOk(numbersOk);
     setIsCorrect(overallOk);
     setSubmitted(true);
-    onAnswered(overallOk, { selectedForms, answerInput }, quote);
+    onAnswered(overallOk, { selectedForms, answerInput, numbersCorrect: numbersOk }, quote);
   };
 
   const renderInlineWord = (
