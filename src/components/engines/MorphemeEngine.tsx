@@ -316,13 +316,18 @@ export const MorphemeEngine: React.FC<MorphemeEngineProps> = ({
       kind: s.kind,
     }));
 
-    const segmentsMatch =
+       const segmentsMatch =
       expectedSegs.length > 0 &&
       built.length === expectedSegs.length &&
-      built.every(
-        (b, idx) =>
-          b.text === expectedSegs[idx].text && b.kind === expectedSegs[idx].kind
-      );
+      built.every((b, idx) => {
+        const exp = expectedSegs[idx];
+        if (b.text !== exp.text) return false;
+        const isInfinitiveEndingOrSuffix =
+          (exp.text === 'ть' || exp.text === 'ти') &&
+          (exp.kind === 'suffix' || exp.kind === 'ending') &&
+          (b.kind === 'suffix' || b.kind === 'ending');
+        return isInfinitiveEndingOrSuffix || b.kind === exp.kind;
+      });
 
     const zeroMatch = Boolean(question.hasZeroEnding) === zeroEnding;
 
