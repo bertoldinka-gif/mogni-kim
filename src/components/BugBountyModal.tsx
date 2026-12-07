@@ -231,7 +231,7 @@ export const BugBountyModal: React.FC<BugBountyModalProps> = ({
             </div>
           </div>
 
-          {!claimed ? (
+                  {!claimed ? (
             <button
               type="button"
               onClick={handleClaim}
@@ -248,14 +248,14 @@ export const BugBountyModal: React.FC<BugBountyModalProps> = ({
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-className="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold transition-colors cursor-pointer"
->
-Вернуться в систему
-
-
-)}
-
-
-
-);
+                className="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold transition-colors cursor-pointer"
+              >
+                Вернуться в систему
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 };
