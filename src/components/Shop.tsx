@@ -354,21 +354,20 @@ const handleBuyGift = (giftId: string) => {
                     : 'bg-slate-900/75 border-slate-800/80 hover:border-slate-700'
                 }`}
               >
-                <div className="space-y-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <MentorAvatar mentor={mentor} size="md" />
-                      <div className="min-w-0">
-                        <h3 className="font-display text-base font-semibold text-white truncate">
-                          {mentor.name}
-                        </h3>
-                        <p className={`text-xs font-medium ${mentor.accentText}`}>
-                          {mentor.role}
-                        </p>
-                      </div>
+                                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      {theme.previewSwatches.map((hex, i) => (
+                        <span
+                          key={i}
+                          className="w-6 h-6 rounded-full border border-white/25 shadow-inner"
+                          style={{ backgroundColor: hex }}
+                        />
+                      ))}
                     </div>
 
                     {isActive ? (
+
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-[11px] font-semibold text-emerald-300 shrink-0">
                         <Check className="w-3 h-3" />
                         Активен
