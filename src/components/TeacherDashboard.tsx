@@ -34,7 +34,6 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
   const [searchQuery, setSearchQuery] = useState('');
   const [gradeFilter, setGradeFilter] = useState<'all' | GradeLevel>('all');
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [detailTab, setDetailTab] = useState<DetailTab>('mistakes');
 
     const [detailTab, setDetailTab] = useState<DetailTab>('mistakes');
   const [inspectedTask, setInspectedTask] = useState<{
