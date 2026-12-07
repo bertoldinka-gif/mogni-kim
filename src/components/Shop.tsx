@@ -354,7 +354,7 @@ const handleBuyGift = (giftId: string) => {
                     : 'bg-slate-900/75 border-slate-800/80 hover:border-slate-700'
                 }`}
               >
-                                <div className="space-y-3">
+                                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2">
                       {theme.previewSwatches.map((hex, i) => (
