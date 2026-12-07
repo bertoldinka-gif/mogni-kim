@@ -454,7 +454,7 @@ export default function App() {
       title: `Спринт: ${sprint.title}`,
       subtitle: sprint.subtitle,
       questions,
-      xpPerCorrect: 15,
+       xpPerCorrect: sprint.id === 'vocabulary' ? 5 : 15,
       cycleResetNotice,
     });
   };
@@ -682,7 +682,7 @@ export default function App() {
     });
   };
 
-  const handleQuestionAnswered = (
+   const handleQuestionAnswered = (
     question: PlatformQuestion,
     isCorrect: boolean,
     xpGain: number,
@@ -690,7 +690,8 @@ export default function App() {
     sourceId: string,
     sourceTitle: string,
     gradeLevelOverride?: AttemptGradeLevel,
-    userState?: unknown
+    userState?: unknown,
+    customRawDelta?: number
   ): number => {
     if (!user) return 0;
 
@@ -698,7 +699,8 @@ export default function App() {
       user,
       isCorrect,
       xpGain,
-      isReviewMode
+      isReviewMode,
+      customRawDelta
     );
 
     let nextUser = statsUpdatedUser;
