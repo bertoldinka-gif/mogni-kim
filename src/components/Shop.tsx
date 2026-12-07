@@ -338,92 +338,135 @@ const handleBuyGift = (giftId: string) => {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {MENTORS.map((mentor) => {
-            const isOwned = unlockedMentors.includes(mentor.id);
-            const isActive = activeMentorId === mentor.id;
-            const hireCost = mentor.price ?? MENTOR_HIRE_COST;
-            const canAfford = user.xp >= hireCost;
-
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {GIFT_CATALOG.map((gift) => {
+            const isHackerMask = gift.id === 'hacker-mask-priceless';
+            const canAfford = user.xp >= gift.cost;
             return (
               <div
-                key={mentor.id}
-                className={`shop-mentor-card relative overflow-hidden p-5 rounded-xl ${mentor.cardGradient} backdrop-blur-md border transition-all duration-200 flex flex-col justify-between gap-4 ${
-                  isActive
-                    ? 'shop-card-active border-emerald-500/70 shadow-lg shadow-emerald-950/30'
-                    : isOwned
-                    ? 'border-slate-700/80 hover:border-violet-500/50'
-                    : 'border-slate-800/80 hover:border-slate-700'
+                key={gift.id}
+                className={`p-5 rounded-xl backdrop-blur-md transition-all flex flex-col justify-between gap-4 ${
+                  isHackerMask
+                    ? 'bg-gradient-to-br from-emerald-950/75 via-slate-900/90 to-cyan-950/70 border border-emerald-400/50 shadow-[0_0_25px_rgba(16,185,129,0.18)]'
+                    : 'bg-slate-900/75 border border-slate-800/80 hover:border-amber-500/40'
                 }`}
               >
-                <div className="space-y-3.5">
-                  <div className="relative flex flex-col items-center text-center pt-1">
-                    {isActive ? (
-                      <span className="absolute top-0 right-0 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-[11px] font-semibold text-emerald-300 whitespace-nowrap">
-                        <Check className="w-3 h-3" />
-                        <span>Активен</span>
-                      </span>
-                    ) : !isOwned ? (
-                      <Lock className="w-4 h-4 text-slate-500 absolute top-0.5 right-0.5" />
-                    ) : null}
-
-                    <MentorAvatar
-                      mentor={mentor}
-                      size="xl"
-                      locked={!isOwned}
-                      ringTone={isActive ? 'emerald' : 'violet'}
-                    />
-
-                    <div className="mt-3 min-w-0 w-full">
-                      <h3 className="font-display text-base sm:text-lg font-semibold text-white truncate">
-                        {mentor.name}
-                      </h3>
-                      <p className="shop-mentor-tagline text-xs font-medium text-indigo-300/90 truncate mt-0.5">
-                        {mentor.tagline ?? mentor.role}
-                      </p>
-                      {mentor.description && (
-                        <p className="shop-mentor-desc text-[11px] text-slate-300/85 leading-relaxed mt-1.5 line-clamp-3">
-                          {mentor.description}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Sample quote */}
-                  <p className="shop-quote-box text-xs text-slate-300/90 italic leading-relaxed bg-[#080B14]/60 border border-slate-800/70 rounded-lg p-3">
-                    «{mentor.mistakeQuotes[0]}»
-                  </p>
-                </div>
-
-                <div className="pt-1">
-                  {isOwned ? (
-                    <button
-                      type="button"
-                      onClick={() => handleHireOrSelect(mentor)}
-                      className={`w-full py-2.5 px-4 rounded-lg text-xs sm:text-sm font-medium transition-all cursor-pointer whitespace-nowrap ${
-                        isActive
-                          ? 'shop-active-btn bg-emerald-500/20 border border-emerald-500/50 text-emerald-200 hover:bg-emerald-500/30'
-                          : 'shop-secondary-btn bg-slate-800/90 hover:bg-violet-600 text-white border border-slate-700 hover:border-violet-500'
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div
+                      className={`w-14 h-14 rounded-2xl flex items-center justify-center text-3xl ${
+                        isHackerMask
+                          ? 'bg-emerald-950/90 border border-emerald-400/50 shadow-[0_0_16px_rgba(52,211,153,0.3)]'
+                          : 'bg-[#080B14]/90 border border-slate-800'
                       }`}
                     >
-                      {isActive ? 'Активен (нажмите, чтобы снять)' : 'Выбрать'}
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={!canAfford}
-                      onClick={() => handleHireOrSelect(mentor)}
-                      className="shop-locked-cta w-full py-2.5 px-4 rounded-lg bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 hover:from-violet-500 hover:to-blue-500 disabled:opacity-40 disabled:cursor-not-allowed text-xs sm:text-sm font-medium text-white shadow-lg shadow-indigo-500/20 transition-all cursor-pointer whitespace-nowrap"
+                      {isHackerMask ? (
+                        <svg
+                          viewBox="0 0 120 120"
+                          className="w-10 h-10 drop-shadow-[0_0_6px_rgba(52,211,153,0.75)]"
+                          fill="none"
+                        >
+                          <path
+                            d="M60 12C35 12 22 28 22 54C22 82 38 104 60 108C82 104 98 82 98 54C98 28 85 12 60 12Z"
+                            fill="#0A1412"
+                            stroke="#34D399"
+                            strokeWidth="4"
+                          />
+                          <path
+                            d="M34 42C40 36 49 36 54 41"
+                            stroke="#34D399"
+                            strokeWidth="3.5"
+                            strokeLinecap="round"
+                          />
+                          <path
+                            d="M86 42C80 36 71 36 66 41"
+                            stroke="#34D399"
+                            strokeWidth="3.5"
+                            strokeLinecap="round"
+                          />
+                          <path
+                            d="M35 49C40 45 48 45 53 49C48 52 40 52 35 49Z"
+                            fill="#34D399"
+                          />
+                          <path
+                            d="M85 49C80 45 72 45 67 49C72 52 80 52 85 49Z"
+                            fill="#34D399"
+                          />
+                          <path
+                            d="M60 46L57 65L63 65"
+                            stroke="#34D399"
+                            strokeWidth="2.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                          <path
+                            d="M60 72C53 72 47 76 38 71C36 70 35 67 37 65"
+                            stroke="#34D399"
+                            strokeWidth="3.5"
+                            strokeLinecap="round"
+                          />
+                          <path
+                            d="M60 72C67 72 73 76 82 71C84 70 85 67 83 65"
+                            stroke="#34D399"
+                            strokeWidth="3.5"
+                            strokeLinecap="round"
+                          />
+                          <path
+                            d="M44 80C50 86 70 86 76 80"
+                            stroke="#6EE7B7"
+                            strokeWidth="3"
+                            strokeLinecap="round"
+                          />
+                          <path
+                            d="M60 88L56 101L60 105L64 101L60 88Z"
+                            fill="#34D399"
+                          />
+                        </svg>
+                      ) : (
+                        gift.emoji
+                      )}
+                    </div>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+                        isHackerMask
+                          ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
+                          : gift.limited
+                          ? 'bg-rose-500/15 border-rose-500/40 text-rose-300'
+                          : 'bg-amber-500/15 border-amber-500/35 text-amber-300'
+                      }`}
                     >
-                      Нанять за {hireCost} XP
-                    </button>
-                  )}
+                      {isHackerMask ? 'БЕСЦЕННО · BUG BOUNTY' : gift.tag}
+                    </span>
+                  </div>
+
+                  <div>
+                    <h3 className="font-display text-base font-semibold text-white">
+                      {gift.name}
+                    </h3>
+                    <p className="text-xs text-slate-400 leading-relaxed mt-1">
+                      {gift.description}
+                    </p>
+                  </div>
                 </div>
+
+                {isHackerMask ? (
+                  <div className="w-full py-2.5 px-3 rounded-lg bg-emerald-950/70 border border-emerald-500/40 text-center text-xs font-semibold text-emerald-300">
+                    🎭 Бесценно · Вручается автором за найденный баг
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={!canAfford}
+                    onClick={() => handleBuyGift(gift.id)}
+                    className="w-full py-2.5 px-4 rounded-lg bg-gradient-to-r from-amber-500 via-orange-500 to-violet-600 hover:from-amber-400 hover:to-violet-500 disabled:opacity-40 disabled:cursor-not-allowed text-xs sm:text-sm font-medium text-white shadow-lg shadow-amber-950/30 transition-all cursor-pointer whitespace-nowrap"
+                  >
+                    Подарить себе за {gift.cost} XP
+                  </button>
+                )}
               </div>
             );
           })}
         </div>
-      </div>
 
       {/* UI Themes Showcase Grid */}
       <div className="space-y-4 pt-2">
