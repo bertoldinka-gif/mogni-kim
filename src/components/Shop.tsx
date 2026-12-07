@@ -535,26 +535,30 @@ const handleBuyGift = (giftId: string) => {
                       {gift.name}
                     </h3>
                     <p className="text-xs text-slate-400 leading-relaxed mt-1">
-                      {gift.description}
-{isHackerMask ? (
+                                        {gift.description}
+                  </p>
+                </div>
+              </div>
 
-🎭 Бесценно · Вручается автором за найденный баг
-
-) : (
-<button
-type="button"
-disabled={!canAfford}
-onClick={() => handleBuyGift(gift.id)}
-className="w-full py-2.5 px-4 rounded-lg bg-gradient-to-r from-amber-500 via-orange-500 to-violet-600 hover:from-amber-400 hover:to-violet-500 disabled:opacity-40 disabled:cursor-not-allowed text-xs sm:text-sm font-medium text-white shadow-lg shadow-amber-950/30 transition-all cursor-pointer whitespace-nowrap"
->
-Подарить себе за {gift.cost} XP
-
-)}
-
-);
-})}
-
-
-
+              {isHackerMask ? (
+                <div className="w-full py-2.5 px-3 rounded-lg bg-emerald-950/70 border border-emerald-500/40 text-center text-xs font-semibold text-emerald-300">
+                  Бесценно · Вручается автором за найденный баг
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  disabled={!canAfford}
+                  onClick={() => handleBuyGift(gift.id)}
+                  className="w-full py-2.5 px-4 rounded-lg bg-gradient-to-r from-amber-500 via-orange-500 to-violet-600 hover:from-amber-400 hover:to-violet-500 disabled:opacity-40 disabled:cursor-not-allowed text-xs sm:text-sm font-medium text-white shadow-lg shadow-amber-950/30 transition-all cursor-pointer whitespace-nowrap"
+                >
+                  Подарить себе за {gift.cost} XP
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </div>
 );
 };
