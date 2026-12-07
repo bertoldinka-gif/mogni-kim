@@ -445,15 +445,23 @@ const handleBuyGift = (giftId: string) => {
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      {theme.swatches.map((hex, i) => (
-                        <span
-                          key={i}
-                          className="w-6 h-6 rounded-full border border-white/20 shadow-inner"
-                          style={{ backgroundColor: hex }}
-                        />
-                      ))}
+                                       <div className="flex items-center gap-2">
+                      {Array.isArray((theme as { swatches?: string[] }).swatches) &&
+                      (theme as { swatches?: string[] }).swatches!.length > 0 ? (
+                        (theme as { swatches?: string[] }).swatches!.map((hex, i) => (
+                          <span
+                            key={i}
+                            className="w-6 h-6 rounded-full border border-white/20 shadow-inner"
+                            style={{ backgroundColor: hex }}
+                          />
+                        ))
+                      ) : (
+                        <div className="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/35 flex items-center justify-center text-cyan-300">
+                          <Palette className="w-5 h-5" />
+                        </div>
+                      )}
                     </div>
+
 
                     {isActive ? (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-[11px] font-semibold text-emerald-300 shrink-0">
