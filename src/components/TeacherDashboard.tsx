@@ -364,8 +364,8 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                   </button>
                 </div>
 
-                {/* Tab Content */}
-                               {detailTab === 'mistakes' && (
+                              {/* Tab Content */}
+                {detailTab === 'mistakes' && (
                   <div className="space-y-2.5">
                     {selectedMistakes.length === 0 ? (
                       <div className="p-6 text-center text-xs text-slate-400">
@@ -384,6 +384,8 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                                 'Задание из папки ошибок',
                               isCorrect: false,
                               failCount: m.failCount,
+                              userAnswer:
+                                (m as any).lastUserAnswer ?? (m as any).userAnswer,
                               question: m.question,
                             })
                           }
@@ -412,6 +414,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                     )}
                   </div>
                 )}
+
 
                 {detailTab === 'essays' && (
                   <div className="space-y-2.5">
@@ -521,6 +524,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
       </main>
 
             {/* Модальное окно просмотра задания из папки ошибок */}
+           {/* Модальное окно просмотра задания из папки ошибок */}
       {inspectedTask && (
         <div
           onClick={() => setInspectedTask(null)}
@@ -552,69 +556,123 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
               </button>
             </div>
 
-            {inspectedTask.question && (
-              <div className="space-y-3 text-sm">
-                {'passage' in inspectedTask.question &&
-                  inspectedTask.question.passage && (
+            {inspectedTask.question && (() => {
+              const q = inspectedTask.question as Record<string, any>;
+              const options: string[] | null = Array.isArray(q.options) ? q.options : null;
+
+              const rawCorrect = q.correctAnswer ?? q.correctIndex ?? q.answer;
+              const correctText =
+                typeof rawCorrect === 'number' && options && options[rawCorrect] !== undefined
+                  ? `${rawCorrect + 1}) ${options[rawCorrect]}`
+                  : rawCorrect !== undefined && rawCorrect !== null
+                  ? String(rawCorrect)
+                  : null;
+
+              const rawUserAnswer =
+                (inspectedTask as Record<string, any>).userAnswer ??
+                q.lastUserAnswer ??
+                q.userAnswer;
+              const userAnswerText =
+                typeof rawUserAnswer === 'number' && options && options[rawUserAnswer] !== undefined
+                  ? `${rawUserAnswer + 1}) ${options[rawUserAnswer]}`
+                  : rawUserAnswer !== undefined && rawUserAnswer !== null && String(rawUserAnswer) !== ''
+                  ? String(rawUserAnswer)
+                  : null;
+
+              return (
+                <div className="space-y-3 text-sm">
+                  {q.passage && (
                     <div className="p-3.5 rounded-xl bg-[#080B14] border border-slate-800 text-xs sm:text-sm text-slate-300 whitespace-pre-line leading-relaxed max-h-48 overflow-y-auto">
-                      {inspectedTask.question.passage}
+                      {q.passage}
                     </div>
                   )}
 
-                {'prompt' in inspectedTask.question &&
-                  inspectedTask.question.prompt && (
+                  {q.prompt && (
                     <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 font-medium text-white whitespace-pre-line">
-                      {inspectedTask.question.prompt}
+                      {q.prompt}
                     </div>
                   )}
 
-                {'sentence' in inspectedTask.question &&
-                  inspectedTask.question.sentence && (
+                  {q.sentence && (
                     <div className="p-3 rounded-xl bg-[#080B14] border border-slate-800 text-slate-200 whitespace-pre-line">
-                      {inspectedTask.question.sentence}
+                      {q.sentence}
                     </div>
                   )}
 
-                {'options' in inspectedTask.question &&
-                  Array.isArray(inspectedTask.question.options) && (
+                  {options && (
                     <div className="space-y-1.5">
                       <div className="text-xs font-semibold text-slate-400">
                         Варианты ответа:
                       </div>
-                      {inspectedTask.question.options.map((opt, i) => (
-                        <div
-                          key={i}
-                          className="px-3 py-2 rounded-lg bg-[#080B14]/90 border border-slate-800 text-xs sm:text-sm text-slate-300"
-                        >
-                          {i + 1}) {opt}
+                      {options.map((opt, i) => {
+                        const isRightOption =
+                          (typeof rawCorrect === 'number' && rawCorrect === i) ||
+                          String(rawCorrect) === opt ||
+                          String(rawCorrect) === String(i + 1);
+
+                        const isUserOption =
+                          (typeof rawUserAnswer === 'number' && rawUserAnswer === i) ||
+                          (userAnswerText !== null &&
+                            (String(rawUserAnswer) === opt || String(rawUserAnswer) === String(i + 1)));
+
+                        return (
+                          <div
+                            key={i}
+                            className={`px-3 py-2 rounded-lg border text-xs sm:text-sm flex items-center justify-between gap-2 ${
+                              isRightOption
+                                ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-200'
+                                : isUserOption
+                                ? 'bg-rose-500/10 border-rose-500/40 text-rose-200'
+                                : 'bg-[#080B14]/90 border-slate-800 text-slate-300'
+                            }`}
+                          >
+                            <span>
+                              {i + 1}) {opt}
+                            </span>
+                            {isRightOption && (
+                              <span className="text-[11px] font-semibold text-emerald-300 shrink-0">
+                                ✓ Правильно
+                              </span>
+                            )}
+                            {!isRightOption && isUserOption && (
+                              <span className="text-[11px] font-semibold text-rose-300 shrink-0">
+                                ✗ Выбор ученика
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {(userAnswerText !== null || correctText !== null) && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 text-xs sm:text-sm">
+                      <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+                        <span className="text-slate-400 block mb-0.5">Ответ ученика:</span>
+                        <strong className={userAnswerText ? 'text-rose-300' : 'text-slate-500'}>
+                          {userAnswerText || 'Не сохранился в старой записи'}
+                        </strong>
+                      </div>
+                      {correctText !== null && (
+                        <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+                          <span className="text-slate-400 block mb-0.5">Правильный ответ:</span>
+                          <strong className="text-emerald-300">{correctText}</strong>
                         </div>
-                      ))}
+                      )}
                     </div>
                   )}
 
-                {'correctAnswer' in inspectedTask.question &&
-                  inspectedTask.question.correctAnswer && (
-                    <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs sm:text-sm text-slate-200">
-                      <span className="text-slate-400">Правильный ответ: </span>
-                      <strong className="text-emerald-300">
-                        {String(inspectedTask.question.correctAnswer)}
-                      </strong>
-                    </div>
-                  )}
-
-                {'ruleExplanation' in inspectedTask.question &&
-                  inspectedTask.question.ruleExplanation && (
+                  {q.ruleExplanation && (
                     <div className="p-3.5 rounded-xl bg-violet-500/10 border border-violet-500/30 text-xs sm:text-sm text-slate-200 whitespace-pre-line">
                       <div className="font-semibold text-violet-300 mb-1">
-                        {('ruleTitle' in inspectedTask.question &&
-                          inspectedTask.question.ruleTitle) ||
-                          'Пояснение правила'}
+                        {q.ruleTitle || 'Пояснение правила'}
                       </div>
-                      {inspectedTask.question.ruleExplanation}
+                      {q.ruleExplanation}
                     </div>
                   )}
-              </div>
-            )}
+                </div>
+              );
+            })()}
           </div>
         </div>
       )}
