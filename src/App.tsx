@@ -454,7 +454,7 @@ export default function App() {
       title: `Спринт: ${sprint.title}`,
       subtitle: sprint.subtitle,
       questions,
-       xpPerCorrect: sprint.id === 'vocabulary' ? 5 : 15,
+             xpPerCorrect: 5,
       cycleResetNotice,
     });
   };
