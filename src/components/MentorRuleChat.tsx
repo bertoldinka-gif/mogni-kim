@@ -619,7 +619,6 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = ({ activeMentor }) 
 
        return (
     <div className="w-full max-w-none">
-      <div className="flex flex-col h-[calc(100vh-6rem)] lg:h-[calc(100vh-3.5rem)] min-h-[620px] rounded-2xl overflow-hidden border border-slate-800/90 shadow-2xl bg-[#0E1621]">
             <span className="inline-flex items-center gap-1">
               <Dumbbell className="w-3.5 h-3.5" />
               Мини-практика · Вопрос {payload.questionIndex + 1} из{' '}
