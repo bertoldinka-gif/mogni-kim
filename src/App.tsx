@@ -87,6 +87,7 @@ import { MentorRuleChat } from './components/MentorRuleChat';
 import { ActiveSessionConfig, TrainerSession } from './components/TrainerSession';
 import { TeacherDashboard } from './components/TeacherDashboard';
 import { BirthdayRockModal } from './components/BirthdayRockModal';
+import { BugBountyModal } from './components/BugBountyModal';
 
 function truncatePreview(text: string, maxLen = 150): string {
   const cleaned = text.replace(/\s+/g, ' ').trim();
@@ -1067,7 +1068,8 @@ export default function App() {
           )}
         </div>
       </main>
-            <BirthdayRockModal user={user} onUserUpdated={setUser} />
+      <BirthdayRockModal user={user} onUserUpdated={setUser} />
+      <BugBountyModal user={user} onUserUpdated={setUser} />
     </div>
   );
 }
