@@ -262,62 +262,54 @@ export const TrainerSession: React.FC<TrainerSessionProps> = ({
     }, 1000);
   };
 
-  const handleAnswered = (
-    isCorrect: boolean,
-    userState?: unknown,
-    mentorQuote?: string | null
-  ) => {
-    setSavedStates((prev) => ({
-      ...prev,
-      [currentIndex]: {
-        isCorrect,
-        userState: userState ?? null,
-        mentorQuote: mentorQuote ?? null,
-      },
-    }));
+    const isEgeSpellingComplex =
+      currentQuestion.type === 'ege_row_spelling' ||
+      currentQuestion.type === 'ege_task14' ||
+      currentQuestion.type === 'ege_task15';
+    const isVocabSprint = session.id === 'sprint-vocabulary';
 
-    if (
-      answeredIndicesRef.current.has(currentIndex) ||
-      questionResults[currentIndex] !== null
-    ) {
-      return;
-    }
-    answeredIndicesRef.current.add(currentIndex);
+    const stateObj =
+      userState && typeof userState === 'object'
+        ? (userState as { numbersCorrect?: boolean })
+        : undefined;
+    const partialNumbersOnly =
+      !isCorrect &&
+      isEgeSpellingComplex &&
+      stateObj?.numbersCorrect === true;
 
-    const isReview = Boolean(session.isReviewMode);
-    setQuestionResults((prev) => {
-      const next = [...prev];
-      next[currentIndex] = isCorrect;
-      return next;
-    });
-    if (isCorrect) {
-      setCorrectCount((c) => c + 1);
-      setComboStreak((s) => s + 1);
-    } else {
-      setWrongCount((w) => w + 1);
-      setComboStreak(0);
-    }
+    const effectiveReward = isVocabSprint
+      ? 5
+      : isEgeSpellingComplex
+      ? 30
+      : xpReward;
+
+    const rawDelta = isCorrect
+      ? effectiveReward
+      : partialNumbersOnly
+      ? 25
+      : isReview
+      ? -20
+      : -15;
 
     const actualDelta = onQuestionAnswered(
       currentQuestion,
       isCorrect,
-      xpReward,
+      effectiveReward,
       isReview,
       session.id,
       session.title,
       session.gradeLevelOverride,
-      userState
+      userState,
+      rawDelta
     );
 
     setNetXpDelta((prev) => prev + actualDelta);
 
-    if (isCorrect) {
-      triggerXpToast(xpReward, false);
+    if (rawDelta >= 0) {
+      triggerXpToast(rawDelta, false);
     } else {
-      const displayPenalty = isReview ? -20 : -15;
-      triggerXpToast(displayPenalty, true);
+      triggerXpToast(rawDelta, true);
     }
-  };
 
   const handleReviewMarkLearned = (questionId: string) => {
     onMarkLearned(questionId, Boolean(session.isReviewMode));
