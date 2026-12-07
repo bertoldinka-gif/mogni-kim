@@ -344,7 +344,7 @@ export const EgeRowSpellingEngine: React.FC<EgeRowSpellingEngineProps> = ({
     setAnswerNumbersOk(numbersCorrect);
     setIsCorrect(overallCorrect);
     setSubmitted(true);
-    onAnswered(overallCorrect, { letterValues, answerInput }, quote);
+      onAnswered(overallCorrect, { letterValues, answerInput, numbersCorrect }, quote);
   };
 
   const expectedAnswerString = [...question.correctRows]
