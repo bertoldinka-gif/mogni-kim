@@ -476,12 +476,18 @@ export function recordAnswerStats(
   user: UserProfile,
   isCorrect: boolean,
   xpGain: number,
-  isReviewMode = false
+  isReviewMode = false,
+  customRawDelta?: number
 ): { user: UserProfile; xpDelta: number } {
   const today = todayISO();
   const touched = touchDailyStreak(normalizeUser(user), today);
   const penalty = isReviewMode ? -20 : -15;
-  const rawDelta = isCorrect ? xpGain : penalty;
+  const rawDelta =
+    typeof customRawDelta === 'number'
+      ? customRawDelta
+      : isCorrect
+      ? xpGain
+      : penalty;
   const nextXp = Math.max(0, touched.xp + rawDelta);
   const actualDelta = nextXp - touched.xp;
 
