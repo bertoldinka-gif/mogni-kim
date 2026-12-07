@@ -322,7 +322,7 @@ const handleBuyGift = (giftId: string) => {
         )}
       </div>
 
-      {/* Direct Mentor Hire Section */}
+           {/* Direct Mentor Hire Section */}
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-4">
           <div>
@@ -338,7 +338,98 @@ const handleBuyGift = (giftId: string) => {
           </span>
         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {MENTORS.map((mentor) => {
+            const isOwned = unlockedMentors.includes(mentor.id);
+            const isActive = activeMentorId === mentor.id;
+            const hireCost = mentor.price ?? MENTOR_HIRE_COST;
+            const canAfford = user.xp >= hireCost;
+
+            return (
+              <div
+                key={mentor.id}
+                className={`p-5 rounded-xl backdrop-blur-md border transition-all flex flex-col justify-between gap-4 ${
+                  isActive
+                    ? `${mentor.cardGradient} ${mentor.accentBorder} shadow-lg`
+                    : 'bg-slate-900/75 border-slate-800/80 hover:border-slate-700'
+                }`}
+              >
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <MentorAvatar mentor={mentor} size="md" />
+                      <div className="min-w-0">
+                        <h3 className="font-display text-base font-semibold text-white truncate">
+                          {mentor.name}
+                        </h3>
+                        <p className={`text-xs font-medium ${mentor.accentText}`}>
+                          {mentor.role}
+                        </p>
+                      </div>
+                    </div>
+
+                    {isActive ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-[11px] font-semibold text-emerald-300 shrink-0">
+                        <Check className="w-3 h-3" />
+                        Активен
+                      </span>
+                    ) : !isOwned ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[11px] text-slate-400 shrink-0">
+                        <Lock className="w-3 h-3" />
+                        Закрыт
+                      </span>
+                    ) : null}
+                  </div>
+
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    {mentor.description ||
+                      mentor.tagline ||
+                      mentor.comboQuotes[0]}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  disabled={!isOwned && !canAfford}
+                  onClick={() => handleHireOrSelect(mentor)}
+                  className={`w-full py-2.5 px-4 rounded-lg text-xs sm:text-sm font-medium transition-all cursor-pointer whitespace-nowrap ${
+                    isActive
+                      ? 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700'
+                      : isOwned
+                      ? 'bg-violet-600/30 hover:bg-violet-600/45 border border-violet-500/50 text-violet-100'
+                      : 'bg-gradient-to-r from-violet-600 to-cyan-600 hover:from-violet-500 hover:to-cyan-500 disabled:opacity-40 disabled:cursor-not-allowed text-white shadow-lg shadow-violet-950/30'
+                  }`}
+                >
+                  {isActive
+                    ? 'Снять с поста'
+                    : isOwned
+                    ? 'Выбрать наставником'
+                    : `Нанять за ${hireCost} XP`}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Gifts Shelf Catalog Section */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h2 className="font-display text-lg font-semibold text-white flex items-center gap-2">
+              <Gift className="w-5 h-5 text-amber-400" />
+              <span>Подарки на полку</span>
+            </h2>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Коллекционные артефакты с автографом вашего наставника для витрины профиля.
+            </p>
+          </div>
+          <span className="font-mono-num text-xs text-slate-400 whitespace-nowrap">
+            На полке: {loadUserGifts(user.nickname).length}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {GIFT_CATALOG.map((gift) => {
             const isHackerMask = gift.id === 'hacker-mask-priceless';
             const canAfford = user.xp >= gift.cost;
@@ -445,29 +536,25 @@ const handleBuyGift = (giftId: string) => {
                     </h3>
                     <p className="text-xs text-slate-400 leading-relaxed mt-1">
                       {gift.description}
-                    </p>
-                  </div>
-                </div>
+{isHackerMask ? (
 
-                {isHackerMask ? (
-                  <div className="w-full py-2.5 px-3 rounded-lg bg-emerald-950/70 border border-emerald-500/40 text-center text-xs font-semibold text-emerald-300">
-                    🎭 Бесценно · Вручается автором за найденный баг
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={!canAfford}
-                    onClick={() => handleBuyGift(gift.id)}
-                    className="w-full py-2.5 px-4 rounded-lg bg-gradient-to-r from-amber-500 via-orange-500 to-violet-600 hover:from-amber-400 hover:to-violet-500 disabled:opacity-40 disabled:cursor-not-allowed text-xs sm:text-sm font-medium text-white shadow-lg shadow-amber-950/30 transition-all cursor-pointer whitespace-nowrap"
-                  >
-                    Подарить себе за {gift.cost} XP
-                  </button>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </div>
-  );
+🎭 Бесценно · Вручается автором за найденный баг
+
+) : (
+<button
+type="button"
+disabled={!canAfford}
+onClick={() => handleBuyGift(gift.id)}
+className="w-full py-2.5 px-4 rounded-lg bg-gradient-to-r from-amber-500 via-orange-500 to-violet-600 hover:from-amber-400 hover:to-violet-500 disabled:opacity-40 disabled:cursor-not-allowed text-xs sm:text-sm font-medium text-white shadow-lg shadow-amber-950/30 transition-all cursor-pointer whitespace-nowrap"
+>
+Подарить себе за {gift.cost} XP
+
+)}
+
+);
+})}
+
+
+
+);
 };
