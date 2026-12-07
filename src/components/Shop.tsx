@@ -456,10 +456,14 @@ const handleBuyGift = (giftId: string) => {
                           />
                         ))
                       ) : (
-                        <div className="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/35 flex items-center justify-center text-cyan-300">
-                          <Palette className="w-5 h-5" />
-                        </div>
-                      )}
+                                            <div className="flex items-center gap-2">
+                      {theme.previewSwatches.map((hex, i) => (
+                        <span
+                          key={i}
+                          className="w-6 h-6 rounded-full border border-white/25 shadow-inner"
+                          style={{ backgroundColor: hex }}
+                        />
+                      ))}
                     </div>
 
 
