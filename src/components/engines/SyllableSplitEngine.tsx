@@ -174,7 +174,7 @@ export const SyllableSplitEngine: React.FC<SyllableSplitEngineProps> = ({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      <div className="lg:col-span-8 rounded-2xl bg-slate-900/80 border border-slate-800/90 p-5 sm:p-7 space-y-6">
+      <div className="lg:col-span-7 rounded-2xl bg-slate-900/80 border border-slate-800/90 p-5 sm:p-7 space-y-6">
         <div className="space-y-2">
           {question.topicTag && (
             <span className="inline-block px-2.5 py-0.5 rounded-md bg-violet-500/15 border border-violet-500/30 text-xs font-semibold text-violet-300">
