@@ -269,39 +269,42 @@ export const WordOrderEngine: React.FC<WordOrderEngineProps> = ({
                   : 'bg-slate-800 text-slate-500 cursor-not-allowed'
               }`}
             >
-              <Check className="w-4 h-4" />
-Проверить ответ
+                          <Check className="w-4 h-4" />
+              <span>Проверить ответ</span>
+            </button>
+          </div>
+        )}
+      </div>
 
-
-)}
-<TrainerSidePanel
-submitted={submitted}
-isCorrect={isCorrect}
-ruleTitle={question.ruleTitle}
-ruleExplanation={question.ruleExplanation}
-hint={question.hint}
-showHint={showHint}
-hintUnlocked={hintUnlocked}
-canAffordHint={canAffordHint}
-onToggleHint={handleToggleHint}
-correctAnswerHighlight={correctFormatted}
-isReviewMode={isReviewMode}
-isLastQuestion={isLastQuestion}
-canGoPrev={canGoPrev}
-learnedClicked={learnedClicked}
-activeMentor={activeMentor}
-mentorQuote={mentorQuote}
-onMarkLearned={
-onMarkLearned
-? () => {
-setLearnedClicked(true);
-onMarkLearned(question.id);
-}
-: undefined
-}
-onPrev={onPrev}
-onNext={onNext}
-/>
-
-);
+      {/* Правая панель с правилом, подсказкой и наставником */}
+      <TrainerSidePanel
+        submitted={submitted}
+        isCorrect={isCorrect}
+        ruleTitle={question.ruleTitle}
+        ruleExplanation={question.ruleExplanation}
+        hint={question.hint}
+        showHint={showHint}
+        hintUnlocked={hintUnlocked}
+        canAffordHint={canAffordHint}
+        onToggleHint={handleToggleHint}
+        correctAnswerHighlight={correctFormatted}
+        isReviewMode={isReviewMode}
+        isLastQuestion={isLastQuestion}
+        canGoPrev={canGoPrev}
+        learnedClicked={learnedClicked}
+        activeMentor={activeMentor}
+        mentorQuote={mentorQuote}
+        onMarkLearned={
+          onMarkLearned
+            ? () => {
+                setLearnedClicked(true);
+                onMarkLearned(question.id);
+              }
+            : undefined
+        }
+        onPrev={onPrev}
+        onNext={onNext}
+      />
+    </div>
+  );
 };
