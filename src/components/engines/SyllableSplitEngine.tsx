@@ -268,48 +268,57 @@ export const SyllableSplitEngine: React.FC<SyllableSplitEngineProps> = ({
                     }`}
                   >
                     <Ban className="w-3.5 h-3.5" />
-                    <span>Нельзя переносить</span>
-)}
+                                        <span>Нельзя переносить</span>
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
 
-);
-})}
-{!submitted && (
+        {!submitted && (
+          <div className="pt-2 flex justify-end">
+            <button
+              type="button"
+              onClick={handleCheck}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm bg-gradient-to-r from-violet-600 to-blue-600 hover:from-violet-500 hover:to-blue-500 text-white shadow-lg shadow-violet-600/25 transition-all cursor-pointer"
+            >
+              <Check className="w-4 h-4" />
+              <span>Проверить ответ</span>
+            </button>
+          </div>
+        )}
+      </div>
 
-
-
-Проверить ответ
-
-
-)}
-{/* Правая панель с правилом, подсказкой и наставником */}
-<TrainerSidePanel
-submitted={submitted}
-isCorrect={isCorrect}
-ruleTitle={question.ruleTitle}
-ruleExplanation={question.ruleExplanation}
-hint={question.hint}
-showHint={showHint}
-hintUnlocked={hintUnlocked}
-canAffordHint={canAffordHint}
-onToggleHint={handleToggleHint}
-correctAnswerHighlight={correctHighlight}
-isReviewMode={isReviewMode}
-isLastQuestion={isLastQuestion}
-canGoPrev={canGoPrev}
-learnedClicked={learnedClicked}
-activeMentor={activeMentor}
-mentorQuote={mentorQuote}
-onMarkLearned={
-onMarkLearned
-? () => {
-setLearnedClicked(true);
-onMarkLearned(question.id);
-}
-: undefined
-}
-onPrev={onPrev}
-onNext={onNext}
-/>
-
-);
+      {/* Правая панель с правилом, подсказкой и наставником */}
+      <TrainerSidePanel
+        submitted={submitted}
+        isCorrect={isCorrect}
+        ruleTitle={question.ruleTitle}
+        ruleExplanation={question.ruleExplanation}
+        hint={question.hint}
+        showHint={showHint}
+        hintUnlocked={hintUnlocked}
+        canAffordHint={canAffordHint}
+        onToggleHint={handleToggleHint}
+        correctAnswerHighlight={correctHighlight}
+        isReviewMode={isReviewMode}
+        isLastQuestion={isLastQuestion}
+        canGoPrev={canGoPrev}
+        learnedClicked={learnedClicked}
+        activeMentor={activeMentor}
+        mentorQuote={mentorQuote}
+        onMarkLearned={
+          onMarkLearned
+            ? () => {
+                setLearnedClicked(true);
+                onMarkLearned(question.id);
+              }
+            : undefined
+        }
+        onPrev={onPrev}
+        onNext={onNext}
+      />
+    </div>
+  );
 };
