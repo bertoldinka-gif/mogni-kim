@@ -126,19 +126,19 @@ export const UI_THEMES: ThemeDefinition[] = [
     previewSwatches: ['#F1F5F9', '#FFFFFF', '#7C3AED', '#059669'],
     badgeClass: 'bg-violet-500/15 border-violet-500/40 text-violet-700',
   },
-    {
+      {
     id: 'winter_gala',
-    name: 'Зимняя полночь · New Year',
+    name: 'Новогодний огонёк 🎄',
     description:
-      'Премиальная новогодняя палитра: глубокий полуночный сапфир, шампанское золото, хвойные искры и мягкий снегопад на фоне.',
-    cost: 1000, 
-    bgMain: '#060C18',
-    bgCard: '#0E182B',
+      'Праздничная атмосфера с разноцветной ёлочной гирляндой, хвойно-рубиновыми переливами, золотыми искрами и снегопадом.',
+    cost: 0,
+    bgMain: '#07111F',
+    bgCard: '#0D1C30',
     accentPrimary: '#F59E0B',
-    accentSecondary: '#38BDF8',
-    accentGlow: 'rgba(251, 191, 36, 0.16)',
-    previewSwatches: ['#060C18', '#0E182B', '#FBBF24', '#38BDF8'],
-    badgeClass: 'bg-amber-400/15 border-amber-300/50 text-amber-200',
+    accentSecondary: '#10B981',
+    accentGlow: 'rgba(251, 191, 36, 0.22)',
+    previewSwatches: ['#07111F', '#10B981', '#F43F5E', '#FBBF24'],
+    badgeClass: 'bg-amber-400/20 border-amber-300/60 text-amber-200',
   },
 ];
 
