@@ -171,7 +171,7 @@ export const grades2to4Modules: TaskModule[] = [
       'Тренировочный вариант ВПР: списывание текста, слоги, ударение, звуки и составление предложения',
     engineType: 'mixed',
     sessionSize: 7,
-    questions: grades2to4VprGrade2Questions,
+        questions: grades2to4VprQuestions,
   },
 ];
 
