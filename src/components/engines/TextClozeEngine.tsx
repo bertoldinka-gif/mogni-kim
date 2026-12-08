@@ -665,8 +665,11 @@ export const TextClozeEngine: React.FC<TextClozeEngineProps> = ({
               ) : activeSlot?.kind === 'punct' ? (
                 <>
                   <span className="text-xs text-slate-400 mr-1">Знак:</span>
-                  {[
+                                   {[
                     { val: ',', label: ',' },
+                    { val: '.', label: '.' },
+                    { val: '!', label: '!' },
+                    { val: '?', label: '?' },
                     { val: ':', label: ':' },
                     { val: '-', label: '—' },
                   ].map((b) => (
