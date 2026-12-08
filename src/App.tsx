@@ -88,6 +88,7 @@ import { ActiveSessionConfig, TrainerSession } from './components/TrainerSession
 import { TeacherDashboard } from './components/TeacherDashboard';
 import { BirthdayRockModal } from './components/BirthdayRockModal';
 import { BugBountyModal } from './components/BugBountyModal';
+import { NewYearGarland } from './components/NewYearGarland';
 
 function truncatePreview(text: string, maxLen = 150): string {
   const cleaned = text.replace(/\s+/g, ' ').trim();
@@ -905,7 +906,6 @@ export default function App() {
 
   const activeMentor = getMentorById(user.activeMentorId);
   const activeTheme = user.activeTheme || DEFAULT_THEME_ID;
-
   return (
     <div
       data-theme={activeTheme}
@@ -913,6 +913,8 @@ export default function App() {
         dyslexiaMode ? 'dyslexia-mode' : ''
       }`}
     >
+      <NewYearGarland visible={activeTheme === 'winter_gala'} />
+    
       <Sidebar
         user={user}
         activeSection={activeSection}
