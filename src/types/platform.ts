@@ -24,7 +24,10 @@ export type QuestionType =
   | 'ege_row_spelling'
   | 'ege_task14'
   | 'ege_task15'
-  | 'word_input';
+  | 'word_input'
+  | 'word_order'
+  | 'syllable_split';
+
 
 export interface BaseQuestion {
   id: string;
@@ -380,6 +383,33 @@ export interface MorphemeQuestion extends BaseQuestion {
   /** Способ словообразования */
   expectedFormationWay?: WordFormationWay;
 }
+export interface WordOrderQuestion extends BaseQuestion {
+  type: 'word_order';
+  mode: 'alphabet' | 'sentence';
+  prompt: string;
+  /** Исходный перемешанный список слов-плашек */
+  words: string[];
+  /** Правильный порядок слов */
+  correctOrder: string[];
+  /** Дополнительные допустимые порядки слов (например, для предложения) */
+  acceptedOrders?: string[][];
+}
+
+export interface SyllableSplitWordSpec {
+  /** Слово целиком, например 'Рука' или 'шея' */
+  word: string;
+  /** Допустимые варианты разбиения с разделителем ('ру|ка' или 'во-ро-бей' / 'воро-бей'), или ['NO_SPLIT'] если переносить нельзя */
+  acceptedSplits: string[];
+  /** Идеальный эталонный вариант для показа в разборе */
+  displaySplit: string;
+}
+
+export interface SyllableSplitQuestion extends BaseQuestion {
+  type: 'syllable_split';
+  mode: 'syllables' | 'hyphenation';
+  prompt: string;
+  items: SyllableSplitWordSpec[];
+}
 
 export type PlatformQuestion =
   | QuizQuestion
@@ -395,7 +425,9 @@ export type PlatformQuestion =
   | EgeRowSpellingQuestion
   | EgeTask14Question
   | EgeTask15Question
-  | WordInputQuestion;
+  | WordInputQuestion
+  | WordOrderQuestion
+  | SyllableSplitQuestion;
 
 export type EgeCategoryTab =
   | 'speech_culture'
