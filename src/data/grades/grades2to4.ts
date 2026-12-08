@@ -154,3 +154,24 @@ export const grades2to4VprQuestions: Array<
     hint: 'Найди, о ком или о чём говорится в предложении («солнечные зайчики») и что они делали («прыгали по стеклу»).',
   },
 ];
+export const grades2to4Modules: TaskModule[] = [
+  ...grades2to8Modules.map((mod) => {
+    if (mod.id === 'g24-morphemes') {
+      return {
+        ...mod,
+        questions: grades2to4MorphemeQuestions,
+      };
+    }
+    return mod;
+  }),
+  {
+    id: 'g24-vpr-2',
+    title: 'ВПР · 2 класс',
+    subtitle:
+      'Тренировочный вариант ВПР: списывание текста, слоги, ударение, звуки и составление предложения',
+    engineType: 'mixed',
+    sessionSize: 7,
+    questions: grades2to4VprGrade2Questions,
+  },
+];
+
