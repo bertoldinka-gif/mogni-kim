@@ -36,6 +36,8 @@ import { EgeRowSpellingEngine } from './engines/EgeRowSpellingEngine';
 import { EgeTask14Engine } from './engines/EgeTask14Engine';
 import { EgeTask15Engine } from './engines/EgeTask15Engine';
 import { WordInputEngine } from './engines/WordInputEngine';
+import { WordOrderEngine } from './engines/WordOrderEngine';
+import { SyllableSplitEngine } from './engines/SyllableSplitEngine';
 
 export interface ActiveSessionConfig {
   id: string;
@@ -961,6 +963,51 @@ export const TrainerSession: React.FC<TrainerSessionProps> = ({
           isLastQuestion={currentIndex + 1 >= total}
           canGoPrev={currentIndex > 0}
           savedState={savedStates[currentIndex] as SavedQuestionState<{ values: string[]; digitsInput: string }> | undefined}
+          comboStreak={comboStreak}
+          activeMentor={activeMentor}
+          userXp={userXp}
+          onRequestHint={handleSpendHintXp}
+          onAnswered={handleAnswered}
+          onPrev={handlePrev}
+          onNext={handleNext}
+          onMarkLearned={handleReviewMarkLearned}
+        />
+            ) : currentQuestion.type === 'word_order' ? (
+        <WordOrderEngine
+          key={`${currentQuestion.id}-${currentIndex}`}
+          question={currentQuestion}
+          isReviewMode={session.isReviewMode}
+          isLastQuestion={currentIndex + 1 >= total}
+          canGoPrev={currentIndex > 0}
+          savedState={
+            savedStates[currentIndex] as
+              | SavedQuestionState<{ orderedIndices: number[] }>
+              | undefined
+          }
+          comboStreak={comboStreak}
+          activeMentor={activeMentor}
+          userXp={userXp}
+          onRequestHint={handleSpendHintXp}
+          onAnswered={handleAnswered}
+          onPrev={handlePrev}
+          onNext={handleNext}
+          onMarkLearned={handleReviewMarkLearned}
+        />
+      ) : currentQuestion.type === 'syllable_split' ? (
+        <SyllableSplitEngine
+          key={`${currentQuestion.id}-${currentIndex}`}
+          question={currentQuestion}
+          isReviewMode={session.isReviewMode}
+          isLastQuestion={currentIndex + 1 >= total}
+          canGoPrev={currentIndex > 0}
+          savedState={
+            savedStates[currentIndex] as
+              | SavedQuestionState<{
+                  splitsByWord: number[][];
+                  unbreakableByWord: boolean[];
+                }>
+              | undefined
+          }
           comboStreak={comboStreak}
           activeMentor={activeMentor}
           userXp={userXp}
