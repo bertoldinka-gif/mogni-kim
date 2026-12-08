@@ -68,12 +68,14 @@ export const TrainerSidePanel: React.FC<TrainerSidePanelProps> = ({
   return (
     <>
       {/* Side Panel on Desktop (lg:col-span-5), Compact Stacked Card on Mobile (< lg) */}
-      <div className="lg:col-span-5 mt-3 lg:mt-0">
+            <div className="lg:col-span-5 mt-3 lg:mt-0 lg:sticky lg:top-6">
         {!submitted ? (
           <div className="p-3.5 sm:p-5 lg:p-6 rounded-2xl bg-slate-900/70 backdrop-blur-md border border-slate-800/80 space-y-3 lg:space-y-4">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
+
                 <HelpCircle className="w-4 h-4 text-violet-400" />
+              
                 <span>Разбор и управление</span>
               </div>
 
