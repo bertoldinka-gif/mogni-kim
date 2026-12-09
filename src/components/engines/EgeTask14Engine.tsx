@@ -35,6 +35,7 @@ interface EgeTask14EngineProps {
     userState?: {
       selectedForms: Record<string, EgeTask14SpellingForm>;
       answerInput: string;
+      numbersCorrect?: boolean;
     },
     mentorQuote?: string | null
   ) => void;
@@ -213,7 +214,7 @@ export const EgeTask14Engine: React.FC<EgeTask14EngineProps> = ({
       });
     }
 
-    const overallOk = numbersOk && allWordsOk;
+       const overallOk = numbersOk && allWordsOk;
 
     let quote: string | null = null;
     if (activeMentor) {
@@ -228,7 +229,11 @@ export const EgeTask14Engine: React.FC<EgeTask14EngineProps> = ({
     setAnswerNumbersOk(numbersOk);
     setIsCorrect(overallOk);
     setSubmitted(true);
-    onAnswered(overallOk, { selectedForms, answerInput, numbersCorrect: numbersOk }, quote);
+    onAnswered(
+      overallOk,
+      { selectedForms, answerInput, numbersCorrect: numbersOk },
+      quote
+    );
   };
 
   const renderInlineWord = (
@@ -490,6 +495,7 @@ export const EgeTask14Engine: React.FC<EgeTask14EngineProps> = ({
       <TrainerSidePanel
         submitted={submitted}
         isCorrect={isCorrect}
+        partialNumbersCorrect={!isCorrect && answerNumbersOk}
         ruleTitle={question.ruleTitle}
         ruleExplanation={question.ruleExplanation}
         hint={question.hint}
