@@ -267,9 +267,13 @@ export const TextClozeEngine: React.FC<TextClozeEngineProps> = ({
       return;
     }
 
-    if (slot.kind === 'punct') {
+       if (slot.kind === 'punct') {
       if (
         e.key === ',' ||
+        e.key === '.' ||
+        e.key === '!' ||
+        e.key === '?' ||
+        e.key === ';' ||
         e.key === ':' ||
         e.key === '-' ||
         e.key === '—' ||
@@ -280,8 +284,7 @@ export const TextClozeEngine: React.FC<TextClozeEngineProps> = ({
       }
     }
   };
-
-  const handleInputChange = (
+const handleInputChange = (
     slot: ClozeSlot,
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
@@ -296,7 +299,15 @@ export const TextClozeEngine: React.FC<TextClozeEngineProps> = ({
 
     if (slot.kind === 'punct') {
       const norm = normalizePunct(lastChar);
-      if (norm === ',' || norm === ':' || norm === '-') {
+      if (
+        norm === ',' ||
+        norm === '.' ||
+        norm === '!' ||
+        norm === '?' ||
+        norm === ';' ||
+        norm === ':' ||
+        norm === '-'
+      ) {
         setSlotValue(slot.index, norm, true);
       }
       return;
