@@ -796,8 +796,7 @@ export function recordMistake(
     return saveMistakes(nickname, updated);
   }
 
-
-  const newItem: MistakeItem = {
+    const newItem: MistakeItem = {
     questionId: question.id,
     question,
     sourceId,
@@ -806,6 +805,7 @@ export function recordMistake(
     correctStreak: 0,
     addedAt: now,
     lastAttemptAt: now,
+    ...(lastUserAnswer !== undefined ? { lastUserAnswer } : {}),
   };
   return saveMistakes(nickname, [newItem, ...current]);
 }
