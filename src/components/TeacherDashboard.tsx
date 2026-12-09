@@ -593,10 +593,31 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
               const q = inspectedTask.question as Record<string, any>;
               const options: string[] | null = Array.isArray(q.options) ? q.options : null;
 
-              const rawCorrect = q.correctAnswer ?? q.correctIndex ?? q.answer;
+                       const rawCorrect = q.correctAnswer ?? q.correctIndex ?? q.answer;
+              const correctIndices: number[] = Array.isArray(rawCorrect)
+                ? rawCorrect.filter((v): v is number => typeof v === 'number')
+                : typeof rawCorrect === 'number'
+                ? [rawCorrect]
+                : [];
+
+              const savedFormattedCorrect = (inspectedTask as Record<string, any>)
+                .correctAnswer;
               const correctText =
-                typeof rawCorrect === 'number' && options && options[rawCorrect] !== undefined
-                  ? `${rawCorrect + 1}) ${options[rawCorrect]}`
+                typeof savedFormattedCorrect === 'string' &&
+                savedFormattedCorrect.trim() !== ''
+                  ? savedFormattedCorrect
+                  : correctIndices.length > 0 && options
+                  ? correctIndices
+                      .map((idx) =>
+                        options[idx] !== undefined
+                          ? `${idx + 1}) ${options[idx]}`
+                          : String(idx + 1)
+                      )
+                      .join('; ')
+                  : Array.isArray(q.acceptedAnswers) && q.acceptedAnswers.length > 0
+                  ? q.acceptedAnswers.join(' / ')
+                  : q.displayAnswer
+                  ? String(q.displayAnswer)
                   : rawCorrect !== undefined && rawCorrect !== null
                   ? String(rawCorrect)
                   : null;
@@ -608,6 +629,14 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
               const userAnswerText =
                 typeof rawUserAnswer === 'number' && options && options[rawUserAnswer] !== undefined
                   ? `${rawUserAnswer + 1}) ${options[rawUserAnswer]}`
+                  : Array.isArray(rawUserAnswer) && options
+                  ? rawUserAnswer
+                      .map((idx) =>
+                        typeof idx === 'number' && options[idx] !== undefined
+                          ? `${idx + 1}) ${options[idx]}`
+                          : String(idx)
+                      )
+                      .join('; ')
                   : rawUserAnswer !== undefined && rawUserAnswer !== null && String(rawUserAnswer) !== ''
                   ? String(rawUserAnswer)
                   : null;
@@ -631,6 +660,56 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                       {q.sentence}
                     </div>
                   )}
+
+                  {options && (
+                    <div className="space-y-1.5">
+                      <div className="text-xs font-semibold text-slate-400">
+                        Варианты ответа:
+                      </div>
+                      {options.map((opt, i) => {
+                        const isRightOption =
+                          correctIndices.includes(i) ||
+                          (!Array.isArray(rawCorrect) &&
+                            (String(rawCorrect) === opt ||
+                              String(rawCorrect) === String(i + 1)));
+
+                        const isUserOption =
+                          (typeof rawUserAnswer === 'number' && rawUserAnswer === i) ||
+                          (Array.isArray(rawUserAnswer) && rawUserAnswer.includes(i)) ||
+                          (userAnswerText !== null &&
+                            (userAnswerText.includes(`${i + 1}) ${opt}`) ||
+                              String(rawUserAnswer) === opt));
+
+                        return (
+                          <div
+                            key={i}
+                            className={`px-3 py-2 rounded-lg border text-xs sm:text-sm flex items-center justify-between gap-2 ${
+                              isRightOption
+                                ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-200'
+                                : isUserOption
+                                ? 'bg-rose-500/10 border-rose-500/40 text-rose-200'
+                                : 'bg-[#080B14]/90 border-slate-800 text-slate-300'
+                            }`}
+                          >
+                            <span>
+                              {i + 1}) {opt}
+                            </span>
+                            {isRightOption && (
+                              <span className="text-[11px] font-semibold text-emerald-300 shrink-0">
+                                ✓ Правильно
+                              </span>
+                            )}
+                            {!isRightOption && isUserOption && (
+                              <span className="text-[11px] font-semibold text-rose-300 shrink-0">
+                                ✗ Выбор ученика
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
 
                   {options && (
                     <div className="space-y-1.5">
