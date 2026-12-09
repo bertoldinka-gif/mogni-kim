@@ -32,8 +32,9 @@ import {
   proofreadQuestions,
   proofreadQuestions2to4,
   proofreadQuestions5to6,
-  textClozeQuestions7to8,
+  proofreadQuestions7to8,
 } from './proofreadTasks';
+
 
 export const GRADE_LABELS: Record<GradeLevel, string> = {
   grades_2_4: '2–4 классы',
