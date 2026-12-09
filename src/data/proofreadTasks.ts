@@ -814,7 +814,7 @@ export const proofreadQuestions7to8: ProofreadQuestion[] = Array.of(
         correctWords: Array.of('ущелью'),
         explanation:
           'В корне и перед окончанием существительного «ущелье» в дательном падеже пишется разделительный мягкий знак («по ущелью»).',
-      }
+      },
        {
     id: 'proofread-78-2',
     type: 'proofread',
