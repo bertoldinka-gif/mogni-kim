@@ -26,6 +26,7 @@ interface TrainerSidePanelProps {
   correctAnswerHighlight?: string;
   lexicalMeaning?: string;
   isReviewMode?: boolean;
+  partialNumbersCorrect?: boolean;
   isLastQuestion?: boolean;
   canGoPrev?: boolean;
   learnedClicked?: boolean;
@@ -49,6 +50,7 @@ export const TrainerSidePanel: React.FC<TrainerSidePanelProps> = ({
   correctAnswerHighlight,
   lexicalMeaning,
   isReviewMode = false,
+  partialNumbersCorrect = false,
   isLastQuestion = false,
   canGoPrev = false,
   learnedClicked = false,
@@ -154,6 +156,11 @@ export const TrainerSidePanel: React.FC<TrainerSidePanelProps> = ({
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-xs font-semibold text-emerald-300">
                   <CheckCircle2 className="w-4 h-4" />
                   <span>Верно!</span>
+                </span>
+              ) : partialNumbersCorrect ? (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-500/20 border border-amber-500/40 text-xs font-semibold text-amber-300">
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>Ответ верный (ошибка в буквах) · +25 XP</span>
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-rose-500/20 border border-rose-500/40 text-xs font-semibold text-rose-300">
