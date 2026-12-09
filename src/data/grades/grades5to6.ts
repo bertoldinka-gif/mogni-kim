@@ -5,7 +5,7 @@ import {
   WordInputQuestion,
 } from '../../types/platform';
 import { phoneticParsingQuestions } from '../parsingData';
-import { textClozeQuestions } from '../textClozeData';
+import { textClozeQuestions5to6 } from '../textClozeData';
 import {
   grades2to8Modules,
   grades5to6MorphemeQuestions,
@@ -926,7 +926,7 @@ export const grades5to6Modules: TaskModule[] = [
             'Комплексный диктант: вставка букв, выбор слитного/раздельного написания и пунктуация',
           engineType: 'text_cloze',
           sessionSize: 3,
-          questions: textClozeQuestions.slice(0, 2),
+          questions: textClozeQuestions5to6,
         };
       }
       if (mod.id === 'g24-morphemes') {
