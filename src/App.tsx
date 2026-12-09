@@ -750,6 +750,7 @@ export default function App() {
         question,
         sourceId,
         sourceTitle
+        userAnswer
       );
       setMistakes(nextMistakes);
     } else if (isReviewMode) {
