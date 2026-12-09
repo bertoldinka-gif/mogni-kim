@@ -131,7 +131,7 @@ export const UI_THEMES: ThemeDefinition[] = [
     name: 'Новогодний огонёк 🎄',
     description:
       'Праздничная атмосфера с разноцветной ёлочной гирляндой, хвойно-рубиновыми переливами, золотыми искрами и снегопадом.',
-    cost: 0,
+    cost: 1000,
     bgMain: '#07111F',
     bgCard: '#0D1C30',
     accentPrimary: '#F59E0B',
