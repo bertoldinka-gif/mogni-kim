@@ -777,7 +777,8 @@ export function recordMistake(
   nickname: string,
   question: PlatformQuestion,
   sourceId: string,
-  sourceTitle: string
+  sourceTitle: string,
+  lastUserAnswer?: string
 ): MistakeItem[] {
   const current = getMistakes(nickname);
   const now = new Date().toISOString();
@@ -790,9 +791,11 @@ export function recordMistake(
       failCount: updated[existingIdx].failCount + 1,
       correctStreak: 0,
       lastAttemptAt: now,
+      ...(lastUserAnswer !== undefined ? { lastUserAnswer } : {}),
     };
     return saveMistakes(nickname, updated);
   }
+
 
   const newItem: MistakeItem = {
     questionId: question.id,
