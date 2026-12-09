@@ -297,7 +297,7 @@ const handleInputChange = (
 
     const lastChar = raw.slice(-1);
 
-    if (slot.kind === 'punct') {
+            if (slot.kind === 'punct') {
       const norm = normalizePunct(lastChar);
       if (
         norm === ',' ||
@@ -317,6 +317,7 @@ const handleInputChange = (
       setSlotValue(slot.index, lastChar.toLowerCase(), true);
     }
   };
+
 
   const handleChoiceSelect = (slotIndex: number, option: string) => {
     if (submitted) return;
