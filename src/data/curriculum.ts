@@ -26,11 +26,13 @@ import {
   textClozeQuestions,
   textClozeQuestions2to4,
   textClozeQuestions5to6,
+  textClozeQuestions7to8,
 } from './textClozeData';
 import {
   proofreadQuestions,
   proofreadQuestions2to4,
   proofreadQuestions5to6,
+  textClozeQuestions7to8,
 } from './proofreadTasks';
 
 export const GRADE_LABELS: Record<GradeLevel, string> = {
@@ -108,12 +110,24 @@ export const ALL_SPRINTS: SprintModule[] = [
 ];
 
 export function getSprintsForGrade(grade: GradeLevel): SprintModule[] {
-  return ALL_SPRINTS.filter((s) => s.availableFor.includes(grade)).map((s) =>
-    s.id === 'vocabulary'
-      ? { ...s, questions: getVocabularyWordsForGrade(grade) }
-      : s
-  );
+  return ALL_SPRINTS.filter((s) => s.availableFor.includes(grade)).map((s) => {
+    if (s.id === 'vocabulary') {
+      return { ...s, questions: getVocabularyWordsForGrade(grade) };
+    }
+    if (s.id === 'text_cloze' || s.id === 'dictation') {
+      if (grade === 'grades_2_4') return { ...s, questions: textClozeQuestions2to4 };
+      if (grade === 'grades_5_6') return { ...s, questions: textClozeQuestions5to6 };
+      if (grade === 'grades_7_8') return { ...s, questions: textClozeQuestions7to8 };
+    }
+    if (s.id === 'proofread') {
+      if (grade === 'grades_2_4') return { ...s, questions: proofreadQuestions2to4 };
+      if (grade === 'grades_5_6') return { ...s, questions: proofreadQuestions5to6 };
+      if (grade === 'grades_7_8') return { ...s, questions: proofreadQuestions7to8 };
+    }
+    return s;
+  });
 }
+
 export function getModulesForGrade(grade: GradeLevel): TaskModule[] {
   if (grade === 'oge') return ogeModules;
   if (grade === 'ege') return egeModules;
