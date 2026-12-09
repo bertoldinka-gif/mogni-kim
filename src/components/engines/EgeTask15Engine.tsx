@@ -435,6 +435,7 @@ export const EgeTask15Engine: React.FC<EgeTask15EngineProps> = ({
       {/* Right Column (Desktop) / Stacked + Fixed Bottom Bar (Mobile) */}
       <TrainerSidePanel
         submitted={submitted}
+        partialNumbersCorrect={!isCorrect && answerNumbersOk}
         isCorrect={isCorrect}
         ruleTitle={question.ruleTitle}
         ruleExplanation={question.ruleExplanation}
