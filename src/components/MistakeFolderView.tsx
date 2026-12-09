@@ -555,51 +555,54 @@ export const MistakeFolderView: React.FC<MistakeFolderViewProps> = ({
                 </div>
               )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
                 <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/35">
                   <span className="text-slate-400 block mb-0.5">Ответ ученика:</span>
-<strong className={studentAnswerText ? 'text-rose-300' : 'text-slate-500'}>
-{studentAnswerText || 'Не сохранён в старой записи'}
+                  <strong className={studentAnswerText ? 'text-rose-300' : 'text-slate-500'}>
+                    {studentAnswerText || 'Не сохранён в старой записи'}
+                  </strong>
+                </div>
+                <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/35">
+                  <span className="text-slate-400 block mb-0.5">Правильный ответ:</span>
+                  <strong className="text-emerald-300">
+                    {getCorrectAnswerDisplay(inspectedMistake.question)}
+                  </strong>
+                </div>
+              </div>
 
+              {q.ruleExplanation && (
+                <div className="p-4 rounded-xl bg-violet-500/10 border border-violet-500/30 text-xs sm:text-sm text-slate-200 whitespace-pre-line leading-relaxed">
+                  <div className="font-semibold text-violet-300 mb-1">
+                    {q.ruleTitle || 'Пояснение правила'}
+                  </div>
+                  {q.ruleExplanation}
+                </div>
+              )}
 
-
-Правильный ответ:
-
-{getCorrectAnswerDisplay(inspectedMistake.question)}
-
-
-{q.ruleExplanation && (
-
-
-{q.ruleTitle || 'Пояснение правила'}
-
-{q.ruleExplanation}
-
-)}
-<button
-type="button"
-onClick={() => {
-onMarkLearned(inspectedMistake.questionId);
-setInspectedMistake(null);
-}}
-className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs sm:text-sm font-semibold text-white transition-colors cursor-pointer"
->
-
-Выучил
-
-<button
-type="button"
-onClick={() => setInspectedMistake(null)}
-className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-semibold text-slate-200 transition-colors cursor-pointer"
->
-Закрыть
-
-
-
-
-);
-})()}
-
+              <div className="pt-2 flex items-center justify-end gap-3 border-t border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onMarkLearned(inspectedMistake.questionId);
+                    setInspectedMistake(null);
+                  }}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs sm:text-sm font-semibold text-white transition-colors cursor-pointer"
+                >
+                  <BookmarkCheck className="w-4 h-4" />
+                  <span>Выучил</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setInspectedMistake(null)}
+                  className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-semibold text-slate-200 transition-colors cursor-pointer"
+                >
+                  Закрыть
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 };
