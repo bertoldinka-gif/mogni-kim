@@ -596,9 +596,10 @@ export const EgeRowSpellingEngine: React.FC<EgeRowSpellingEngineProps> = ({
       </div>
 
       {/* Right Column (Desktop) / Stacked + Fixed Bottom Bar (Mobile) */}
-      <TrainerSidePanel
+           <TrainerSidePanel
         submitted={submitted}
         isCorrect={isCorrect}
+        partialNumbersCorrect={!isCorrect && answerNumbersOk}
         ruleTitle={question.ruleTitle}
         ruleExplanation={question.ruleExplanation}
         hint={question.hint}
