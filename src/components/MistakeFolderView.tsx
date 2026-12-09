@@ -5,7 +5,7 @@ import {
   Search,
   CheckCircle2,
   RotateCcw,
-   Eye,
+  Eye,
   X,
 } from 'lucide-react';
 import { MistakeItem, PlatformQuestion } from '../types/platform';
@@ -13,6 +13,7 @@ import {
   getTextClozeAnswersSummary,
   getTextClozePlainPreview,
 } from '../data/textClozeData';
+import { getActiveUser } from '../utils/storage';
 
 interface MistakeFolderViewProps {
   mistakes: MistakeItem[];
@@ -352,7 +353,7 @@ export const MistakeFolderView: React.FC<MistakeFolderViewProps> = ({
           )}
         </>
       )}
-            {/* Модальное окно полного просмотра задания для демонстрации экрана */}
+                  {/* Модальное окно полного просмотра задания для демонстрации экрана */}
       {inspectedMistake && (() => {
         const q = inspectedMistake.question as Record<string, any>;
         const options: string[] | null = Array.isArray(q.options) ? q.options : null;
@@ -362,6 +363,20 @@ export const MistakeFolderView: React.FC<MistakeFolderViewProps> = ({
           : typeof rawCorrect === 'number'
           ? [rawCorrect]
           : [];
+
+        const savedAnswerFromMistake = (inspectedMistake as Record<string, any>)
+          .lastUserAnswer;
+        const historyMatch = getActiveUser()?.attemptHistory?.find(
+          (a) => a.questionId === inspectedMistake.questionId && !a.isCorrect
+        );
+        const studentAnswerText: string | null =
+          typeof savedAnswerFromMistake === 'string' && savedAnswerFromMistake.trim() !== ''
+            ? savedAnswerFromMistake
+            : historyMatch?.userAnswer && historyMatch.userAnswer.trim() !== ''
+            ? historyMatch.userAnswer
+            : null;
+
+        let punctSlotCounter = 0;
 
         return (
           <div
@@ -413,6 +428,88 @@ export const MistakeFolderView: React.FC<MistakeFolderViewProps> = ({
                 </div>
               )}
 
+              {q.sentenceTemplate && (
+                <div className="p-4 rounded-xl bg-[#080B14] border border-slate-800 text-sm sm:text-base text-slate-100 whitespace-pre-line leading-relaxed">
+                  {q.type === 'ege_task15'
+                    ? String(q.sentenceTemplate).replace(/\{(\d+)\}/g, '($1)[н/нн]')
+                    : q.expectedDigits !== undefined
+                    ? q.sentenceTemplate
+                    : String(q.sentenceTemplate).replace(/\[_\]/g, () => `(${++punctSlotCounter})`)}
+                </div>
+              )}
+
+              {q.type === 'text_cloze' && q.markupText && (
+                <div className="p-4 rounded-xl bg-[#080B14] border border-slate-800 text-sm sm:text-base text-slate-100 whitespace-pre-line leading-relaxed">
+                  {getTextClozePlainPreview(q.markupText)}
+                </div>
+              )}
+
+              {q.textWithErrors && (
+                <div className="p-4 rounded-xl bg-[#080B14] border border-slate-800 text-sm sm:text-base text-slate-100 whitespace-pre-line leading-relaxed">
+                  {q.textWithErrors}
+                </div>
+              )}
+
+              {q.paragraph && (
+                <div className="p-4 rounded-xl bg-[#080B14] border border-slate-800 text-sm sm:text-base text-slate-100 whitespace-pre-line leading-relaxed">
+                  {q.paragraph}
+                </div>
+              )}
+
+              {Array.isArray(q.rows) && (
+                <div className="space-y-2">
+                  <div className="text-xs font-semibold text-slate-400">
+                    Ряды слов:
+                  </div>
+                  {q.rows.map((row: any) => (
+                    <div
+                      key={row.rowNumber}
+                      className="px-3.5 py-2.5 rounded-xl bg-[#080B14]/90 border border-slate-800 text-xs sm:text-sm text-slate-200"
+                    >
+                      <span className="font-mono-num font-bold text-violet-300 mr-2">
+                        {row.rowNumber})
+                      </span>
+                      {Array.isArray(row.words)
+                        ? row.words
+                            .map((w: any) => w.template || w.cue || w.word || '')
+                            .join(', ')
+                        : ''}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {Array.isArray(q.leftItems) && Array.isArray(q.rightItems) && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                  <div className="p-3.5 rounded-xl bg-[#080B14]/90 border border-slate-800 space-y-1.5">
+                    {q.leftItems.map((item: any) => (
+                      <div key={item.key}>
+                        <strong className="text-violet-300">{item.key})</strong> {item.text}
+                      </div>
+                    ))}
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-[#080B14]/90 border border-slate-800 space-y-1.5">
+                    {q.rightItems.map((item: any) => (
+                      <div key={item.key}>
+                        <strong className="text-violet-300">{item.key})</strong> {item.text}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {Array.isArray(q.words) && (
+                <div className="p-3.5 rounded-xl bg-[#080B14] border border-slate-800 text-xs sm:text-sm text-slate-200">
+                  Слова: {q.words.join(', ')}
+                </div>
+              )}
+
+              {Array.isArray(q.items) && (
+                <div className="p-3.5 rounded-xl bg-[#080B14] border border-slate-800 text-xs sm:text-sm text-slate-200">
+                  Слова: {q.items.map((it: any) => it.word).join(', ')}
+                </div>
+              )}
+
               {options && (
                 <div className="space-y-2">
                   <div className="text-xs font-semibold text-slate-400">
@@ -422,12 +519,20 @@ export const MistakeFolderView: React.FC<MistakeFolderViewProps> = ({
                     const isRight =
                       correctIndices.includes(idx) ||
                       (!Array.isArray(rawCorrect) && String(rawCorrect) === opt);
+                    const isStudentChoice =
+                      studentAnswerText !== null &&
+                      (studentAnswerText.includes(`${idx + 1}) ${opt}`) ||
+                        studentAnswerText === opt ||
+                        studentAnswerText.split(/[,;\s]+/).includes(String(idx + 1)));
+
                     return (
                       <div
                         key={idx}
                         className={`px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-3 ${
                           isRight
                             ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-100 font-medium'
+                            : isStudentChoice
+                            ? 'bg-rose-500/15 border-rose-500/50 text-rose-100 font-medium'
                             : 'bg-[#080B14]/90 border-slate-800 text-slate-300'
                         }`}
                       >
@@ -439,52 +544,61 @@ export const MistakeFolderView: React.FC<MistakeFolderViewProps> = ({
                             ✓ Верный ответ
                           </span>
                         )}
+                        {!isRight && isStudentChoice && (
+                          <span className="text-xs font-semibold text-rose-300 shrink-0">
+                            ✗ Ответ ученика
+                          </span>
+                        )}
                       </div>
                     );
                   })}
                 </div>
               )}
 
-              <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/35 text-xs sm:text-sm">
-                <span className="text-slate-400 block mb-0.5">Правильный ответ:</span>
-                <strong className="text-emerald-300">
-                  {getCorrectAnswerDisplay(inspectedMistake.question)}
-                </strong>
-              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/35">
+                  <span className="text-slate-400 block mb-0.5">Ответ ученика:</span>
+<strong className={studentAnswerText ? 'text-rose-300' : 'text-slate-500'}>
+{studentAnswerText || 'Не сохранён в старой записи'}
 
-              {q.ruleExplanation && (
-                <div className="p-4 rounded-xl bg-violet-500/10 border border-violet-500/30 text-xs sm:text-sm text-slate-200 whitespace-pre-line leading-relaxed">
-                  <div className="font-semibold text-violet-300 mb-1">
-                    {q.ruleTitle || 'Пояснение правила'}
-                  </div>
-                  {q.ruleExplanation}
-                </div>
-              )}
 
-              <div className="pt-2 flex items-center justify-end gap-3 border-t border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => {
-                    onMarkLearned(inspectedMistake.questionId);
-                    setInspectedMistake(null);
-                  }}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs sm:text-sm font-semibold text-white transition-colors cursor-pointer"
-                >
-                  <BookmarkCheck className="w-4 h-4" />
-                  <span>Выучил</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setInspectedMistake(null)}
-                  className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-semibold text-slate-200 transition-colors cursor-pointer"
-                >
-                  Закрыть
-                </button>
-              </div>
-            </div>
-          </div>
-        );
-      })()}
+
+Правильный ответ:
+
+{getCorrectAnswerDisplay(inspectedMistake.question)}
+
+
+{q.ruleExplanation && (
+
+
+{q.ruleTitle || 'Пояснение правила'}
+
+{q.ruleExplanation}
+
+)}
+<button
+type="button"
+onClick={() => {
+onMarkLearned(inspectedMistake.questionId);
+setInspectedMistake(null);
+}}
+className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs sm:text-sm font-semibold text-white transition-colors cursor-pointer"
+>
+
+Выучил
+
+<button
+type="button"
+onClick={() => setInspectedMistake(null)}
+className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-semibold text-slate-200 transition-colors cursor-pointer"
+>
+Закрыть
+
+
+
+
+);
+})()}
 
     </div>
   );
