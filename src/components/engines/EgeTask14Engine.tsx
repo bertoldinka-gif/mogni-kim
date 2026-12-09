@@ -490,6 +490,7 @@ export const EgeTask14Engine: React.FC<EgeTask14EngineProps> = ({
       <TrainerSidePanel
         submitted={submitted}
         isCorrect={isCorrect}
+        partialNumbersCorrect={!isCorrect && answerNumbersOk}
         ruleTitle={question.ruleTitle}
         ruleExplanation={question.ruleExplanation}
         hint={question.hint}
