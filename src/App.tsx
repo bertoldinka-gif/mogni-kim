@@ -749,7 +749,7 @@ export default function App() {
         user.nickname,
         question,
         sourceId,
-        sourceTitle
+        sourceTitle,
         userAnswer
       );
       setMistakes(nextMistakes);
