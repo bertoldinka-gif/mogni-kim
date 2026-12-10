@@ -534,6 +534,39 @@ export const MistakeFolderView: React.FC<MistakeFolderViewProps> = ({
                 </div>
               )}
 
+                  {Array.isArray(q?.leftItems) && q.leftItems.length > 0 && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                      <div className="p-3.5 rounded-xl bg-[#080B14] border border-slate-800 space-y-1.5 leading-relaxed">
+                        <div className="text-xs font-semibold text-violet-300 mb-1">
+                          {q.leftColumnTitle || 'Элементы (А–Д)'}
+                        </div>
+                        {q.leftItems.map((item: any, idx: number) => (
+                          <div key={item.key ?? idx} className="text-slate-200">
+                            <span className="font-semibold text-violet-300 mr-1.5">
+                              {item.key})
+                            </span>
+                            <span>{item.text}</span>
+                          </div>
+                        ))}
+                      </div>
+
+                      {Array.isArray(q?.rightItems) && q.rightItems.length > 0 && (
+                        <div className="p-3.5 rounded-xl bg-[#080B14] border border-slate-800 space-y-1.5 leading-relaxed">
+                          <div className="text-xs font-semibold text-emerald-300 mb-1">
+                            {q.rightColumnTitle || 'Варианты (1–9)'}
+                          </div>
+                          {q.rightItems.map((item: any, idx: number) => (
+                            <div key={item.number ?? idx} className="text-slate-200">
+                              <span className="font-semibold text-emerald-300 mr-1.5">
+                                {item.number})
+                              </span>
+                              <span>{item.text}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
 
               {Array.isArray(q.words) && (
                 <div className="p-3.5 rounded-xl bg-[#080B14] border border-slate-800 text-xs sm:text-sm text-slate-200">
