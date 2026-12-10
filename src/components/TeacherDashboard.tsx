@@ -992,4 +992,10 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
               <div className="p-3.5 rounded-xl bg-[#080B14] border border-slate-800 text-sm text-slate-200">
                 {selectedAttempt.previewText}
               </div>
-            )}
+            )}         
+                    </div>
+        </div>
+      )}
+    </div>
+  );
+}
