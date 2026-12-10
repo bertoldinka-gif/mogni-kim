@@ -14,6 +14,7 @@ import {
   getTextClozePlainPreview,
 } from '../data/textClozeData';
 import { getActiveUser } from '../utils/storage';
+import { getModulesForGrade } from '../data/curriculum';
 
 interface MistakeFolderViewProps {
   mistakes: MistakeItem[];
@@ -355,7 +356,26 @@ export const MistakeFolderView: React.FC<MistakeFolderViewProps> = ({
       )}
                   {/* Модальное окно полного просмотра задания для демонстрации экрана */}
       {inspectedMistake && (() => {
-        const q = inspectedMistake.question as Record<string, any>;
+               const liveQuestion = (() => {
+          const allGrades = [
+            'grades_2_4',
+            'grades_5_6',
+            'grades_7_8',
+            'oge',
+            'ege',
+          ] as const;
+          for (const g of allGrades) {
+            for (const mod of getModulesForGrade(g)) {
+              const found = mod.questions.find(
+                (itemQ) => itemQ.id === inspectedMistake.questionId
+              );
+              if (found) return found as Record<string, any>;
+            }
+          }
+          return inspectedMistake.question as Record<string, any>;
+        })();
+        const q = liveQuestion;
+        
         const options: string[] | null = Array.isArray(q.options) ? q.options : null;
         const rawCorrect = q.correctAnswer;
         const correctIndices: number[] = Array.isArray(rawCorrect)
@@ -456,23 +476,31 @@ export const MistakeFolderView: React.FC<MistakeFolderViewProps> = ({
                 </div>
               )}
 
-              {Array.isArray(q.rows) && (
+                          {Array.isArray(q.rows) && (
                 <div className="space-y-2">
                   <div className="text-xs font-semibold text-slate-400">
-                    Ряды слов:
+                    Ряды слов / предложений:
                   </div>
                   {q.rows.map((row: any) => (
                     <div
                       key={row.rowNumber}
-                      className="px-3.5 py-2.5 rounded-xl bg-[#080B14]/90 border border-slate-800 text-xs sm:text-sm text-slate-200"
+                      className="px-3.5 py-2.5 rounded-xl bg-[#080B14]/90 border border-slate-800 text-xs sm:text-sm text-slate-200 leading-relaxed"
                     >
                       <span className="font-mono-num font-bold text-violet-300 mr-2">
                         {row.rowNumber})
                       </span>
                       {Array.isArray(row.words)
                         ? row.words
-                            .map((w: any) => w.template || w.cue || w.word || '')
-                            .join(', ')
+                            .map(
+                              (w: any) =>
+                                w.sentence ||
+                                w.template ||
+                                w.cue ||
+                                w.word ||
+                                ''
+                            )
+                            .filter(Boolean)
+                            .join(' / ')
                         : ''}
                     </div>
                   ))}
@@ -480,15 +508,15 @@ export const MistakeFolderView: React.FC<MistakeFolderViewProps> = ({
               )}
 
               {Array.isArray(q.leftItems) && Array.isArray(q.rightItems) && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
-                  <div className="p-3.5 rounded-xl bg-[#080B14]/90 border border-slate-800 space-y-1.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+                  <div className="p-3.5 rounded-xl bg-[#080B14]/90 border border-slate-800 space-y-1">
                     {q.leftItems.map((item: any) => (
                       <div key={item.key}>
                         <strong className="text-violet-300">{item.key})</strong> {item.text}
                       </div>
                     ))}
                   </div>
-                  <div className="p-3.5 rounded-xl bg-[#080B14]/90 border border-slate-800 space-y-1.5">
+                  <div className="p-3.5 rounded-xl bg-[#080B14]/90 border border-slate-800 space-y-1">
                     {q.rightItems.map((item: any) => (
                       <div key={item.key}>
                         <strong className="text-violet-300">{item.key})</strong> {item.text}
