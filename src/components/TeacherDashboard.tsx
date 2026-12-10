@@ -708,6 +708,12 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                       })}
                     </div>
                   )}
+                                {(q?.sentenceTemplate || q?.textTemplate) && (
+                <div className="p-3.5 rounded-xl bg-[#080B14] border border-slate-800 text-xs sm:text-sm text-slate-200 whitespace-pre-line leading-relaxed">
+                  {q.sentenceTemplate || q.textTemplate}
+                </div>
+              )}
+
                   {Array.isArray(q?.rows) && q.rows.length > 0 && (
                     <div className="p-3 rounded-xl bg-slate-950/90 border border-slate-800 text-xs sm:text-sm text-slate-200 space-y-1.5 leading-relaxed">
                       {q.rows.map((row: any, idx: number) => {
