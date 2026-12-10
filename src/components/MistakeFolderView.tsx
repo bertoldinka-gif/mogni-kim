@@ -525,6 +525,49 @@ export const MistakeFolderView: React.FC<MistakeFolderViewProps> = ({
                   </div>
                 </div>
               )}
+              {Array.isArray(q.rows) && q.rows.length > 0 && (
+                <div className="p-3.5 rounded-xl bg-[#080B14] border border-slate-800 text-xs sm:text-sm text-slate-200 space-y-1.5 leading-relaxed">
+                  {q.rows.map((row: any, idx: number) => {
+                    const num = row?.rowNumber ?? idx + 1;
+                    const wordsList: any[] = Array.isArray(row?.words) ? row.words : [];
+
+                    let rowContent = '';
+                    if (typeof row === 'string') {
+                      rowContent = row;
+                    } else if (typeof row?.sentenceTemplate === 'string' && row.sentenceTemplate.trim()) {
+                      rowContent = row.sentenceTemplate.replace(
+                        /\{(\d+)\}/g,
+                        (_m: string, iStr: string) => {
+                          const w = wordsList[Number(iStr)];
+                          return w?.cue ?? w?.masked ?? w?.template ?? _m;
+                        }
+                      );
+                    } else if (typeof row?.sentence === 'string' && row.sentence.trim()) {
+                      rowContent = row.sentence.trim();
+                    } else if (typeof row?.text === 'string' && row.text.trim()) {
+                      rowContent = row.text.trim();
+                    } else if (wordsList.length > 0) {
+                      rowContent = wordsList
+                        .map((w: any) =>
+                          typeof w === 'string'
+                            ? w
+                            : w?.cue ?? w?.masked ?? w?.template ?? w?.word ?? ''
+                        )
+                        .filter(Boolean)
+                        .join(', ');
+                    }
+
+                    if (!rowContent) return null;
+
+                    return (
+                      <div key={idx}>
+                        <span className="text-slate-400 mr-1.5">{num})</span>
+                        <span>{rowContent}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
 
               {Array.isArray(q.words) && (
                 <div className="p-3.5 rounded-xl bg-[#080B14] border border-slate-800 text-xs sm:text-sm text-slate-200">
