@@ -662,55 +662,6 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                     </div>
                   )}
 
-                  {options && (
-                    <div className="space-y-1.5">
-                      <div className="text-xs font-semibold text-slate-400">
-                        Варианты ответа:
-                      </div>
-                      {options.map((opt, i) => {
-                        const isRightOption =
-                          correctIndices.includes(i) ||
-                          (!Array.isArray(rawCorrect) &&
-                            (String(rawCorrect) === opt ||
-                              String(rawCorrect) === String(i + 1)));
-
-                        const isUserOption =
-                          (typeof rawUserAnswer === 'number' && rawUserAnswer === i) ||
-                          (Array.isArray(rawUserAnswer) && rawUserAnswer.includes(i)) ||
-                          (userAnswerText !== null &&
-                            (userAnswerText.includes(`${i + 1}) ${opt}`) ||
-                              String(rawUserAnswer) === opt));
-
-                        return (
-                          <div
-                            key={i}
-                            className={`px-3 py-2 rounded-lg border text-xs sm:text-sm flex items-center justify-between gap-2 ${
-                              isRightOption
-                                ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-200'
-                                : isUserOption
-                                ? 'bg-rose-500/10 border-rose-500/40 text-rose-200'
-                                : 'bg-[#080B14]/90 border-slate-800 text-slate-300'
-                            }`}
-                          >
-                            <span>
-                              {i + 1}) {opt}
-                            </span>
-                            {isRightOption && (
-                              <span className="text-[11px] font-semibold text-emerald-300 shrink-0">
-                                ✓ Правильно
-                              </span>
-                            )}
-                            {!isRightOption && isUserOption && (
-                              <span className="text-[11px] font-semibold text-rose-300 shrink-0">
-                                ✗ Выбор ученика
-                              </span>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-
 
                   {options && (
                     <div className="space-y-1.5">
@@ -752,6 +703,49 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                                 ✗ Выбор ученика
                               </span>
                             )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                  {Array.isArray(q?.rows) && q.rows.length > 0 && (
+                    <div className="p-3 rounded-xl bg-slate-950/90 border border-slate-800 text-xs sm:text-sm text-slate-200 space-y-1.5 leading-relaxed">
+                      {q.rows.map((row: any, idx: number) => {
+                        const num = row?.rowNumber ?? idx + 1;
+                        const wordsList: any[] = Array.isArray(row?.words) ? row.words : [];
+
+                        let rowContent = '';
+                        if (typeof row === 'string') {
+                          rowContent = row;
+                        } else if (typeof row?.sentenceTemplate === 'string' && row.sentenceTemplate.trim()) {
+                          rowContent = row.sentenceTemplate.replace(
+                            /\{(\d+)\}/g,
+                            (_m: string, iStr: string) => {
+                              const w = wordsList[Number(iStr)];
+                              return w?.cue ?? w?.masked ?? w?.template ?? _m;
+                            }
+                          );
+                        } else if (typeof row?.sentence === 'string' && row.sentence.trim()) {
+                          rowContent = row.sentence.trim();
+                        } else if (typeof row?.text === 'string' && row.text.trim()) {
+                          rowContent = row.text.trim();
+                        } else if (wordsList.length > 0) {
+                          rowContent = wordsList
+                            .map((w: any) =>
+                              typeof w === 'string'
+                                ? w
+                                : w?.cue ?? w?.masked ?? w?.template ?? w?.word ?? ''
+                            )
+                            .filter(Boolean)
+                            .join(', ');
+                        }
+
+                        if (!rowContent) return null;
+
+                        return (
+                          <div key={idx}>
+                            <span className="text-slate-400 mr-1.5">{num})</span>
+                            <span>{rowContent}</span>
                           </div>
                         );
                       })}
