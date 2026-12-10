@@ -475,58 +475,17 @@ export const MistakeFolderView: React.FC<MistakeFolderViewProps> = ({
                   {q.paragraph}
                 </div>
               )}
+                            {(q?.sentenceTemplate || q?.textTemplate) && (
+                <div className="p-3.5 rounded-xl bg-[#080B14] border border-slate-800 text-xs sm:text-sm text-slate-200 whitespace-pre-line leading-relaxed">
+                  {q.sentenceTemplate || q.textTemplate}
+                </div>
+              )}
 
-                          {Array.isArray(q.rows) && (
+              {Array.isArray(q.rows) && (
                 <div className="space-y-2">
                   <div className="text-xs font-semibold text-slate-400">
                     Ряды слов / предложений:
                   </div>
-                  {q.rows.map((row: any) => (
-                    <div
-                      key={row.rowNumber}
-                      className="px-3.5 py-2.5 rounded-xl bg-[#080B14]/90 border border-slate-800 text-xs sm:text-sm text-slate-200 leading-relaxed"
-                    >
-                      <span className="font-mono-num font-bold text-violet-300 mr-2">
-                        {row.rowNumber})
-                      </span>
-                      {Array.isArray(row.words)
-                        ? row.words
-                            .map(
-                              (w: any) =>
-                                w.sentence ||
-                                w.template ||
-                                w.cue ||
-                                w.word ||
-                                ''
-                            )
-                            .filter(Boolean)
-                            .join(' / ')
-                        : ''}
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {Array.isArray(q.leftItems) && Array.isArray(q.rightItems) && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
-                  <div className="p-3.5 rounded-xl bg-[#080B14]/90 border border-slate-800 space-y-1">
-                    {q.leftItems.map((item: any) => (
-                      <div key={item.key}>
-                        <strong className="text-violet-300">{item.key})</strong> {item.text}
-                      </div>
-                    ))}
-                  </div>
-                  <div className="p-3.5 rounded-xl bg-[#080B14]/90 border border-slate-800 space-y-1">
-                    {q.rightItems.map((item: any) => (
-                      <div key={item.key}>
-                        <strong className="text-violet-300">{item.key})</strong> {item.text}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {Array.isArray(q.rows) && q.rows.length > 0 && (
-                <div className="p-3.5 rounded-xl bg-[#080B14] border border-slate-800 text-xs sm:text-sm text-slate-200 space-y-1.5 leading-relaxed">
                   {q.rows.map((row: any, idx: number) => {
                     const num = row?.rowNumber ?? idx + 1;
                     const wordsList: any[] = Array.isArray(row?.words) ? row.words : [];
@@ -548,26 +507,33 @@ export const MistakeFolderView: React.FC<MistakeFolderViewProps> = ({
                       rowContent = row.text.trim();
                     } else if (wordsList.length > 0) {
                       rowContent = wordsList
-                        .map((w: any) =>
-                          typeof w === 'string'
-                            ? w
-                            : w?.cue ?? w?.masked ?? w?.template ?? w?.word ?? ''
+                        .map(
+                          (w: any) =>
+                            w.sentence ||
+                            w.template ||
+                            w.cue ||
+                            w.word ||
+                            ''
                         )
                         .filter(Boolean)
-                        .join(', ');
+                        .join(' / ');
                     }
 
-                    if (!rowContent) return null;
-
                     return (
-                      <div key={idx}>
-                        <span className="text-slate-400 mr-1.5">{num})</span>
-                        <span>{rowContent}</span>
+                      <div
+                        key={num}
+                        className="px-3.5 py-2.5 rounded-xl bg-[#080B14]/90 border border-slate-800 text-xs sm:text-sm text-slate-200 leading-relaxed"
+                      >
+                        <span className="font-mono-num font-bold text-violet-300 mr-2">
+                          {num})
+                        </span>
+                        {rowContent}
                       </div>
                     );
                   })}
                 </div>
               )}
+
 
               {Array.isArray(q.words) && (
                 <div className="p-3.5 rounded-xl bg-[#080B14] border border-slate-800 text-xs sm:text-sm text-slate-200">
