@@ -20,6 +20,7 @@ import { GRADE_LABELS } from '../data/curriculum';
 import { CloudStudentSummary, listStudentsFromCloud } from '../utils/cloudSync';
 import { LogoMark } from './LogoMark';
 import { AttemptRecord, GradeLevel, PlatformQuestion } from '../types/platform';
+import { getModulesForGrade } from '../data/curriculum';
 
 interface TeacherDashboardProps {
   onExit: () => void;
@@ -832,168 +833,202 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
               </button>
             </div>
 
-                      {selectedAttempt.questionSnapshot ? (
-              (() => {
-                const snap = selectedAttempt.questionSnapshot as any;
-                let punctSlotCounter = 0;
-                const cleanClozeText =
-                  typeof snap.markupText === 'string'
-                    ? snap.markupText
-                        .replace(/\{\{[^}]+\}\}/g, '___')
-                        .replace(/\[\[[^\]]*\]\]/g, '[·]')
-                    : null;
+                                  {(() => {
+              const resolvedSnapshot =
+                selectedAttempt.questionSnapshot ??
+                (() => {
+                  const allGrades = [
+                    'grades_2_4',
+                    'grades_5_6',
+                    'grades_7_8',
+                    'oge',
+                    'ege',
+                  ] as const;
+                  for (const g of allGrades) {
+                    for (const mod of getModulesForGrade(g)) {
+                      const found = mod.questions.find(
+                        (q) => q.id === selectedAttempt.questionId
+                      );
+                      if (found) return found;
+                    }
+                  }
+                  return undefined;
+                })();
 
+              if (!resolvedSnapshot) {
                 return (
-                  <div className="space-y-3 text-sm">
-                    {(snap.passage || snap.contextText) && (
-                      <div className="p-3.5 rounded-xl bg-[#080B14] border border-slate-800 text-xs sm:text-sm text-slate-300 whitespace-pre-line leading-relaxed max-h-48 overflow-y-auto">
-                        {snap.passage || snap.contextText}
-                      </div>
-                    )}
+                  <div className="p-3.5 rounded-xl bg-[#080B14] border border-slate-800 text-sm text-slate-200 whitespace-pre-line">
+                    {selectedAttempt.previewText}
+                  </div>
+                );
+              }
 
-                    {snap.paragraph && (
-                      <div className="p-3.5 rounded-xl bg-[#080B14] border border-slate-800 text-xs sm:text-sm text-slate-200 whitespace-pre-line leading-relaxed">
-                        {snap.paragraph}
-                      </div>
-                    )}
+              const snap = resolvedSnapshot as any;
+              let punctSlotCounter = 0;
+              const cleanClozeText =
+                typeof snap.markupText === 'string'
+                  ? snap.markupText
+                      .replace(/\{\{[^}]+\}\}/g, '___')
+                      .replace(/\[\[[^\]]*\]\]/g, '[·]')
+                  : null;
 
+              return (
+                <div className="space-y-3 text-sm">
+                  {(snap.passage || snap.contextText) && (
+                    <div className="p-3.5 rounded-xl bg-[#080B14] border border-slate-800 text-xs sm:text-sm text-slate-300 whitespace-pre-line leading-relaxed max-h-48 overflow-y-auto">
+                      {snap.passage || snap.contextText}
+                    </div>
+                  )}
+
+                  {snap.paragraph && (
+                    <div className="p-3.5 rounded-xl bg-[#080B14] border border-slate-800 text-xs sm:text-sm text-slate-200 whitespace-pre-line leading-relaxed">
+                      {snap.paragraph}
+                    </div>
+                  )}
+
+                  {snap.prompt && (
                     <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 font-medium text-white whitespace-pre-line leading-relaxed">
                       {snap.prompt}
                     </div>
+                  )}
 
-                    {snap.sentence && (
-                      <div className="p-3 rounded-xl bg-[#080B14] border border-slate-800 text-slate-200 whitespace-pre-line leading-relaxed">
-                        {snap.sentence}
-                      </div>
-                    )}
-
-                    {snap.sentenceTemplate && (
-                      <div className="p-3 rounded-xl bg-[#080B14] border border-slate-800 text-slate-200 whitespace-pre-line leading-relaxed">
-                        {snap.type === 'ege_task15'
-                          ? String(snap.sentenceTemplate).replace(/\{(\d+)\}/g, '($1)[н/нн]')
-                          : snap.expectedDigits !== undefined
-                          ? snap.sentenceTemplate
-                          : String(snap.sentenceTemplate).replace(
-                              /\[_\]/g,
-                              () => `(${++punctSlotCounter})`
-                            )}
-                      </div>
-                    )}
-
-                    {cleanClozeText && (
-                      <div className="p-3 rounded-xl bg-[#080B14] border border-slate-800 text-slate-200 whitespace-pre-line leading-relaxed">
-                        {cleanClozeText}
-                      </div>
-                    )}
-
-                    {snap.textWithErrors && (
-                      <div className="p-3 rounded-xl bg-[#080B14] border border-slate-800 text-slate-200 whitespace-pre-line leading-relaxed">
-                        {snap.textWithErrors}
-                      </div>
-                    )}
-
-                    {snap.targetPhrase && !snap.sentence && (
-                      <div className="p-3 rounded-xl bg-[#080B14] border border-slate-800 text-slate-200">
-                        Фразеологизм: <strong className="text-violet-300">«{snap.targetPhrase}»</strong>
-                      </div>
-                    )}
-
-                    {(snap.fullWord || snap.word) && (
-                      <div className="p-3 rounded-xl bg-[#080B14] border border-slate-800 text-slate-200">
-                        Слово для разбора:{' '}
-                        <strong className="text-violet-300 font-mono-num">
-                          {snap.fullWord || snap.word}
-                        </strong>
-                      </div>
-                    )}
-
-                    {Array.isArray(snap.rows) && (
-                      <div className="space-y-1.5">
-                        <div className="text-xs font-semibold text-slate-400">
-                          Ряды слов:
-                        </div>
-                        {snap.rows.map((row: any) => (
-                          <div
-                            key={row.rowNumber}
-                            className="px-3 py-2 rounded-lg bg-[#080B14]/90 border border-slate-800 text-xs sm:text-sm text-slate-200"
-                          >
-                            <span className="font-mono-num font-bold text-violet-300 mr-2">
-                              {row.rowNumber})
-                            </span>
-                            {Array.isArray(row.words)
-                              ? row.words
-                                  .map((w: any) => w.template || w.cue || w.word || '')
-                                  .join(', ')
-                              : ''}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    {Array.isArray(snap.leftItems) && Array.isArray(snap.rightItems) && (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
-                        <div className="p-3 rounded-xl bg-[#080B14]/90 border border-slate-800 space-y-1">
-                          {snap.leftItems.map((item: any) => (
-                            <div key={item.key}>
-                              <strong className="text-violet-300">{item.key})</strong> {item.text}
-                            </div>
-                          ))}
-                        </div>
-                        <div className="p-3 rounded-xl bg-[#080B14]/90 border border-slate-800 space-y-1">
-                          {snap.rightItems.map((item: any) => (
-                            <div key={item.key}>
-                              <strong className="text-violet-300">{item.key})</strong> {item.text}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {Array.isArray(snap.words) && (
-                      <div className="p-3 rounded-xl bg-[#080B14] border border-slate-800 text-xs sm:text-sm text-slate-200">
-                        Слова: {snap.words.join(', ')}
-                      </div>
-                    )}
-
-                    {Array.isArray(snap.items) && (
-                      <div className="p-3 rounded-xl bg-[#080B14] border border-slate-800 text-xs sm:text-sm text-slate-200">
-                        Слова: {snap.items.map((it: any) => it.word).join(', ')}
-                      </div>
-                    )}
-
-                    {Array.isArray(snap.options) && (
-                      <div className="space-y-1.5">
-                        <div className="text-xs font-semibold text-slate-400">
-                          Варианты ответа:
-                        </div>
-                        {snap.options.map((opt: string, i: number) => (
-                          <div
-                            key={i}
-                            className="px-3 py-2 rounded-lg bg-[#080B14]/90 border border-slate-800 text-xs sm:text-sm text-slate-300"
-                          >
-                            {i + 1}) {opt}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    {snap.ruleExplanation && (
-                      <div className="p-3.5 rounded-xl bg-violet-500/10 border border-violet-500/30 text-xs sm:text-sm text-slate-200 whitespace-pre-line">
-                        <div className="font-semibold text-violet-300 mb-1">
-                          {snap.ruleTitle || 'Пояснение правила'}
-                        </div>
-                        {snap.ruleExplanation}
-                      </div>
-                    )}
-                  </div>
-                );
-              })()
-            ) : (
-              <div className="p-3.5 rounded-xl bg-[#080B14] border border-slate-800 text-sm text-slate-200">
-                {selectedAttempt.previewText}
-              </div>
-            )}         
+                  {snap.sentence && (
+                    <div className="p-3 rounded-xl bg-[#080B14] border border-slate-800 text-slate-200 whitespace-pre-line leading-relaxed">
+                      {snap.sentence}
                     </div>
+                  )}
+
+                  {snap.sentenceTemplate && (
+                    <div className="p-3 rounded-xl bg-[#080B14] border border-slate-800 text-slate-200 whitespace-pre-line leading-relaxed">
+                      {snap.type === 'ege_task15'
+                        ? String(snap.sentenceTemplate).replace(/\{(\d+)\}/g, '($1)[н/нн]')
+                        : snap.expectedDigits !== undefined
+                        ? snap.sentenceTemplate
+                        : String(snap.sentenceTemplate).replace(
+                            /\[_\]/g,
+                            () => `(${++punctSlotCounter})`
+                          )}
+                    </div>
+                  )}
+
+                  {cleanClozeText && (
+                    <div className="p-3 rounded-xl bg-[#080B14] border border-slate-800 text-slate-200 whitespace-pre-line leading-relaxed">
+                      {cleanClozeText}
+                    </div>
+                  )}
+
+                  {snap.textWithErrors && (
+                    <div className="p-3 rounded-xl bg-[#080B14] border border-slate-800 text-slate-200 whitespace-pre-line leading-relaxed">
+                      {snap.textWithErrors}
+                    </div>
+                  )}
+
+                  {snap.targetPhrase && !snap.sentence && (
+                    <div className="p-3 rounded-xl bg-[#080B14] border border-slate-800 text-slate-200">
+                      Фразеологизм:{' '}
+                      <strong className="text-violet-300">«{snap.targetPhrase}»</strong>
+                    </div>
+                  )}
+
+                  {(snap.fullWord || snap.word) && (
+                    <div className="p-3 rounded-xl bg-[#080B14] border border-slate-800 text-slate-200">
+                      Слово для разбора:{' '}
+                      <strong className="text-violet-300 font-mono-num">
+                        {snap.fullWord || snap.word}
+                      </strong>
+                    </div>
+                  )}
+
+                  {Array.isArray(snap.rows) && snap.rows.length > 0 && (
+                    <div className="space-y-1.5">
+                      <div className="text-xs font-semibold text-slate-400">
+                        Ряды слов / предложений:
+                      </div>
+                      {snap.rows.map((row: any) => (
+                        <div
+                          key={row.rowNumber}
+                          className="px-3 py-2 rounded-lg bg-[#080B14]/90 border border-slate-800 text-xs sm:text-sm text-slate-200 leading-relaxed"
+                        >
+                          <span className="font-mono-num font-bold text-violet-300 mr-2">
+                            {row.rowNumber})
+                          </span>
+                          {Array.isArray(row.words)
+                            ? row.words
+                                .map(
+                                  (w: any) =>
+                                    w.sentence ||
+                                    w.template ||
+                                    w.cue ||
+                                    w.word ||
+                                    ''
+                                )
+                                .filter(Boolean)
+                                .join(' / ')
+                            : ''}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {Array.isArray(snap.leftItems) && Array.isArray(snap.rightItems) && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+                      <div className="p-3 rounded-xl bg-[#080B14]/90 border border-slate-800 space-y-1">
+                        {snap.leftItems.map((item: any) => (
+                          <div key={item.key}>
+                            <strong className="text-violet-300">{item.key})</strong> {item.text}
+                          </div>
+                        ))}
+                      </div>
+                      <div className="p-3 rounded-xl bg-[#080B14]/90 border border-slate-800 space-y-1">
+                        {snap.rightItems.map((item: any) => (
+                          <div key={item.key}>
+                            <strong className="text-violet-300">{item.key})</strong> {item.text}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {Array.isArray(snap.words) && (
+                    <div className="p-3 rounded-xl bg-[#080B14] border border-slate-800 text-xs sm:text-sm text-slate-200">
+                      Слова: {snap.words.join(', ')}
+                    </div>
+                  )}
+
+                  {Array.isArray(snap.items) && (
+                    <div className="p-3 rounded-xl bg-[#080B14] border border-slate-800 text-xs sm:text-sm text-slate-200">
+                      Слова: {snap.items.map((it: any) => it.word).join(', ')}
+                    </div>
+                  )}
+
+                  {Array.isArray(snap.options) && snap.options.length > 0 && (
+                    <div className="space-y-1.5">
+                      <div className="text-xs font-semibold text-slate-400">
+                        Варианты ответа:
+                      </div>
+                      {snap.options.map((opt: string, i: number) => (
+                        <div
+                          key={i}
+                          className="px-3 py-2 rounded-lg bg-[#080B14]/90 border border-slate-800 text-xs sm:text-sm text-slate-300"
+                        >
+                          {i + 1}) {opt}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {snap.ruleExplanation && (
+                    <div className="p-3.5 rounded-xl bg-violet-500/10 border border-violet-500/30 text-xs sm:text-sm text-slate-200 whitespace-pre-line">
+                      <div className="font-semibold text-violet-300 mb-1">
+                        {snap.ruleTitle || 'Пояснение правила'}
+                      </div>
+                      {snap.ruleExplanation}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+          </div>
         </div>
       )}
     </div>
