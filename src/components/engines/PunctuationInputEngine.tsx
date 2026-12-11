@@ -179,6 +179,7 @@ export const PunctuationInputEngine: React.FC<PunctuationInputEngineProps> = ({
   const segments = isDigitMode ? [] : question.sentenceTemplate.split('[_]');
   const slotCount = isDigitMode ? 0 : Math.max(0, segments.length - 1);
   const expectedMarks = question.expectedMarks ?? [];
+  const targetPunct = detectTargetPunctuation(question);
 
   const initialValues = (): string[] => {
     if (savedState?.userState?.values) return savedState.userState.values;
