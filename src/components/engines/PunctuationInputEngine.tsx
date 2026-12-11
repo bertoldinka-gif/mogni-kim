@@ -130,6 +130,28 @@ function formatMarkLabel(mark: string): string {
   return mark;
 }
 
+function detectTargetPunctuation(question: {
+  prompt?: string;
+  topicTag?: string;
+  subtopic?: string;
+}): {
+  mark: string;
+  pluralLabel: string;
+} {
+  const haystack = `${question.prompt ?? ''} ${question.topicTag ?? ''} ${question.subtopic ?? ''}`.toLowerCase();
+
+  if (haystack.includes('тире')) {
+    return { mark: '—', pluralLabel: 'тире' };
+  }
+  if (haystack.includes('двоеточ')) {
+    return { mark: ':', pluralLabel: 'двоеточия' };
+  }
+  if (haystack.includes('кавычк')) {
+    return { mark: '«»', pluralLabel: 'кавычки' };
+  }
+  return { mark: ',', pluralLabel: 'запятые' };
+}
+
 function normalizeDigitCode(raw: string): string {
   const digits = raw.replace(/\D/g, '');
   if (!digits) return '';
@@ -491,16 +513,16 @@ export const PunctuationInputEngine: React.FC<PunctuationInputEngineProps> = ({
           'bg-violet-500/20 border-violet-400/50 text-violet-200 hover:bg-violet-500/35 hover:border-violet-300';
         let label = part;
 
-        if (submitted) {
+                    if (submitted) {
           if (expectedComma && userSelected) {
             badgeClass = 'bg-emerald-500/25 border-emerald-400 text-emerald-200';
-            label = `(${digit},)`;
+            label = `(${digit}${targetPunct.mark})`;
           } else if (!expectedComma && !userSelected) {
             badgeClass = 'bg-emerald-500/15 border-emerald-500/50 text-emerald-300';
             label = part;
           } else if (expectedComma && !userSelected) {
             badgeClass = 'bg-rose-500/25 border-rose-400 text-rose-200';
-            label = `(${digit} + ,)`;
+            label = `(${digit} + ${targetPunct.mark})`;
           } else {
             badgeClass = 'bg-rose-500/25 border-rose-400 text-rose-200 line-through';
             label = part;
@@ -508,7 +530,7 @@ export const PunctuationInputEngine: React.FC<PunctuationInputEngineProps> = ({
         } else if (userSelected) {
           badgeClass =
             'bg-indigo-500/35 border-indigo-300 text-white shadow-sm shadow-indigo-500/30 ring-1 ring-indigo-400/50';
-          label = `(${digit},)`;
+          label = `(${digit}${targetPunct.mark})`;
         }
 
         if (!submitted) {
@@ -693,12 +715,13 @@ export const PunctuationInputEngine: React.FC<PunctuationInputEngineProps> = ({
         {/* Bottom Controls */}
         {isDigitMode ? (
           <div className="space-y-2.5 pt-1">
-            <label
-              htmlFor={`punct-digits-${question.id}`}
-              className="block text-sm font-semibold text-slate-200"
-            >
-              Ответ (цифры, на месте которых должны стоять запятые):
-            </label>
+           <label
+  htmlFor={`punct-digits-${question.id}`}
+  className="block text-sm font-semibold text-slate-200"
+>
+  Ответ (цифры, на месте которых должны стоять {targetPunct.pluralLabel}):
+</label>
+
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
               <div className="relative flex-1">
                 <Keyboard className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
