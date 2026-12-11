@@ -137,17 +137,24 @@ function detectTargetPunctuation(question: {
 }): {
   mark: string;
   pluralLabel: string;
+  isQuotes?: boolean;
 } {
-  const haystack = `${question.prompt ?? ''} ${question.topicTag ?? ''} ${question.subtopic ?? ''}`.toLowerCase();
+  const tag = `${question.topicTag ?? ''} ${question.subtopic ?? ''}`.toLowerCase();
+  const prompt = (question.prompt ?? '').toLowerCase();
 
+  if (tag.includes('егэ')) {
+    return { mark: ',', pluralLabel: 'запятые' };
+  }
+
+  const haystack = `${prompt} ${tag}`;
   if (haystack.includes('тире')) {
     return { mark: '—', pluralLabel: 'тире' };
   }
   if (haystack.includes('двоеточ')) {
     return { mark: ':', pluralLabel: 'двоеточия' };
   }
-  if (haystack.includes('кавычк')) {
-    return { mark: '«»', pluralLabel: 'кавычки' };
+  if (haystack.includes('кавыч') || haystack.includes('«') || haystack.includes('»')) {
+    return { mark: '«»', pluralLabel: 'кавычки', isQuotes: true };
   }
   return { mark: ',', pluralLabel: 'запятые' };
 }
@@ -503,6 +510,16 @@ export const PunctuationInputEngine: React.FC<PunctuationInputEngineProps> = ({
     const userSet = parseSet(digitsInput);
     const parts = question.sentenceTemplate.split(/(\(\d+\))/g);
 
+    const sortedUserDigits = Array.from(userSet).sort((a, b) => Number(a) - Number(b));
+const sortedExpectedDigits = Array.from(expectedSet).sort((a, b) => Number(a) - Number(b));
+
+const getMarkForDigit = (digit: string, sourceList: string[]): string => {
+  if (!targetPunct.isQuotes) return targetPunct.mark;
+  const pos = sourceList.indexOf(digit);
+  if (pos === -1) return '«»';
+  return pos % 2 === 0 ? '«' : '»';
+};
+
     return parts.map((part, pIdx) => {
       const match = part.match(/^\((\d+)\)$/);
       if (match) {
@@ -514,24 +531,27 @@ export const PunctuationInputEngine: React.FC<PunctuationInputEngineProps> = ({
           'bg-violet-500/20 border-violet-400/50 text-violet-200 hover:bg-violet-500/35 hover:border-violet-300';
         let label = part;
 
-                    if (submitted) {
+                         if (submitted) {
           if (expectedComma && userSelected) {
+            const m = getMarkForDigit(digit, sortedExpectedDigits);
             badgeClass = 'bg-emerald-500/25 border-emerald-400 text-emerald-200';
-            label = `(${digit}${targetPunct.mark})`;
+            label = `(${digit}${m})`;
           } else if (!expectedComma && !userSelected) {
             badgeClass = 'bg-emerald-500/15 border-emerald-500/50 text-emerald-300';
             label = part;
           } else if (expectedComma && !userSelected) {
+            const m = getMarkForDigit(digit, sortedExpectedDigits);
             badgeClass = 'bg-rose-500/25 border-rose-400 text-rose-200';
-            label = `(${digit} + ${targetPunct.mark})`;
+            label = `(${digit} + ${m})`;
           } else {
             badgeClass = 'bg-rose-500/25 border-rose-400 text-rose-200 line-through';
             label = part;
           }
         } else if (userSelected) {
+          const m = getMarkForDigit(digit, sortedUserDigits);
           badgeClass =
             'bg-indigo-500/35 border-indigo-300 text-white shadow-sm shadow-indigo-500/30 ring-1 ring-indigo-400/50';
-          label = `(${digit}${targetPunct.mark})`;
+          label = `(${digit}${m})`;
         }
 
         if (!submitted) {
