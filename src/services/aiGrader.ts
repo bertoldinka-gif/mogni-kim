@@ -822,3 +822,11 @@ export async function evaluateEssayWithAI(
           : demoFallback.improvements,
       };
     }
+      };
+    }
+
+    throw new Error('ИИ вернул некорректный формат отчёта. Попробуйте ещё раз.');
+  }
+
+  return buildDemoReport(payload);
+}
