@@ -623,14 +623,14 @@ function buildDemoReport(payload: AiGradingPayload): AiGradingReport {
           code: 'К9',
           title: 'Грамматические нормы',
           score: 0,
-          maxScore: 2,
+          maxScore: 3,
           comment: '0 баллов (объём менее 150 слов).',
         },
         {
           code: 'К10',
           title: 'Речевые нормы',
           score: 0,
-          maxScore: 2,
+          maxScore: 3,
           comment: '0 баллов (объём менее 150 слов).',
         },
       ];
