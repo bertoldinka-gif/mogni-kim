@@ -551,14 +551,14 @@ function buildDemoReport(payload: AiGradingPayload): AiGradingReport {
           code: 'К9',
           title: 'Грамматические нормы',
           score: 2,
-          maxScore: 2,
+          maxScore: 3,
           comment: 'Нарушений видо-временной соотнесённости глаголов и управления не выявлено.',
         },
         {
           code: 'К10',
           title: 'Речевые нормы',
           score: 1,
-          maxScore: 2,
+          maxScore: 3,
           comment: 'Обратите внимание на возможные лексические повторы и точность сочетаемости слов.',
         },
       ]
@@ -731,23 +731,73 @@ export async function evaluateEssayWithAI(
       throw new Error(data.error);
     }
 
-    const parsed = data.reply ? extractJsonObject(data.reply) : null;
+       const parsed = data.reply ? extractJsonObject(data.reply) : null;
     if (parsed && Array.isArray(parsed.criteria)) {
       const demoFallback = buildDemoReport(payload);
+      const rawCriteria = parsed.criteria as Array<Partial<AiCriterionScore>>;
+
+      const normalizedCriteria: AiCriterionScore[] = demoFallback.criteria.map(
+        (template, idx) => {
+          const found =
+            rawCriteria.find(
+              (c) =>
+                typeof c.code === 'string' &&
+                c.code.trim().toUpperCase() === template.code.toUpperCase()
+            ) ?? rawCriteria[idx];
+
+          const maxScore = template.maxScore;
+          const rawScore =
+            typeof found?.score === 'number' && Number.isFinite(found.score)
+              ? Math.round(found.score)
+              : 0;
+          const clampedScore = Math.max(0, Math.min(rawScore, maxScore));
+
+          return {
+            code: template.code,
+            title:
+              typeof found?.title === 'string' && found.title.trim()
+                ? found.title.trim()
+                : template.title,
+            score: clampedScore,
+            maxScore,
+            passed:
+              typeof found?.passed === 'boolean'
+                ? found.passed
+                : clampedScore > 0,
+            statusLabel:
+              typeof found?.statusLabel === 'string'
+                ? found.statusLabel
+                : template.statusLabel,
+            comment:
+              typeof found?.comment === 'string' && found.comment.trim()
+                ? found.comment.trim()
+                : template.comment,
+          };
+        }
+      );
+
+      const computedTotal = normalizedCriteria.reduce(
+        (sum, item) => sum + item.score,
+        0
+      );
+      const computedMax = normalizedCriteria.reduce(
+        (sum, item) => sum + item.maxScore,
+        0
+      );
+
       return {
         isDemo: false,
-        totalScore:
-          typeof parsed.totalScore === 'number'
+        totalScore: isFinal
+          ? typeof parsed.totalScore === 'number'
             ? parsed.totalScore
-            : demoFallback.totalScore,
-        maxTotalScore:
-          typeof parsed.maxTotalScore === 'number'
-            ? parsed.maxTotalScore
-            : demoFallback.maxTotalScore,
-        verdictLabel:
-          typeof parsed.verdictLabel === 'string'
+            : computedTotal
+          : computedTotal,
+        maxTotalScore: isFinal ? 5 : computedMax,
+        verdictLabel: isFinal
+          ? typeof parsed.verdictLabel === 'string'
             ? parsed.verdictLabel
-            : demoFallback.verdictLabel,
+            : demoFallback.verdictLabel
+          : `Оценка эксперта: ${computedTotal} из ${computedMax} баллов`,
         isPassFail:
           typeof parsed.isPassFail === 'boolean'
             ? parsed.isPassFail
@@ -763,7 +813,7 @@ export async function evaluateEssayWithAI(
           typeof parsed.rubricNote === 'string'
             ? parsed.rubricNote
             : demoFallback.rubricNote,
-        criteria: parsed.criteria as AiCriterionScore[],
+        criteria: normalizedCriteria,
         strengths: Array.isArray(parsed.strengths)
           ? (parsed.strengths as string[])
           : demoFallback.strengths,
@@ -772,10 +822,3 @@ export async function evaluateEssayWithAI(
           : demoFallback.improvements,
       };
     }
-
-    throw new Error('Не удалось распознать ответ эксперта YandexGPT');
-  }
-
-  await new Promise((resolve) => setTimeout(resolve, 1500));
-  return buildDemoReport(payload);
-}
