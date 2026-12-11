@@ -817,11 +817,9 @@ export async function evaluateEssayWithAI(
         strengths: Array.isArray(parsed.strengths)
           ? (parsed.strengths as string[])
           : demoFallback.strengths,
-        improvements: Array.isArray(parsed.improvements)
+                improvements: Array.isArray(parsed.improvements)
           ? (parsed.improvements as string[])
           : demoFallback.improvements,
-      };
-    }
       };
     }
 
