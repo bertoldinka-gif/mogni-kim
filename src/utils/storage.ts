@@ -794,6 +794,15 @@ export function openFipiLootbox(user: UserProfile): {
     }
     return grantGift('Все титулы и наставники собраны — выпал коллекционный подарок!');
   }
+  // 10% Consolation XP Cashback (+50 to +150 XP)
+  const cashback = Math.floor(Math.random() * 11) * 10 + 50;
+  nextXp += cashback;
+  const updated = updateUserProfile({ ...normalized, xp: nextXp });
+  return {
+    user: updated,
+    reward: { kind: 'xp', xpAmount: cashback },
+  };
+}
 
 
 // --- Persistent Mistake Folder ---
