@@ -88,7 +88,7 @@ export const HeaderTaskSearch: React.FC<HeaderTaskSearchProps> = ({ tasks }) => 
       const rowsWords =
         task.rows
           ?.flatMap((r) =>
-            r.words?.map((w) => w.template.replace('..', w.expectedLetter || ''))
+            r.words?.map((w) => (w.template || '').replace('..', w.expectedLetter || ''))
           )
           .join(' ') || '';
 
@@ -121,7 +121,7 @@ export const HeaderTaskSearch: React.FC<HeaderTaskSearchProps> = ({ tasks }) => 
         task.sentence ||
         (task.words ? task.words.join(', ') : '') ||
         (task.rows?.[0]?.words
-          ? `1) ${task.rows[0].words.map((w) => w.template).join(', ')}`
+          ? `1) ${task.rows[0].words.map((w) => w.template || '').join(', ')}`
           : '') ||
         (task.rightItems?.[0]?.text ? `1) ${task.rightItems[0].text}` : '') ||
         (task.options?.[0] ? task.options[0] : '') ||
@@ -446,13 +446,13 @@ export const HeaderTaskSearch: React.FC<HeaderTaskSearchProps> = ({ tasks }) => 
                       </span>
                       <div className="flex flex-wrap items-center">
                         {row.words.map((w, i) => {
-                          const [before, after] = w.template.split('..');
+                          const [before, after] = (w.template || '').split('..');
                           return (
                             <span key={i}>
                               {before}
                               {showAnswer ? (
                                 <span className="font-bold text-emerald-400 border-b border-emerald-500/50 mx-0.5">
-                                  {w.expectedLetter}
+                                  {w.expectedLetter || ''}
                                 </span>
                               ) : (
                                 <span className="text-slate-500 mx-0.5">..</span>
