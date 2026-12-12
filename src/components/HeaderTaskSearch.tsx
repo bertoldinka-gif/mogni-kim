@@ -288,8 +288,8 @@ export const HeaderTaskSearch: React.FC<HeaderTaskSearchProps> = ({ tasks }) => 
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-medium text-indigo-400">
-                         {task.topicTag || task.id}
-{task.subtopic ? ` · ${task.subtopic}` : ''}
+                          {task.topicTag || task.id}
+                          {task.subtopic ? ` · ${task.subtopic}` : ''}
                         </span>
                         <span className="text-[11px] text-slate-500 font-mono">
                           {task.id}
@@ -306,216 +306,259 @@ export const HeaderTaskSearch: React.FC<HeaderTaskSearchProps> = ({ tasks }) => 
           </div>
         )}
       </div>
-{selectedTask && (
-<div
-className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
-onClick={() => setSelectedTask(null)}
->
-<div
-className="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 shadow-2xl text-slate-100"
-onClick={(e) => e.stopPropagation()}
->
-
-
-
-
-{selectedTask.topicTag || 'Задание'}
-{selectedTask.subtopic ? ` · ${selectedTask.subtopic}` : ''}
-
-
-{selectedTask.id}
-
-
-{selectedTask.ruleTitle && (
-
-{selectedTask.ruleTitle}
-
-)}
-
-<button
-onClick={() => setSelectedTask(null)}
-className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
->
-
-
-{microText && (
-
-
-
- Текст к заданию
-
-{microText.length > 350 && (
-<button
-onClick={() => setIsContextExpanded((p) => !p)}
-className="text-xs text-indigo-400 hover:text-indigo-300"
->
-{isContextExpanded ? 'Свернуть' : 'Развернуть полностью'}
-
-)}
-
-<div
-className={
-isContextExpanded ? 'whitespace-pre-line' : 'line-clamp-4'
-}
->
-{renderBoldMarkdown(microText)}
-
-
-)}
-{selectedTask.prompt && (
-{selectedTask.prompt}
-)}
-{selectedTask.words && (
-
-{selectedTask.words.map((word, idx) => (
-
-{word}
-
-))}
-
-)}
-{(selectedTask.markupText ||
-selectedTask.sentenceTemplate ||
-selectedTask.sentence) && (
-
-{renderMainText(selectedTask, showAnswer)}
-
-)}
-{selectedTask.options && (
-
-{selectedTask.options.map((opt, idx) => {
-const correctIndices = getCorrectIndices(selectedTask);
-const isCorrectOpt =
-showAnswer && correctIndices?.includes(idx);
-const hasPrefix = /^\d+[).]/.test(opt.trim());
-return (
-<div
-key={idx}
-className={`flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl border transition ${ isCorrectOpt ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-100' : 'bg-slate-800/60 border-slate-700/80 text-slate-200' }`}
->
-{!hasPrefix && (
-<span
-className={`font-bold shrink-0 ${ isCorrectOpt ? 'text-emerald-400' : 'text-indigo-400' }`}
->
-{idx + 1})
-
-)}
-{opt}
-
-);
-})}
-
-)}
-{selectedTask.rows && (
-
-{selectedTask.rows.map((row) => {
-const isCorrectRow =
-showAnswer &&
-selectedTask.correctRows?.includes(row.rowNumber);
-return (
-<div
-key={row.rowNumber}
-className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl border transition ${ isCorrectRow ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-100' : 'bg-slate-800/60 border-slate-700/80 text-slate-200' }`}
->
-<span
-className={`font-bold w-5 shrink-0 ${ isCorrectRow ? 'text-emerald-400' : 'text-indigo-400' }`}
->
-{row.rowNumber})
-
-
-{row.words.map((w, i) => {
-const [before, after] = w.template.split('..');
-return (
-
-{before}
-{showAnswer ? (
-
-{w.expectedLetter}
-
-) : (
-..
-)}
-{after}
-{i < row.words.length - 1 ? ',' : ''}
-
-);
-})}
-
-
-);
-})}
-
-)}
-{selectedTask.leftItems && selectedTask.rightItems && (
-
-
-
-Правила
-
-{selectedTask.leftItems.map((item) => (
-
-
-{item.key})
-
-{item.text}
-
-))}
-Предложения
-
-{selectedTask.rightItems.map((item) => (
-
-
-{item.number})
-
-{item.text}
-
-))}
-
-
-)}
-{selectedTask.hint && !showAnswer && (
-
-
-Подсказка: {selectedTask.hint}
-
-)}
-<button
-onClick={() => setShowAnswer((prev) => !prev)}
-className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 hover:bg-indigo-500 text-white transition"
->
-{showAnswer ? (
-<>
- Скрыть ответ и разбор
-</>
-) : (
-<>
- Показать ответ и правило
-</>
-)}
-{showAnswer && (
-
-{getFormattedAnswer(selectedTask) && (
-
-Верный ответ:{' '}
-
-{getFormattedAnswer(selectedTask)}
-
-
-)}
-{selectedTask.ruleExplanation && (
-
-
-
-{selectedTask.ruleExplanation}
-
-
-)}
-
-)}
-
-
-
-)}
-</>
-);
+      
+      {selectedTask && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+          onClick={() => setSelectedTask(null)}
+        >
+          <div
+            className="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 shadow-2xl text-slate-100"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 mb-4">
+              <div>
+                <div className="text-xs font-semibold text-indigo-400 uppercase tracking-wider mb-1">
+                  {selectedTask.topicTag || 'Задание'}
+                  {selectedTask.subtopic ? ` · ${selectedTask.subtopic}` : ''}
+                </div>
+                <div className="text-sm text-slate-400 font-mono">
+                  {selectedTask.id}
+                </div>
+                {selectedTask.ruleTitle && (
+                  <div className="text-lg font-bold text-slate-100 mt-2">
+                    {selectedTask.ruleTitle}
+                  </div>
+                )}
+              </div>
+              <button
+                onClick={() => setSelectedTask(null)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {microText && (
+              <div className="mb-4">
+                <div className="text-xs font-semibold text-indigo-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                  <FileText className="w-4 h-4" />
+                  Текст к заданию
+                </div>
+                {microText.length > 350 && (
+                  <button
+                    onClick={() => setIsContextExpanded((p) => !p)}
+                    className="text-xs text-indigo-400 hover:text-indigo-300 mb-2"
+                  >
+                    {isContextExpanded ? 'Свернуть' : 'Развернуть полностью'}
+                  </button>
+                )}
+                <div
+                  className={`text-sm text-slate-300 leading-relaxed bg-slate-800/50 p-3 rounded-lg ${
+                    isContextExpanded ? 'whitespace-pre-line' : 'line-clamp-4'
+                  }`}
+                >
+                  {renderBoldMarkdown(microText)}
+                </div>
+              </div>
+            )}
+
+            {selectedTask.prompt && (
+              <div className="mb-4 text-sm text-slate-200 font-medium">
+                {selectedTask.prompt}
+              </div>
+            )}
+
+            {selectedTask.words && (
+              <div className="mb-4 flex flex-wrap gap-2">
+                {selectedTask.words.map((word, idx) => (
+                  <span
+                    key={idx}
+                    className="px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-sm text-slate-200"
+                  >
+                    {word}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {(selectedTask.markupText ||
+              selectedTask.sentenceTemplate ||
+              selectedTask.sentence) && (
+              <div className="mb-4 text-base leading-relaxed text-slate-200 bg-slate-800/30 p-4 rounded-xl border border-slate-700/50">
+                {renderMainText(selectedTask, showAnswer)}
+              </div>
+            )}
+
+            {selectedTask.options && (
+              <div className="mb-4 space-y-2">
+                {selectedTask.options.map((opt, idx) => {
+                  const correctIndices = getCorrectIndices(selectedTask);
+                  const isCorrectOpt =
+                    showAnswer && correctIndices?.includes(idx);
+                  const hasPrefix = /^\d+[).]/.test(opt.trim());
+                  return (
+                    <div
+                      key={idx}
+                      className={`flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl border transition ${
+                        isCorrectOpt
+                          ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-100'
+                          : 'bg-slate-800/60 border-slate-700/80 text-slate-200'
+                      }`}
+                    >
+                      {!hasPrefix && (
+                        <span
+                          className={`font-bold shrink-0 ${
+                            isCorrectOpt ? 'text-emerald-400' : 'text-indigo-400'
+                          }`}
+                        >
+                          {idx + 1})
+                        </span>
+                      )}
+                      <span>{opt}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {selectedTask.rows && (
+              <div className="mb-4 space-y-2">
+                {selectedTask.rows.map((row) => {
+                  const isCorrectRow =
+                    showAnswer &&
+                    selectedTask.correctRows?.includes(row.rowNumber);
+                  return (
+                    <div
+                      key={row.rowNumber}
+                      className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl border transition ${
+                        isCorrectRow
+                          ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-100'
+                          : 'bg-slate-800/60 border-slate-700/80 text-slate-200'
+                      }`}
+                    >
+                      <span
+                        className={`font-bold w-5 shrink-0 ${
+                          isCorrectRow ? 'text-emerald-400' : 'text-indigo-400'
+                        }`}
+                      >
+                        {row.rowNumber})
+                      </span>
+                      <div className="flex flex-wrap items-center">
+                        {row.words.map((w, i) => {
+                          const [before, after] = w.template.split('..');
+                          return (
+                            <span key={i}>
+                              {before}
+                              {showAnswer ? (
+                                <span className="font-bold text-emerald-400 border-b border-emerald-500/50 mx-0.5">
+                                  {w.expectedLetter}
+                                </span>
+                              ) : (
+                                <span className="text-slate-500 mx-0.5">..</span>
+                              )}
+                              {after}
+                              {i < row.words.length - 1 ? ', ' : ''}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {selectedTask.leftItems && selectedTask.rightItems && (
+              <div className="mb-4">
+                <div className="text-xs font-semibold text-indigo-400 uppercase tracking-wider mb-2">
+                  Правила
+                </div>
+                <div className="space-y-2 mb-4">
+                  {selectedTask.leftItems.map((item) => (
+                    <div
+                      key={item.key}
+                      className="flex gap-2 text-sm text-slate-300 bg-slate-800/50 p-2.5 rounded-lg"
+                    >
+                      <span className="font-bold text-indigo-400 shrink-0">
+                        {item.key})
+                      </span>
+                      <span>{item.text}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="text-xs font-semibold text-indigo-400 uppercase tracking-wider mb-2">
+                  Предложения
+                </div>
+                <div className="space-y-2">
+                  {selectedTask.rightItems.map((item) => (
+                    <div
+                      key={item.number}
+                      className="flex gap-2 text-sm text-slate-300 bg-slate-800/50 p-2.5 rounded-lg"
+                    >
+                      <span className="font-bold text-indigo-400 shrink-0">
+                        {item.number})
+                      </span>
+                      <span>{item.text}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {selectedTask.hint && !showAnswer && (
+              <div className="mb-4 p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-sm text-amber-200">
+                <span className="font-semibold">Подсказка:</span>{' '}
+                {selectedTask.hint}
+              </div>
+            )}
+
+            <button
+              onClick={() => setShowAnswer((prev) => !prev)}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 hover:bg-indigo-500 text-white transition"
+            >
+              {showAnswer ? (
+                <>
+                  <EyeOff className="w-4 h-4" />
+                  Скрыть ответ и разбор
+                </>
+              ) : (
+                <>
+                  <Eye className="w-4 h-4" />
+                  Показать ответ и правило
+                </>
+              )}
+            </button>
+
+            {showAnswer && (
+              <div className="mt-4 pt-4 border-t border-slate-700/60 animate-in fade-in slide-in-from-top-2 duration-200">
+                {getFormattedAnswer(selectedTask) && (
+                  <div className="mb-4">
+                    <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
+                      Верный ответ:
+                    </div>
+                    <div className="text-lg font-bold text-emerald-400 font-mono break-all">
+                      {getFormattedAnswer(selectedTask)}
+                    </div>
+                  </div>
+                )}
+
+                {selectedTask.ruleExplanation && (
+                  <div>
+                    <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
+                      Разбор
+                    </div>
+                    <div className="text-sm text-slate-300 leading-relaxed bg-slate-800/40 p-3.5 rounded-lg border border-slate-700/40">
+                      {selectedTask.ruleExplanation}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </>
+  );
 };
