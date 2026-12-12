@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Search, X, BookOpen, Eye, EyeOff, Sparkles, FileText } from 'lucide-react';
 
 export interface SearchableTask {
@@ -307,13 +308,13 @@ export const HeaderTaskSearch: React.FC<HeaderTaskSearchProps> = ({ tasks }) => 
         )}
       </div>
       
-      {selectedTask && (
+      {selectedTask && createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto"
           onClick={() => setSelectedTask(null)}
         >
           <div
-            className="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 shadow-2xl text-slate-100"
+            className="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 shadow-2xl text-slate-100 my-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4 mb-4">
@@ -557,7 +558,8 @@ export const HeaderTaskSearch: React.FC<HeaderTaskSearchProps> = ({ tasks }) => 
               </div>
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );
