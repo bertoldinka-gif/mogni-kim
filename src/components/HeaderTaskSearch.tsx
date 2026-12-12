@@ -391,11 +391,11 @@ const hasPrefix = /^\d+[).]/.test(opt.trim());
 return (
 <div
 key={idx}
-className={flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl border transition ${ isCorrectOpt ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-100' : 'bg-slate-800/60 border-slate-700/80 text-slate-200' }}
+className={`flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl border transition ${ isCorrectOpt ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-100' : 'bg-slate-800/60 border-slate-700/80 text-slate-200' }`}
 >
 {!hasPrefix && (
 <span
-className={font-bold shrink-0 ${ isCorrectOpt ? 'text-emerald-400' : 'text-indigo-400' }}
+className={`font-bold shrink-0 ${ isCorrectOpt ? 'text-emerald-400' : 'text-indigo-400' }`}
 >
 {idx + 1})
 
@@ -415,10 +415,10 @@ selectedTask.correctRows?.includes(row.rowNumber);
 return (
 <div
 key={row.rowNumber}
-className={flex items-center gap-3 px-3.5 py-2.5 rounded-xl border transition ${ isCorrectRow ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-100' : 'bg-slate-800/60 border-slate-700/80 text-slate-200' }}
+className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl border transition ${ isCorrectRow ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-100' : 'bg-slate-800/60 border-slate-700/80 text-slate-200' }`}
 >
 <span
-className={font-bold w-5 shrink-0 ${ isCorrectRow ? 'text-emerald-400' : 'text-indigo-400' }}
+className={`font-bold w-5 shrink-0 ${ isCorrectRow ? 'text-emerald-400' : 'text-indigo-400' }`}
 >
 {row.rowNumber})
 
