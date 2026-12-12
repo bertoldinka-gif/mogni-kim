@@ -173,15 +173,18 @@ const handleBuyGift = (giftId: string) => {
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl">
                 Испытайте удачу и получите случайную награду из хранилища:
               </p>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 font-mono-num">
-                <span className="text-violet-300">50% — Новый наставник</span>
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 font-mono-num">
+                <span className="text-violet-300">35% — Новый наставник</span>
                 <span aria-hidden="true">·</span>
-                <span className="text-cyan-300">20% — Тема оформления</span>
+                <span className="text-pink-300">25% — Коллекционный подарок</span>
                 <span aria-hidden="true">·</span>
-                <span className="text-amber-300">20% — Редкий титул</span>
+                <span className="text-cyan-300">15% — Тема оформления</span>
+                <span aria-hidden="true">·</span>
+                <span className="text-amber-300">15% — Редкий титул</span>
                 <span aria-hidden="true">·</span>
                 <span className="text-emerald-300">10% — Кэшбэк +50…150 XP</span>
               </div>
+
             </div>
           </div>
 
@@ -270,6 +273,35 @@ const handleBuyGift = (giftId: string) => {
                     {lastReward.note && (
                       <div className="text-xs text-slate-400">{lastReward.note}</div>
                     )}
+                  </div>
+                </div>
+              )}
+              {lastReward.kind === 'gift' && lastReward.item && (
+                <div className="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+                  <div className="relative shrink-0">
+                    <div
+                      aria-hidden="true"
+                      className="absolute -inset-1.5 rounded-2xl bg-gradient-to-tr from-pink-500/35 via-amber-500/25 to-violet-500/35 blur-md pointer-events-none"
+                    />
+                    <div className="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-pink-500/20 to-violet-600/20 border border-pink-400/50 flex items-center justify-center text-3xl shadow-lg">
+                      {lastReward.item.emoji}
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                      <span className="text-xs font-semibold text-emerald-400">
+                        Выпал коллекционный подарок!
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-pink-500/15 border border-pink-500/30 text-[11px] text-pink-300">
+                        {lastReward.item.tag} · #{lastReward.gift.serialNumber}
+                      </span>
+                    </div>
+                    <div className="font-display text-lg font-bold text-white">
+                      {lastReward.item.name}
+                    </div>
+                    <div className="text-xs text-slate-400">
+                      {lastReward.note ?? 'Подарок добавлен на полку в вашем профиле.'}
+                    </div>
                   </div>
                 </div>
               )}
