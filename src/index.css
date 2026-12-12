@@ -69,21 +69,22 @@
     --accent-glow: rgba(234, 88, 12, 0.14); /* Тёплое солнечное свечение сверху */
   }
 
-  :root[data-theme='light_nord'] {
-    --bg-main: #F1F5F9;
-    --bg-card: #FFFFFF;
-    --light-surface-subtle: #F8FAFC;
-    --light-surface-muted: #E2E8F0;
-    --light-surface-sidebar: #FFFFFF;
-    --light-border: #CBD5E1;
-    --light-border-strong: #94A3B8;
-    --light-ink-primary: #0F172A;
-    --light-ink-secondary: #334155;
-    --light-ink-muted: #475569;
-    --accent-primary: #7C3AED;
-    --accent-secondary: #059669;
-    --accent-glow: rgba(124, 58, 237, 0.08);
+    :root[data-theme='light_nord'] {
+    --bg-main: #DCE6F2;               /* Морозный ледяной сланец (глубже и холоднее, без белизны) */
+    --bg-card: #F8FBFF;               /* Прохладный снежный оттенок для карточек */
+    --light-surface-subtle: #CFDDED;  /* Ледяные плашки и ховеры */
+    --light-surface-muted: #BFD1E5;   /* Активные/нажатые элементы */
+    --light-surface-sidebar: #EDF3FA; /* Холодный морозный сайдбар */
+    --light-border: #B3C5DA;          /* Чёткая ледяная рамка */
+    --light-border-strong: #8FA7C4;   /* Контрастная граница для кнопок и инпутов */
+    --light-ink-primary: #0B1628;     /* Глубокий ночной фьорд для текста */
+    --light-ink-secondary: #283A54;   /* Холодный сланцево-синий текст */
+    --light-ink-muted: #4E6482;       /* Морозный серо-голубой для подписей */
+    --accent-primary: #0284C7;        /* Яркий ледяной лазурный / фьорд */
+    --accent-secondary: #6366F1;      /* Морозный сапфирово-фиолетовый (северное сияние) */
+    --accent-glow: rgba(2, 132, 199, 0.14); /* Прохладное ледяное свечение сверху */
   }
+
   /* =====================================================
    PREMIUM NEW YEAR THEME: Зимняя полночь (winter_gala)
    ===================================================== */
