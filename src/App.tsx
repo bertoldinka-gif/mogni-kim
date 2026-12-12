@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Menu } from 'lucide-react';
 import {
   ActiveNavSection,
@@ -89,6 +89,7 @@ import { TeacherDashboard } from './components/TeacherDashboard';
 import { BirthdayRockModal } from './components/BirthdayRockModal';
 import { BugBountyModal } from './components/BugBountyModal';
 import { NewYearGarland } from './components/NewYearGarland';
+import { HeaderTaskSearch } from './components/HeaderTaskSearch';
 
 function truncatePreview(text: string, maxLen = 150): string {
   const cleaned = text.replace(/\s+/g, ' ').trim();
@@ -906,6 +907,23 @@ export default function App() {
       />
     );
   }
+  const allSearchableTasks = useMemo(() => {
+    const grades = Object.keys(GRADE_LABELS) as GradeLevel[];
+    const map = new Map<string, PlatformQuestion>();
+
+    grades.forEach((grade) => {
+      const modules = getModulesForGrade(grade);
+      modules.forEach((mod) => {
+        mod.questions?.forEach((q) => {
+          if (q?.id && !map.has(q.id)) {
+            map.set(q.id, q);
+          }
+        });
+      });
+    });
+
+    return Array.from(map.values());
+  }, []);
 
   const activeMentor = getMentorById(user.activeMentorId);
   const activeTheme = user.activeTheme || DEFAULT_THEME_ID;
@@ -939,19 +957,24 @@ export default function App() {
         onLogout={handleLogout}
       />
 
-      {/* Mobile Top Header */}
-      <header className="lg:hidden sticky top-0 z-20 flex items-center justify-between px-4 py-3 bg-[#0B0F1D]/90 backdrop-blur-md border-b border-slate-800/80">
-        <div className="flex items-center gap-2.5">
-          <LogoMark size={28} />
-          <span className="font-display text-base font-bold text-white whitespace-nowrap">
+            {/* Mobile Top Header */}
+      <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between gap-2 px-3 py-2.5 bg-[#0B0F1D]/90 backdrop-blur-md border-b border-slate-800/80">
+        <div className="flex items-center gap-2 shrink-0">
+          <LogoMark size={26} />
+          <span className="font-display text-sm font-bold text-white whitespace-nowrap hidden sm:inline">
             могни КИМ
           </span>
         </div>
+
+        <div className="flex-1 max-w-xs mx-1">
+          <HeaderTaskSearch tasks={allSearchableTasks} />
+        </div>
+
         <button
           type="button"
           onClick={() => setIsMobileMenuOpen(true)}
           aria-label="Открыть меню"
-          className="p-2 rounded-lg bg-slate-900/80 border border-slate-800 text-slate-200 hover:text-white cursor-pointer"
+          className="p-2 rounded-lg bg-slate-900/80 border border-slate-800 text-slate-200 hover:text-white cursor-pointer shrink-0"
         >
           <Menu className="w-5 h-5" />
         </button>
@@ -963,6 +986,18 @@ export default function App() {
           aria-hidden="true"
           className="app-ambient-glow pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[680px] h-[280px] rounded-full bg-violet-600/10 blur-3xl"
         />
+
+        {/* Поиск на компьютере (скрываем во время активного теста или дуэли) */}
+        {!activeSession && !activeBlitzMode && (
+          <div className="hidden lg:flex items-center justify-between gap-4 sticky top-0 z-30 px-8 py-3 bg-[#080B14]/80 backdrop-blur-md border-b border-slate-800/60">
+            <div className="text-xs text-slate-400">
+              Быстрый поиск заданий по слову, правилу или коду ФИПИ
+            </div>
+            <div className="w-96">
+              <HeaderTaskSearch tasks={allSearchableTasks} />
+            </div>
+          </div>
+        )}
 
                 <div
           className={`relative z-10 mx-auto px-4 sm:px-6 lg:px-8 ${
