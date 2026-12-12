@@ -288,8 +288,8 @@ export const HeaderTaskSearch: React.FC<HeaderTaskSearchProps> = ({ tasks }) => 
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-medium text-indigo-400">
-                          {task.topicTag || task.id}
-                          {task.subtopic ? ` · ${task.subtopic}` : ''}
+                         {task.topicTag || task.id}
+{task.subtopic ? ` · ${task.subtopic}` : ''}
                         </span>
                         <span className="text-[11px] text-slate-500 font-mono">
                           {task.id}
@@ -320,7 +320,7 @@ onClick={(e) => e.stopPropagation()}
 
 
 {selectedTask.topicTag || 'Задание'}
-{selectedTask.subtopic ?  · ${selectedTask.subtopic} : ''}
+{selectedTask.subtopic ? ` · ${selectedTask.subtopic}` : ''}
 
 
 {selectedTask.id}
