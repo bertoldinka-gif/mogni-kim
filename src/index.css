@@ -53,20 +53,20 @@
     --accent-glow: rgba(217, 70, 239, 0.18);
   }
 
-  :root[data-theme='light_parchment'] {
-    --bg-main: #F6F3EC;
-    --bg-card: #FFFFFF;
-    --light-surface-subtle: #EDE8DC;
-    --light-surface-muted: #E3DDD0;
-    --light-surface-sidebar: #FAF8F4;
-    --light-border: #DFD8C8;
-    --light-border-strong: #C9BFA9;
-    --light-ink-primary: #1C1917;
-    --light-ink-secondary: #44403C;
-    --light-ink-muted: #6B635B;
-    --accent-primary: #4F46E5;
-    --accent-secondary: #D97706;
-    --accent-glow: rgba(79, 70, 229, 0.08);
+   :root[data-theme='light_parchment'] {
+    --bg-main: #E8DEC8;               /* Насыщенный песочный пергамент (глубже и теплее) */
+    --bg-card: #FFFDF8;               /* Светлая слоновая кость для карточек */
+    --light-surface-subtle: #DFD2B8;  /* Второстепенные плашки и ховеры */
+    --light-surface-muted: #D4C3A3;   /* Активные/нажатые элементы */
+    --light-surface-sidebar: #F5EFE2; /* Тёплый кремовый сайдбар */
+    --light-border: #CBBBA0;          /* Выразительная бумажная рамка */
+    --light-border-strong: #B09D7E;   /* Контрастная граница для кнопок и инпутов */
+    --light-ink-primary: #181411;     /* Глубокие тёмные чернила */
+    --light-ink-secondary: #3D352E;   /* Насыщенный коричнево-графитовый текст */
+    --light-ink-muted: #63584D;       /* Тёплый подтон для подсказок */
+    --accent-primary: #2563EB;        /* Яркий кобальт / ультрамарин */
+    --accent-secondary: #EA580C;      /* Сочный терракотовый янтарь */
+    --accent-glow: rgba(234, 88, 12, 0.14); /* Тёплое солнечное свечение сверху */
   }
 
   :root[data-theme='light_nord'] {
