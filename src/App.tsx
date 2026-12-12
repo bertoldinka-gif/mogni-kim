@@ -289,6 +289,25 @@ export default function App() {
     user ? { nickname: user.nickname, xp: user.xp } : null
   );
 
+  // Хук useMemo вынесен в самый верх (до любых условных операторов return), чтобы избежать ошибки React #300
+  const allSearchableTasks = useMemo(() => {
+    const grades = Object.keys(GRADE_LABELS) as GradeLevel[];
+    const map = new Map<string, PlatformQuestion>();
+
+    grades.forEach((grade) => {
+      const modules = getModulesForGrade(grade);
+      modules.forEach((mod) => {
+        mod.questions?.forEach((q) => {
+          if (q?.id && !map.has(q.id)) {
+            map.set(q.id, q);
+          }
+        });
+      });
+    });
+
+    return Array.from(map.values());
+  }, []);
+
   useEffect(() => {
     checkAndConsumeInviteFromUrl();
   }, []);
@@ -907,23 +926,6 @@ export default function App() {
       />
     );
   }
-  const allSearchableTasks = useMemo(() => {
-    const grades = Object.keys(GRADE_LABELS) as GradeLevel[];
-    const map = new Map<string, PlatformQuestion>();
-
-    grades.forEach((grade) => {
-      const modules = getModulesForGrade(grade);
-      modules.forEach((mod) => {
-        mod.questions?.forEach((q) => {
-          if (q?.id && !map.has(q.id)) {
-            map.set(q.id, q);
-          }
-        });
-      });
-    });
-
-    return Array.from(map.values());
-  }, []);
 
   const activeMentor = getMentorById(user.activeMentorId);
   const activeTheme = user.activeTheme || DEFAULT_THEME_ID;
