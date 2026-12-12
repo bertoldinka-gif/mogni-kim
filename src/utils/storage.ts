@@ -10,6 +10,7 @@ import {
   GIFT_CATALOG,
   GIFT_UPGRADE_COST,
   GIFT_UPGRADE_RARITIES,
+  GiftCatalogItem,
   OwnedGiftRecord,
   generateGiftLegend,
   getMentorSignatureForGift,
@@ -620,12 +621,37 @@ export function buyOrEquipTheme(
 }
 
 export interface LootboxReward {
-  kind: 'mentor' | 'theme' | 'title' | 'xp';
+  kind: 'mentor' | 'gift' | 'theme' | 'title' | 'xp';
   mentor?: MentorCharacter;
+  gift?: OwnedGiftRecord;
+  item?: GiftCatalogItem;
   theme?: ThemeDefinition;
   title?: string;
   xpAmount?: number;
   note?: string;
+}
+const LOOTBOX_GIFT_WEIGHTS: Record<string, number> = {
+  'pushkin-quill': 40,    // 10.0% общего шанса
+  'rosenthal-scroll': 22, // 5.5%
+  'tonic-67': 16,         // 4.0%
+  'orthoepy-owl': 12,     // 3.0%
+  'fipi-nuke': 7,         // 1.75%
+  'hundred-crystal': 3,   // 0.75%
+};
+
+function pickWeightedLootboxGift(): GiftCatalogItem {
+  const pool = GIFT_CATALOG.filter((item) => (LOOTBOX_GIFT_WEIGHTS[item.id] ?? 0) > 0);
+  const totalWeight = pool.reduce(
+    (sum, item) => sum + (LOOTBOX_GIFT_WEIGHTS[item.id] ?? 0),
+    0
+  );
+  let r = Math.random() * totalWeight;
+  for (const item of pool) {
+    const w = LOOTBOX_GIFT_WEIGHTS[item.id] ?? 0;
+    if (r < w) return item;
+    r -= w;
+  }
+  return pool[0];
 }
 
 export function openFipiLootbox(user: UserProfile): {
@@ -665,6 +691,35 @@ export function openFipiLootbox(user: UserProfile): {
       reward: { kind: 'mentor' as const, mentor, note },
     };
   };
+    const grantGift = (note?: string) => {
+    const item = pickWeightedLootboxGift();
+    const activeMentor = MENTORS.find((m) => m.id === normalized.activeMentorId);
+    const currentGifts = loadUserGifts(normalized.id);
+    const serialNumber = Math.floor(10 + Math.random() * 890);
+
+    const newRecord: OwnedGiftRecord = {
+      uid: `gift-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      giftId: item.id,
+      serialNumber,
+      purchasedAt: new Date().toLocaleDateString('ru-RU'),
+      mentorId: normalized.activeMentorId ?? null,
+      mentorSignature: getMentorSignatureForGift(
+        normalized.activeMentorId,
+        activeMentor?.name
+      ),
+    };
+
+    saveUserGifts(normalized.id, [newRecord, ...currentGifts]);
+
+    const updated = updateUserProfile({
+      ...normalized,
+      xp: nextXp,
+    });
+    return {
+      user: updated,
+      reward: { kind: 'gift' as const, gift: newRecord, item, note },
+    };
+  };
 
   const grantTheme = (note?: string) => {
     const theme = unownedThemes[Math.floor(Math.random() * unownedThemes.length)];
@@ -695,10 +750,10 @@ export function openFipiLootbox(user: UserProfile): {
     };
   };
 
-  const roll = Math.random();
+    const roll = Math.random();
 
-  // 50% Mentor Drop
-  if (roll < 0.5) {
+  // 35% Mentor Drop (0.00 .. 0.35)
+  if (roll < 0.35) {
     if (unownedMentors.length > 0) return grantMentor();
     if (unownedThemes.length > 0) {
       return grantTheme(
@@ -708,21 +763,16 @@ export function openFipiLootbox(user: UserProfile): {
     if (unownedRareTitles.length > 0) {
       return grantTitle('Все наставники и темы уже открыты — выпал редкий титул!');
     }
-    const bonus = 150;
-    nextXp += bonus;
-    const updated = updateUserProfile({ ...normalized, xp: nextXp });
-    return {
-      user: updated,
-      reward: {
-        kind: 'xp',
-        xpAmount: bonus,
-        note: 'Вся коллекция собрана — начислен бонусный кэшбэк!',
-      },
-    };
+    return grantGift('Все наставники, темы и титулы собраны — выпал коллекционный подарок!');
   }
 
-  // 20% UI Theme Drop (0.50 .. 0.70)
-  if (roll < 0.7) {
+  // 25% Collectible Gift Drop (0.35 .. 0.60)
+  if (roll < 0.6) {
+    return grantGift();
+  }
+
+  // 15% UI Theme Drop (0.60 .. 0.75)
+  if (roll < 0.75) {
     if (unownedThemes.length > 0) return grantTheme();
     if (unownedMentors.length > 0) {
       return grantMentor('Все темы оформления уже открыты — вам достался наставник!');
@@ -730,9 +780,10 @@ export function openFipiLootbox(user: UserProfile): {
     if (unownedRareTitles.length > 0) {
       return grantTitle('Все темы и наставники уже собраны — выпал редкий титул!');
     }
+    return grantGift('Все темы и наставники собраны — выпал коллекционный подарок!');
   }
 
-  // 20% Rare Title Drop (0.70 .. 0.90)
+  // 15% Rare Title Drop (0.75 .. 0.90)
   if (roll < 0.9) {
     if (unownedRareTitles.length > 0) return grantTitle();
     if (unownedThemes.length > 0) {
@@ -741,17 +792,9 @@ export function openFipiLootbox(user: UserProfile): {
     if (unownedMentors.length > 0) {
       return grantMentor('Все редкие титулы уже открыты — вам достался наставник!');
     }
+    return grantGift('Все титулы и наставники собраны — выпал коллекционный подарок!');
   }
 
-  // 10% Consolation XP Cashback (+50 to +150 XP)
-  const cashback = Math.floor(Math.random() * 11) * 10 + 50;
-  nextXp += cashback;
-  const updated = updateUserProfile({ ...normalized, xp: nextXp });
-  return {
-    user: updated,
-    reward: { kind: 'xp', xpAmount: cashback },
-  };
-}
 
 // --- Persistent Mistake Folder ---
 
