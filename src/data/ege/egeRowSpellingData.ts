@@ -162,7 +162,7 @@ export const ege9RowQuestions: EgeRowSpellingQuestion[] = [
         words: [
           { template: 'насл..ждение', expectedLetter: 'а' },
           { template: 'вопл..щение', expectedLetter: 'о' },
-          { template: 'тр..петать', expectedLetter: 'е' },
+          { template: 'тр..стник', expectedLetter: 'о' },
         ],
       },
     ],
