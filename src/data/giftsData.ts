@@ -108,7 +108,7 @@ export const GIFT_CATALOG: GiftCatalogItem[] = [
     : []),
   {
     id: 'hacker-mask-priceless',
-    emoji: '🎭',
+    emoji: '🥷',
     name: 'Маска Белого Хакера (Zero-Day Edition)',
     cost: 0,
     tag: 'PRICELESS · BUG BOUNTY',
