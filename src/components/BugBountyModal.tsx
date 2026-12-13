@@ -27,7 +27,7 @@ export const BugBountyModal: React.FC<BugBountyModalProps> = ({
     isPreview ||
     HACKER_NICKNAMES.some((nick) => nick.trim().toLowerCase() === normalizedNick);
 
-  mogni_bug_bounty_claimed_v2_${normalizedNick}`;
+ const storageKey = `mogni_bug_bounty_claimed_v2_${normalizedNick}`;
   const [isOpen, setIsOpen] = useState(false);
   const [claimed, setClaimed] = useState(false);
 
