@@ -104,7 +104,7 @@ export const GiftsShelf: React.FC<GiftsShelfProps> = ({ user, onUpgradeGift }) =
                     : 'bg-[#080B14]/80 border-slate-800 hover:border-violet-500/50 hover:bg-slate-900'
                 }`}
               >
-                                <span className="font-mono-num text-[10px] text-slate-400 self-end">
+                                               <span className="font-mono-num text-[10px] text-slate-400 self-end">
                   #{item.serialNumber}
                 </span>
                 <span className="text-2xl sm:text-3xl select-none group-hover:scale-110 transition-transform flex items-center justify-center">
@@ -117,7 +117,12 @@ export const GiftsShelf: React.FC<GiftsShelfProps> = ({ user, onUpgradeGift }) =
                 <span className="text-[11px] font-medium text-slate-200 line-clamp-1 w-full">
                   {meta.name}
                 </span>
-
+                {rarity && (
+                  <span
+                    className={`px-1.5 py-0.5 rounded text-[9px] font-semibold border ${rarity.badgeColor}`}
+                  >
+                    ✨ {rarity.patternSymbol}
+                  </span>
                 )}
               </button>
             );
