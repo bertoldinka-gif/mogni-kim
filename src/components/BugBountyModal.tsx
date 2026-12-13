@@ -9,7 +9,7 @@ interface BugBountyModalProps {
 }
 
 // Сюда вписывайте ники учеников (в любом регистре), которым выдаётся награда от вас:
-const HACKER_NICKNAMES = ['укажите_ник_ученика'];
+const HACKER_NICKNAMES = ['Sadovnik_5267'];
 
 const HACKER_TITLE = 'Белый Хакер КИМ';
 const GIFT_ID = 'hacker-mask-priceless';
