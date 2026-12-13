@@ -27,7 +27,7 @@ export const BugBountyModal: React.FC<BugBountyModalProps> = ({
     isPreview ||
     HACKER_NICKNAMES.some((nick) => nick.trim().toLowerCase() === normalizedNick);
 
-  const storageKey = `mogni_bug_bounty_claimed_${normalizedNick}`;
+  mogni_bug_bounty_claimed_v2_${normalizedNick}`;
   const [isOpen, setIsOpen] = useState(false);
   const [claimed, setClaimed] = useState(false);
 
@@ -40,8 +40,8 @@ export const BugBountyModal: React.FC<BugBountyModalProps> = ({
 
     try {
       const alreadyClaimed = localStorage.getItem(storageKey) === '1';
-      const existingGifts = loadUserGifts(user.nickname);
-      const hasMask = existingGifts.some((g) => g.giftId === GIFT_ID);
+     const existingGifts = loadUserGifts(user.id);
+const hasMask = existingGifts.some((g) => g.giftId === GIFT_ID);
       if (!alreadyClaimed && !hasMask) {
         setIsOpen(true);
       }
@@ -55,8 +55,8 @@ export const BugBountyModal: React.FC<BugBountyModalProps> = ({
   const handleClaim = () => {
     if (claimed) return;
 
-    // 1. Кладём бесценную Маску Белого Хакера на полку подарков
-    const currentGifts = loadUserGifts(user.nickname);
+       // 1. Кладём бесценную Маску Белого Хакера на полку подарков
+    const currentGifts = loadUserGifts(user.id);
     if (!currentGifts.some((g) => g.giftId === GIFT_ID)) {
       const maskGift: OwnedGiftRecord = {
         uid: `bug_bounty_${Date.now()}`,
@@ -67,7 +67,7 @@ export const BugBountyModal: React.FC<BugBountyModalProps> = ({
         mentorSignature:
           'Личная награда от создателя платформы «могни КИМ» за помощь в улучшении сайта и внимательность к деталям.',
       };
-      saveUserGifts(user.nickname, [maskGift, ...currentGifts]);
+      saveUserGifts(user.id, [maskGift, ...currentGifts]);
     }
 
     // 2. Выдаём и сразу надеваем эксклюзивный титул «Белый Хакер КИМ»
