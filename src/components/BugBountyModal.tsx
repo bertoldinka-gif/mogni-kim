@@ -62,7 +62,7 @@ const hasMask = existingGifts.some((g) => g.giftId === GIFT_ID);
         uid: `bug_bounty_${Date.now()}`,
         giftId: GIFT_ID,
         serialNumber: currentGifts.filter((g) => g.giftId === GIFT_ID).length + 1,
-        purchasedAt: new Date().toISOString(),
+        purchasedAt: new Date().toLocaleDateString('ru-RU'),
         mentorId: null,
         mentorSignature:
           'Личная награда от создателя платформы «могни КИМ» за помощь в улучшении сайта и внимательность к деталям.',
