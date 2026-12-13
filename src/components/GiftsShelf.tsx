@@ -104,7 +104,7 @@ export const GiftsShelf: React.FC<GiftsShelfProps> = ({ user, onUpgradeGift }) =
                     : 'bg-[#080B14]/80 border-slate-800 hover:border-violet-500/50 hover:bg-slate-900'
                 }`}
               >
-                                               <span className="font-mono-num text-[10px] text-slate-400 self-end">
+                <span className="font-mono-num text-[10px] text-slate-400 self-end">
                   #{item.serialNumber}
                 </span>
                 <span className="text-2xl sm:text-3xl select-none group-hover:scale-110 transition-transform flex items-center justify-center">
@@ -168,20 +168,7 @@ export const GiftsShelf: React.FC<GiftsShelfProps> = ({ user, onUpgradeGift }) =
                     transition={{ duration: 0.6 }}
                     className="w-20 h-20 rounded-2xl bg-black/35 border border-white/15 flex items-center justify-center text-5xl shadow-inner"
                   >
-                                        {selectedMeta.id === 'hacker-mask-priceless' ? (
-                      <HackerMaskIcon className="w-20 h-20" />
-                    ) : (
-                      selectedMeta.emoji
-                    )}
-                  </motion.div>
-
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1 font-mono-num text-xs px-2.5 py-0.5 rounded-full bg-black/40 border border-white/15 text-slate-200">
-                      <Hash className="w-3 h-3 text-amber-400" />
-                      Экземпляр #{selectedRecord.serialNumber}
-                    </span>
-                    {selectedRarity && (
-                      <span                    {selectedMeta.id === 'hacker-mask-priceless' ? (
+                    {selectedMeta.id === 'hacker-mask-priceless' ? (
                       <HackerMaskIcon className="w-20 h-20" />
                     ) : (
                       selectedMeta.emoji
@@ -195,11 +182,6 @@ export const GiftsShelf: React.FC<GiftsShelfProps> = ({ user, onUpgradeGift }) =
                     </span>
                     {selectedRarity && (
                       <span
-                        className={
-                          'inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full border ' +
-                          selectedRarity.badgeColor
-                        }
-                      >
                         className={
                           'inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full border ' +
                           selectedRarity.badgeColor
