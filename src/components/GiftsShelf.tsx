@@ -295,44 +295,36 @@ export const GiftsShelf: React.FC<GiftsShelfProps> = ({
                     </div>
                   )
                 )}
-             {/* Кнопка продажи подарка */}
-             {onSellGift && selectedRecord.giftId !== 'hacker-mask-priceless' && (
-               <div className="pt-1 border-t border-white/10">
-                 <button
-                   type="button"
-                   disabled={isUpgrading}
-                   onClick={handleSellClick}
-                   className={`w-full py-2.5 px-4 rounded-xl border text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                     confirmSell
-                       ? 'bg-rose-600/90 border-rose-400 text-white shadow-lg shadow-rose-950/50'
-                       : 'bg-slate-950/70 hover:bg-rose-950/40 border-slate-700/80 hover:border-rose-500/40 text-slate-300 hover:text-rose-200'
-                   }`}
-                 >
-                   <Coins className="w-3.5 h-3.5 text-amber-400" />
-                   <span>
-                     {confirmSell
-                       ? `Подтвердить продажу за +${selectedSellPrice} XP?`
-                       : `Продать на полке (+${selectedSellPrice} XP)`}
-                   </span>
-                 </button>
-               </div>
-             )}
-
-             <button
-               type="button"
-               onClick={() => {
-                 setConfirmSell(false);
-                 setSelectedUid(null);
-               }}
-               className="w-full text-center text-xs text-slate-300 hover:text-white underline cursor-pointer"
-             >
-               Закрыть
-             </button>
+                       {/* Кнопка продажи подарка */}
+                {onSellGift && selectedRecord.giftId !== 'hacker-mask-priceless' && (
+                  <div className="pt-2 border-t border-white/10">
+                    <button
+                      type="button"
+                      disabled={isUpgrading}
+                      onClick={handleSellClick}
+                      className={`w-full py-2.5 px-4 rounded-xl border text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                        confirmSell
+                          ? 'bg-rose-600/90 border-rose-400 text-white shadow-lg shadow-rose-950/50'
+                          : 'bg-slate-950/70 hover:bg-rose-950/40 border-slate-700/80 hover:border-rose-500/40 text-slate-300 hover:text-rose-200'
+                      }`}
+                    >
+                      <Coins className="w-3.5 h-3.5 text-amber-400" />
+                      <span>
+                        {confirmSell
+                          ? `Точно продать за +${selectedSellPrice} XP?`
+                          : `Продать подарок (+${selectedSellPrice} XP)`}
+                      </span>
+                    </button>
+                  </div>
+                )}
 
                 <button
                   type="button"
-                  onClick={() => setSelectedUid(null)}
-                  className="w-full text-center text-xs text-slate-300 hover:text-white underline cursor-pointer"
+                  onClick={() => {
+                    setConfirmSell(false);
+                    setSelectedUid(null);
+                  }}
+                  className="w-full text-center text-xs text-slate-400 hover:text-white underline cursor-pointer"
                 >
                   Закрыть
                 </button>
@@ -345,3 +337,4 @@ export const GiftsShelf: React.FC<GiftsShelfProps> = ({
     </div>
   );
 };
+
