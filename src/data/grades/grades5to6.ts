@@ -24,7 +24,7 @@ export const grades5to6ExtraQuestions: Array<
     type: 'single_choice',
     difficulty: 'base',
     topicTag: 'Орфография · 5–6 кл.',
-    subtopic: 'Корни с чередованием',
+    subtopic: 'Приставки и корни',
     prompt: 'Укажите ряд, во всех словах которого пропущена буква А:',
     options: [
       'прик..снуться, р..сток, предл..гать',
@@ -43,7 +43,7 @@ export const grades5to6ExtraQuestions: Array<
     type: 'single_choice',
     difficulty: 'base',
     topicTag: 'Орфография · 5–6 кл.',
-    subtopic: 'Корни с чередованием',
+    subtopic: 'Приставки и корни',
     prompt: 'Укажите слово, в котором на месте пропуска пишется буква И:',
     options: [
       'зап..реть дверь',
@@ -62,7 +62,7 @@ export const grades5to6ExtraQuestions: Array<
     type: 'single_choice',
     difficulty: 'base',
     topicTag: 'Орфография · 5–6 кл.',
-    subtopic: 'Приставки',
+    subtopic: 'Приставки и корни',
     prompt: 'Укажите ряд, во всех словах которого на месте пропуска пишется буква З:',
     options: [
       'ра..будить, и..бежать, бе..шумный',
@@ -81,7 +81,7 @@ export const grades5to6ExtraQuestions: Array<
     type: 'single_choice',
     difficulty: 'medium',
     topicTag: 'Орфография · 5–6 кл.',
-    subtopic: 'Приставки',
+    subtopic: 'Приставки и корни',
     prompt: 'Укажите слово, в котором пишется приставка ПРЕ-:',
     options: [
       'пр..школьный участок',
@@ -100,7 +100,7 @@ export const grades5to6ExtraQuestions: Array<
     type: 'single_choice',
     difficulty: 'base',
     topicTag: 'Орфография · 5–6 кл.',
-    subtopic: 'О/Ё после шипящих и И/Ы после Ц',
+    subtopic: 'Гласные после шипящих',
     prompt: 'Укажите слово, в котором после шипящего пишется буква О:',
     options: [
       'ш..пот листьев',
@@ -119,7 +119,7 @@ export const grades5to6ExtraQuestions: Array<
     type: 'single_choice',
     difficulty: 'base',
     topicTag: 'Орфография · 5–6 кл.',
-    subtopic: 'О/Ё после шипящих и И/Ы после Ц',
+    subtopic: 'Гласные после шипящих',
     prompt: 'Укажите слово, в котором после Ц пишется буква Ы:',
     options: [
       'ц..рковой артист',
@@ -138,7 +138,7 @@ export const grades5to6ExtraQuestions: Array<
     type: 'single_choice',
     difficulty: 'medium',
     topicTag: 'Орфография · 5–6 кл.',
-    subtopic: 'Окончания существительных',
+    subtopic: 'Окончания',
     prompt: 'Укажите словосочетание, в котором в окончании существительного пишется буква И:',
     options: [
       'гулять по алле..',
@@ -157,7 +157,7 @@ export const grades5to6ExtraQuestions: Array<
     type: 'single_choice',
     difficulty: 'medium',
     topicTag: 'Орфография · 5–6 кл.',
-    subtopic: 'Окончания глаголов',
+    subtopic: 'Окончания',
     prompt: 'Укажите глагол, в окончании которого пишется буква И:',
     options: [
       'он бор..тся за победу',
@@ -166,7 +166,7 @@ export const grades5to6ExtraQuestions: Array<
       'снег та..т на солнце',
     ],
     correctAnswer: 2,
-    ruleTitle: 'Правописание безударных личных окончаний глаголов',
+    ruleTitle: 'Безударные окончания настоящего времени',
     ruleExplanation:
       'Глагол «клеить» оканчивается на -ить и относится ко II спряжению, поэтому в 3-м лице единственного числа пишется окончание -ИТ («клеИт»). Глаголы «бороться», «колыхать», «таять» относятся к I спряжению (окончание -ЕТ).',
     hint: 'Поставьте глагол в неопределённую форму (что делать?) и определите его спряжение.',
@@ -176,7 +176,7 @@ export const grades5to6ExtraQuestions: Array<
     type: 'single_choice',
     difficulty: 'base',
     topicTag: 'Орфография · 5–6 кл.',
-    subtopic: 'Ь после шипящих',
+    subtopic: 'Правописание Ь',
     prompt: 'Укажите слово, в котором на конце после шипящего пишется мягкий знак (Ь):',
     options: [
       'душистый ландыш..',
@@ -195,7 +195,7 @@ export const grades5to6ExtraQuestions: Array<
     type: 'single_choice',
     difficulty: 'medium',
     topicTag: 'Орфография · 5–6 кл.',
-    subtopic: 'Правописание -тся и -ться',
+    subtopic: 'Правописание Ь',
     prompt: 'Укажите предложение, в котором в глаголе пишется мягкий знак (-ться):',
     options: [
       'Ребята любят купа..ся в тёплой речке.',
