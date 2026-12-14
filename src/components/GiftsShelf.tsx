@@ -12,6 +12,7 @@ import {
 import { getMentorById } from '../data/petsData';
 import { UserProfile } from '../types/platform';
 import { HackerMaskIcon } from './HackerMaskIcon';
+import { GiftArtwork } from './GiftArtwork';
 
 interface GiftsShelfProps {
   user: UserProfile;
@@ -107,13 +108,13 @@ export const GiftsShelf: React.FC<GiftsShelfProps> = ({ user, onUpgradeGift }) =
                 <span className="font-mono-num text-[10px] text-slate-400 self-end">
                   #{item.serialNumber}
                 </span>
-                <span className="text-2xl sm:text-3xl select-none group-hover:scale-110 transition-transform flex items-center justify-center">
-                  {meta.id === 'hacker-mask-priceless' ? (
-                    <HackerMaskIcon className="w-8 h-8 sm:w-9 sm:h-9" />
-                  ) : (
-                    meta.emoji
-                  )}
-                </span>
+                                                <div className="group-hover:scale-110 transition-transform flex items-center justify-center">
+                  <GiftArtwork
+                    giftId={meta.id}
+                    fallbackEmoji={meta.emoji}
+                    className="w-11 h-11 sm:w-12 sm:h-12"
+                  />
+                </div>
                 <span className="text-[11px] font-medium text-slate-200 line-clamp-1 w-full">
                   {meta.name}
                 </span>
@@ -159,20 +160,20 @@ export const GiftsShelf: React.FC<GiftsShelfProps> = ({ user, onUpgradeGift }) =
                 </button>
 
                 <div className="flex flex-col items-center text-center space-y-2 pt-1">
-                  <motion.div
+                                   <motion.div
                     animate={
                       isUpgrading
                         ? { rotate: [0, -12, 12, -10, 10, 0], scale: [1, 1.18, 0.95, 1.15, 1] }
                         : { rotate: 0, scale: 1 }
                     }
                     transition={{ duration: 0.6 }}
-                    className="w-20 h-20 rounded-2xl bg-black/35 border border-white/15 flex items-center justify-center text-5xl shadow-inner"
+                    className="flex items-center justify-center"
                   >
-                    {selectedMeta.id === 'hacker-mask-priceless' ? (
-                      <HackerMaskIcon className="w-20 h-20" />
-                    ) : (
-                      selectedMeta.emoji
-                    )}
+                    <GiftArtwork
+                      giftId={selectedMeta.id}
+                      fallbackEmoji={selectedMeta.emoji}
+                      className="w-24 h-24"
+                    />
                   </motion.div>
 
                   <div className="flex items-center gap-2">
