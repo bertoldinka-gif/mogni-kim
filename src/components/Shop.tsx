@@ -29,6 +29,7 @@ import { AnimatedXpValue, FloatingXpBadge, useXpDeltaToast } from './AnimatedXpC
 import { MentorAvatar } from './MentorAvatar';
 import { GIFT_CATALOG, OwnedGiftRecord, loadUserGifts } from '../data/giftsData';
 import { buyShopGift } from '../utils/storage';
+import { GiftArtwork } from './GiftArtwork';
 
 interface ShopProps {
   user: UserProfile;
@@ -550,7 +551,7 @@ const handleBuyGift = (giftId: string) => {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {GIFT_CATALOG.map((gift) => {
             const isHackerMask = gift.id === 'hacker-mask-priceless';
             const canAfford = user.xp >= gift.cost;
@@ -565,79 +566,11 @@ const handleBuyGift = (giftId: string) => {
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
-                    <div
-                      className={`w-14 h-14 rounded-2xl flex items-center justify-center text-3xl ${
-                        isHackerMask
-                          ? 'bg-emerald-950/90 border border-emerald-400/50 shadow-[0_0_16px_rgba(52,211,153,0.3)]'
-                          : 'bg-[#080B14]/90 border border-slate-800'
-                      }`}
-                    >
-                      {isHackerMask ? (
-                        <svg
-                          viewBox="0 0 120 120"
-                          className="w-10 h-10 drop-shadow-[0_0_6px_rgba(52,211,153,0.75)]"
-                          fill="none"
-                        >
-                          <path
-                            d="M60 12C35 12 22 28 22 54C22 82 38 104 60 108C82 104 98 82 98 54C98 28 85 12 60 12Z"
-                            fill="#0A1412"
-                            stroke="#34D399"
-                            strokeWidth="4"
-                          />
-                          <path
-                            d="M34 42C40 36 49 36 54 41"
-                            stroke="#34D399"
-                            strokeWidth="3.5"
-                            strokeLinecap="round"
-                          />
-                          <path
-                            d="M86 42C80 36 71 36 66 41"
-                            stroke="#34D399"
-                            strokeWidth="3.5"
-                            strokeLinecap="round"
-                          />
-                          <path
-                            d="M35 49C40 45 48 45 53 49C48 52 40 52 35 49Z"
-                            fill="#34D399"
-                          />
-                          <path
-                            d="M85 49C80 45 72 45 67 49C72 52 80 52 85 49Z"
-                            fill="#34D399"
-                          />
-                          <path
-                            d="M60 46L57 65L63 65"
-                            stroke="#34D399"
-                            strokeWidth="2.5"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                          <path
-                            d="M60 72C53 72 47 76 38 71C36 70 35 67 37 65"
-                            stroke="#34D399"
-                            strokeWidth="3.5"
-                            strokeLinecap="round"
-                          />
-                          <path
-                            d="M60 72C67 72 73 76 82 71C84 70 85 67 83 65"
-                            stroke="#34D399"
-                            strokeWidth="3.5"
-                            strokeLinecap="round"
-                          />
-                          <path
-                            d="M44 80C50 86 70 86 76 80"
-                            stroke="#6EE7B7"
-                            strokeWidth="3"
-                            strokeLinecap="round"
-                          />
-                          <path
-                            d="M60 88L56 101L60 105L64 101L60 88Z"
-                            fill="#34D399"
-                          />
-                        </svg>
-                      ) : (
-                        gift.emoji
-                      )}
-                    </div>
+                    <GiftArtwork
+                      giftId={gift.id}
+                      fallbackEmoji={gift.emoji}
+                      className="w-14 h-14 shrink-0"
+                    />
                     <span
                       className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
                         isHackerMask
