@@ -17,11 +17,10 @@ export { grades5to6MorphemeQuestions };
 
 export const grades5to6ExtraQuestions: Array<
   QuizQuestion | WordInputQuestion
-> = [export const grades5to6ExtraQuestions: Array<
-  QuizQuestion | WordInputQuestion
 > = [
   {
     id: 'g56-orth-test-1',
+    type: 'single_choice',
     type: 'single_choice',
     difficulty: 'base',
     topicTag: 'Орфография · 5–6 кл.',
