@@ -41,7 +41,7 @@ import { AnimatedXpValue, FloatingXpBadge, useXpDeltaToast } from './AnimatedXpC
 import { LogoMark } from './LogoMark';
 import { MentorAvatar } from './MentorAvatar';
 import { GiftsShelf } from './GiftsShelf';
-import { upgradeOwnedGift } from '../utils/storage';
+import { sellOwnedGift, upgradeOwnedGift } from '../utils/storage';
 
 interface DashboardViewProps {
   user: UserProfile;
@@ -479,6 +479,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     if (res.error) return { ok: false, error: res.error };
     onUserUpdated?.(res.user);
     return { ok: true };
+  }}
+  onSellGift={(uid) => {
+    const res = sellOwnedGift(user, uid);
+    if (res.error) return { ok: false, error: res.error };
+    onUserUpdated?.(res.user);
+    return { ok: true, earnedXp: res.earnedXp };
   }}
 />
       {/* 4-column KPI Strip */}
