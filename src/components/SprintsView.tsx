@@ -42,7 +42,25 @@ type SprintStyle = {
   Icon: React.ComponentType<{ className?: string }>;
 };
 
+// Стиль по умолчанию — используется, если ключ отсутствует в словаре
+const DEFAULT_SPRINT_STYLE: SprintStyle = {
+  cardGradient: 'bg-gradient-to-br from-violet-950/60 via-slate-900 to-slate-900',
+  hoverBorder: 'hover:border-violet-500/60 hover:shadow-violet-950/40',
+  badge: 'bg-violet-500/15 text-violet-400',
+  bar: 'bg-violet-500',
+  watermarkColor: 'text-violet-400',
+  Icon: Sparkles,
+};
+
 const SPRINT_STYLES: Record<SprintId, SprintStyle> = {
+  vocabulary: {
+    cardGradient: 'bg-gradient-to-br from-teal-950/60 via-slate-900 to-slate-900',
+    hoverBorder: 'hover:border-teal-500/60 hover:shadow-teal-950/40',
+    badge: 'bg-teal-500/15 text-teal-400',
+    bar: 'bg-teal-500',
+    watermarkColor: 'text-teal-400',
+    Icon: BookOpen,
+  },
   orthoepy: {
     cardGradient: 'bg-gradient-to-br from-violet-950/60 via-slate-900 to-slate-900',
     hoverBorder: 'hover:border-violet-500/60 hover:shadow-violet-950/40',
@@ -90,14 +108,6 @@ const SPRINT_STYLES: Record<SprintId, SprintStyle> = {
     bar: 'bg-indigo-500',
     watermarkColor: 'text-indigo-400',
     Icon: FileEdit,
-  },
-  vocabulary: {
-    cardGradient: 'bg-gradient-to-br from-teal-950/60 via-slate-900 to-slate-900',
-    hoverBorder: 'hover:border-teal-500/60 hover:shadow-teal-950/40',
-    badge: 'bg-teal-500/15 text-teal-400',
-    bar: 'bg-teal-500',
-    watermarkColor: 'text-teal-400',
-    Icon: BookOpen,
   },
 };
 
@@ -193,28 +203,36 @@ export const SprintsView: React.FC<SprintsViewProps> = ({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {sprints.map((sprint) => {
-          // Безопасный fallback: если ключа нет в словаре — берём orthoepy,
-          // а если и его нет — иконку AudioLines.
-          const style = SPRINT_STYLES[sprint.id] ?? SPRINT_STYLES.orthoepy;
-          const IconComponent = style?.Icon ?? AudioLines;
+          // Тройная защита: ключ словаря → orthoepy → DEFAULT_SPRINT_STYLE
+          const safeId = typeof sprint?.id === 'string' ? sprint.id : '';
+          const style =
+            (SPRINT_STYLES as Record<string, SprintStyle | undefined>)[safeId] ??
+            SPRINT_STYLES.orthoepy ??
+            DEFAULT_SPRINT_STYLE;
+          const IconComponent = style?.Icon ?? Sparkles;
+          const cardGradient = style?.cardGradient ?? DEFAULT_SPRINT_STYLE.cardGradient;
+          const hoverBorder = style?.hoverBorder ?? DEFAULT_SPRINT_STYLE.hoverBorder;
+          const badge = style?.badge ?? DEFAULT_SPRINT_STYLE.badge;
+          const bar = style?.bar ?? DEFAULT_SPRINT_STYLE.bar;
+          const watermarkColor = style?.watermarkColor ?? DEFAULT_SPRINT_STYLE.watermarkColor;
 
           return (
             <button
               key={sprint.id}
               type="button"
               onClick={() => onStartSprint(sprint)}
-              className={`relative overflow-hidden p-6 rounded-xl ${style.cardGradient} backdrop-blur-md border border-slate-800/80 ${style.hoverBorder} hover:-translate-y-0.5 hover:shadow-xl text-left transition-all duration-200 cursor-pointer flex flex-col justify-between gap-4 group`}
+              className={`relative overflow-hidden p-6 rounded-xl ${cardGradient} backdrop-blur-md border border-slate-800/80 ${hoverBorder} hover:-translate-y-0.5 hover:shadow-xl text-left transition-all duration-200 cursor-pointer flex flex-col justify-between gap-4 group`}
             >
               {/* Faint decorative watermark icon */}
               <IconComponent
-                className={`w-20 h-20 opacity-10 -bottom-3 -right-3 absolute pointer-events-none ${style.watermarkColor}`}
+                className={`w-20 h-20 opacity-10 -bottom-3 -right-3 absolute pointer-events-none ${watermarkColor}`}
               />
 
               <div className="relative z-10 space-y-3">
                 <div className="flex items-center justify-between text-xs text-slate-400">
                   <div className="flex items-center gap-2.5">
                     <div
-                      className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${style.badge}`}
+                      className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${badge}`}
                     >
                       <IconComponent className="w-4 h-4" />
                     </div>
@@ -243,7 +261,7 @@ export const SprintsView: React.FC<SprintsViewProps> = ({
               {/* Slim 2px bottom progress bar */}
               <div className="absolute inset-x-0 bottom-0 h-[2px] bg-slate-800/90">
                 <div
-                  className={`h-full w-1/4 opacity-50 group-hover:w-3/4 group-hover:opacity-90 transition-all duration-300 ${style.bar}`}
+                  className={`h-full w-1/4 opacity-50 group-hover:w-3/4 group-hover:opacity-90 transition-all duration-300 ${bar}`}
                 />
               </div>
             </button>
