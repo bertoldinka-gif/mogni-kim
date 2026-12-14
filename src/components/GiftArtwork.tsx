@@ -13,7 +13,7 @@ export const GiftArtwork: React.FC<GiftArtworkProps> = ({
 }) => {
   switch (giftId) {
     // 1. Маска Анонимуса (изумрудный неон)
-    case 'anonymous-mask':
+   case 'hacker-mask-priceless':
     case 'bug-bounty-mask':
       return (
         <div
