@@ -1399,4 +1399,51 @@ export function upgradeOwnedGift(
     xp: normalized.xp - GIFT_UPGRADE_COST,
   });
   return { user: updated };
+} // <-- Функция upgradeOwnedGift закончилась здесь!
+
+// <-- А новые функции идут строго ПОСЛЕ неё:
+export function getGiftSellPrice(
+  giftId: string,
+  isUpgraded: boolean
+): number {
+  if (giftId === 'hacker-mask-priceless') return 0;
+  const meta = GIFT_CATALOG.find((c) => c.id === giftId);
+  if (!meta) return 0;
+  const baseRefund = Math.floor(meta.cost * 0.5);
+  const upgradeRefund = isUpgraded ? Math.floor(GIFT_UPGRADE_COST * 0.5) : 0;
+  return baseRefund + upgradeRefund;
 }
+
+export function sellOwnedGift(
+  user: UserProfile,
+  giftUid: string
+): { user: UserProfile; earnedXp: number; error?: string } {
+  const normalized = normalizeUser(user);
+  const currentGifts = loadUserGifts(normalized.id);
+  const idx = currentGifts.findIndex((g) => g.uid === giftUid);
+
+  if (idx === -1) {
+    return { user: normalized, earnedXp: 0, error: 'Подарок не найден на вашей полке.' };
+  }
+
+  const target = currentGifts[idx];
+  if (target.giftId === 'hacker-mask-priceless') {
+    return {
+      user: normalized,
+      earnedXp: 0,
+      error: 'Бесценную маску за найденный баг нельзя продать!',
+    };
+  }
+
+  const earnedXp = getGiftSellPrice(target.giftId, Boolean(target.upgraded));
+  const nextGifts = currentGifts.filter((g) => g.uid !== giftUid);
+
+  saveUserGifts(normalized.id, nextGifts);
+  const updated = updateUserProfile({
+    ...normalized,
+    xp: normalized.xp + earnedXp,
+  });
+
+  return { user: updated, earnedXp };
+}
+
