@@ -12,6 +12,7 @@ import {
   FileEdit,
   Flame,
   Gift,
+  GitBranch,
   Play,
   ShieldCheck,
   Sparkles,
@@ -207,6 +208,13 @@ const SPRINT_CARD_THEMES: Record<
     bar: 'bg-indigo-500',
     watermark: 'text-indigo-400',
     Icon: FileEdit,
+  },
+   subordinate_clauses: {
+    gradient: 'bg-gradient-to-br from-rose-950/55 via-slate-900 to-slate-900',
+    hoverBorder: 'hover:border-rose-500/60',
+    bar: 'bg-rose-500',
+    watermark: 'text-rose-400',
+    Icon: GitBranch,
   },
 };
 
@@ -900,8 +908,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {sprints.map((sprint) => {
-              const theme = SPRINT_CARD_THEMES[sprint.id];
-              const IconComponent = theme.Icon;
+              const theme = SPRINT_CARD_THEMES[sprint.id] ?? SPRINT_CARD_THEMES.orthoepy;
+const IconComponent = theme?.Icon ?? Sparkles;
               return (
                 <button
                   key={sprint.id}
