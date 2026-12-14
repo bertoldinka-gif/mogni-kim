@@ -63,20 +63,20 @@ function findTargetIndices(tokens: ParsedToken[], targetPhrase: string): number[
 
   if (targetWords.length === 0) return [];
 
-  for (let i = 0; i <= tokens.length - targetWords.length; i++) {
-    let matches = true;
-    for (let j = 0; j < targetWords.length; j++) {
-      if (tokens[i + j].normalized !== targetWords[j]) {
-        matches = false;
-        break;
-      }
-    }
-    if (matches) {
-      return targetWords.map((_, offset) => i + offset);
+  const matchedIndices: number[] = [];
+  const used = new Set<number>();
+
+  for (const targetWord of targetWords) {
+    const foundIdx = tokens.findIndex(
+      (tok, idx) => !used.has(idx) && tok.normalized === targetWord
+    );
+    if (foundIdx !== -1) {
+      used.add(foundIdx);
+      matchedIndices.push(foundIdx);
     }
   }
 
-  return [];
+  return matchedIndices.sort((a, b) => a - b);
 }
 
 export const PhraseologyHighlightEngine: React.FC<PhraseologyHighlightEngineProps> = ({
@@ -178,8 +178,8 @@ export const PhraseologyHighlightEngine: React.FC<PhraseologyHighlightEngineProp
       <div className="lg:col-span-7 p-3.5 sm:p-6 lg:p-7 rounded-2xl bg-slate-900/70 backdrop-blur-md border border-slate-800/80 shadow-xl shadow-black/20 space-y-4 lg:space-y-5">
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-3">
-            <span className="text-xs font-medium text-slate-400">
-              {question.topicTag || 'Фразеологизмы'} · Нажмите на слова фразеологизма
+                       <span className="text-xs font-medium text-slate-400">
+              {question.topicTag || 'Работа с текстом'} · Нажмите на нужные слова
             </span>
             {question.hint && !submitted && (
               <button
@@ -205,7 +205,7 @@ export const PhraseologyHighlightEngine: React.FC<PhraseologyHighlightEngineProp
             )}
           </div>
 
-          <h3 className="w-full [text-wrap:wrap] font-display text-base sm:text-lg font-semibold text-white leading-snug">
+                   <h3 className="w-full [text-wrap:wrap] font-display text-sm sm:text-base font-medium text-slate-200 leading-snug">
             {question.prompt}
           </h3>
         </div>
