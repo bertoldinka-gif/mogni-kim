@@ -210,7 +210,6 @@ export const grades5to6ExtraQuestions: Array<
     hint: 'Задайте к глаголу вопрос: если в вопросе есть Ь («что делать? / что сделать?»), то он пишется и в глаголе.',
   },
 ];
-];
 
 export const grades5to6PhoneticsQuestions: Array<
   QuizQuestion | WordInputQuestion
