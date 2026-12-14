@@ -241,8 +241,8 @@ export const PhraseologyHighlightEngine: React.FC<PhraseologyHighlightEngineProp
               }
             }
 
-            return (
-              <span key={idx} className="inline-flex items-baseline mr-1.5">
+                        return (
+              <span key={idx} className="inline-flex items-baseline mr-1">
                 {tok.leading && (
                   <span className="text-slate-400 select-none">{tok.leading}</span>
                 )}
@@ -250,7 +250,7 @@ export const PhraseologyHighlightEngine: React.FC<PhraseologyHighlightEngineProp
                   type="button"
                   disabled={submitted}
                   onClick={() => toggleToken(idx)}
-                  className={`px-1.5 py-0.5 rounded-md border text-left transition-all duration-150 ${
+                  className={`px-1 py-0.5 rounded-md border text-left transition-all duration-150 ${
                     submitted ? 'cursor-default' : 'cursor-pointer'
                   } ${tokenStyle}`}
                 >
@@ -264,8 +264,8 @@ export const PhraseologyHighlightEngine: React.FC<PhraseologyHighlightEngineProp
           })}
         </div>
 
-        {/* Phrase Meaning Banner after submit */}
-        {submitted && (
+        {/* Phrase Meaning Banner after submit (показывается только если задано phraseMeaning) */}
+        {submitted && question.phraseMeaning && (
           <div
             className={`p-3.5 rounded-xl border flex items-start gap-2.5 text-xs sm:text-sm ${
               isCorrect
@@ -319,14 +319,18 @@ export const PhraseologyHighlightEngine: React.FC<PhraseologyHighlightEngineProp
               <>
                 <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                 <span className="text-emerald-300 font-medium">
-                  Фразеологизм найден точно!
+                  {question.phraseMeaning
+                    ? 'Фразеологизм найден точно!'
+                    : 'Верно! Нужные слова найдены точно.'}
                 </span>
               </>
             ) : (
               <>
                 <XCircle className="w-4 h-4 text-rose-400 shrink-0" />
                 <span className="text-rose-300 font-medium">
-                  Верный фразеологизм выделен зелёным цветом в тексте.
+                  {question.phraseMeaning
+                    ? 'Верный фразеологизм выделен зелёным цветом в тексте.'
+                    : 'Верный ответ выделен зелёным цветом в тексте.'}
                 </span>
               </>
             )}
