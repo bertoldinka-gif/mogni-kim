@@ -5,6 +5,7 @@ import {
   BookMarked,
   BookOpen,
   FileEdit,
+  GitBranch,
   Sparkles,
   Timer,
   Trophy,
@@ -74,6 +75,14 @@ const SPRINT_STYLES: Record<
     bar: 'bg-emerald-500',
     watermarkColor: 'text-emerald-400',
     Icon: Sparkles,
+  },
+  subordinate_clauses: {
+    cardGradient: 'bg-gradient-to-br from-rose-950/55 via-slate-900 to-slate-900',
+    hoverBorder: 'hover:border-rose-500/60 hover:shadow-rose-950/40',
+    badge: 'bg-rose-500/15 text-rose-400',
+    bar: 'bg-rose-500',
+    watermarkColor: 'text-rose-400',
+    Icon: GitBranch,
   },
   dictation: {
     cardGradient: 'bg-gradient-to-br from-indigo-950/60 via-slate-900 to-slate-900',
