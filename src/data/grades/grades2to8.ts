@@ -2074,7 +2074,7 @@ export const grades7to8PunctuationQuestions: Array<
   {
     id: 'g7-punct-po-4',
     type: 'punctuation_input',
-    difficulty: 'medium',
+    difficulty: 'base',
     topicTag: 'Пунктуация · 7 класс',
     subtopic: 'Причастный оборот',
     prompt: 'Расставьте запятые при причастном обороте (если они нужны):',
@@ -2104,7 +2104,7 @@ export const grades7to8PunctuationQuestions: Array<
   {
     id: 'g7-punct-po-6',
     type: 'punctuation_input',
-    difficulty: 'medium',
+    difficulty: 'base',
     topicTag: 'Пунктуация · 7 класс',
     subtopic: 'Причастный оборот',
     prompt: 'Расставьте запятые при причастном обороте (если они нужны):',
@@ -2164,7 +2164,7 @@ export const grades7to8PunctuationQuestions: Array<
   {
     id: 'g7-punct-po-10',
     type: 'punctuation_input',
-    difficulty: 'medium',
+    difficulty: 'hard',
     topicTag: 'Пунктуация · 7 класс',
     subtopic: 'Причастный оборот',
     prompt: 'Расставьте запятые при причастном обороте (если они нужны):',
@@ -2209,7 +2209,7 @@ export const grades7to8PunctuationQuestions: Array<
   {
     id: 'g7-punct-po-13',
     type: 'punctuation_input',
-    difficulty: 'medium',
+    difficulty: 'base',
     topicTag: 'Пунктуация · 7 класс',
     subtopic: 'Причастный оборот',
     prompt: 'Расставьте знаки препинания. Укажите все цифры, на месте которых должны стоять запятые (если запятых нет, оставьте поле пустым или введите 0):',
@@ -2224,7 +2224,7 @@ export const grades7to8PunctuationQuestions: Array<
   {
     id: 'g7-punct-po-14',
     type: 'single_choice',
-    difficulty: 'medium',
+    difficulty: 'base',
     topicTag: 'Пунктуация · 7 класс',
     subtopic: 'Причастный оборот',
     prompt: 'В каком предложении допущена пунктуационная ошибка?',
@@ -2243,7 +2243,7 @@ hint: 'В одном из предложений оборот стоит пер�
 {
 id: 'g7-punct-po-15',
 type: 'punctuation_input',
-difficulty: 'medium',
+difficulty: 'base',
 topicTag: 'Пунктуация · 7 класс',
 subtopic: 'Причастный оборот',
 prompt: 'Расставьте знаки препинания. Укажите все цифры, на месте которых должны стоять запятые:',
@@ -2258,7 +2258,7 @@ hint: 'Союз «и» связывает сказуемые «вошли» и �
 {
 id: 'g7-punct-po-16',
 type: 'single_choice',
-difficulty: 'medium',
+difficulty: 'hard',
 topicTag: 'Пунктуация · 7 класс',
 subtopic: 'Причастный оборот',
 prompt: 'Почему в предложении «Увлечённый интересной книгой, он не заметил, как стемнело» ставится запятая после слова «книгой»?',
@@ -2478,7 +2478,7 @@ hint: 'Посмотрите, какой частью речи выражено �
   {
     id: 'g7-punct-po-find-8',
     type: 'single_choice',
-    difficulty: 'medium',
+    difficulty: 'base',
     topicTag: 'Пунктуация · 7 класс',
     subtopic: 'Причастный оборот',
     prompt:
@@ -2539,7 +2539,7 @@ hint: 'Посмотрите, какой частью речи выражено �
   {
     id: 'g7-punct-po-find-11',
     type: 'single_choice',
-    difficulty: 'medium',
+    difficulty: 'base',
     topicTag: 'Пунктуация · 7 класс',
     subtopic: 'Причастный оборот',
     prompt: 'Укажите предложение, в котором есть причастный оборот:',
@@ -2596,7 +2596,7 @@ hint: 'Посмотрите, какой частью речи выражено �
   {
     id: 'g7-punct-po-find-14',
     type: 'single_choice',
-    difficulty: 'medium',
+    difficulty: 'base',
     topicTag: 'Пунктуация · 7 класс',
     subtopic: 'Причастный оборот',
     prompt: 'Укажите предложение без причастного оборота:',
@@ -2653,7 +2653,7 @@ hint: 'Посмотрите, какой частью речи выражено �
   {
     id: 'g7-punct-po-find-17',
     type: 'single_choice',
-    difficulty: 'medium',
+    difficulty: 'base',
     topicTag: 'Пунктуация · 7 класс',
     subtopic: 'Причастный оборот',
     prompt: 'Укажите предложение, в котором причастный оборот стоит перед определяемым словом:',
@@ -2672,7 +2672,7 @@ hint: 'Посмотрите, какой частью речи выражено �
   {
     id: 'g7-punct-po-find-18',
     type: 'single_choice',
-    difficulty: 'medium',
+    difficulty: 'base',
     topicTag: 'Пунктуация · 7 класс',
     subtopic: 'Причастный оборот',
     prompt: 'Укажите предложение, в котором причастный оборот стоит после определяемого слова:',
@@ -2691,7 +2691,7 @@ hint: 'Посмотрите, какой частью речи выражено �
   {
     id: 'g7-punct-po-find-19',
     type: 'single_choice',
-    difficulty: 'medium',
+    difficulty: 'base',
     topicTag: 'Пунктуация · 7 класс',
     subtopic: 'Причастный оборот',
     prompt: 'Укажите предложение, в котором причастный оборот стоит перед определяемым словом:',
@@ -2730,7 +2730,7 @@ hint: 'Проверьте, в каком предложении два прич�
   {
     id: 'g7-punct-po-find-21',
     type: 'single_choice',
-    difficulty: 'medium',
+    difficulty: 'base',
     topicTag: 'Пунктуация · 7 класс',
     subtopic: 'Причастный оборот',
     prompt: 'Укажите предложение без пунктуационной ошибки:',
@@ -2749,7 +2749,7 @@ hint: 'Проверьте, в каком предложении два прич�
   {
     id: 'g7-punct-po-find-22',
     type: 'single_choice',
-    difficulty: 'medium',
+    difficulty: 'base',
     topicTag: 'Пунктуация · 7 класс',
     subtopic: 'Причастный оборот',
     prompt: 'Укажите предложение, в котором допущена пунктуационная ошибка:',
@@ -2768,7 +2768,7 @@ hint: 'Проверьте, в каком предложении два прич�
   {
     id: 'g7-punct-po-find-23',
     type: 'single_choice',
-    difficulty: 'medium',
+    difficulty: 'base',
     topicTag: 'Пунктуация · 7 класс',
     subtopic: 'Причастный оборот',
     prompt: 'Укажите предложение с пунктуационной ошибкой:',
@@ -2787,7 +2787,7 @@ hint: 'Проверьте, в каком предложении два прич�
   {
     id: 'g7-punct-po-find-24',
     type: 'single_choice',
-    difficulty: 'medium',
+    difficulty: 'base',
     topicTag: 'Пунктуация · 7 класс',
     subtopic: 'Причастный оборот',
     prompt: 'Укажите предложение без пунктуационной ошибки:',
@@ -2844,7 +2844,7 @@ hint: 'Проверьте, в каком предложении два прич�
   {
     id: 'g7-punct-po-find-27',
     type: 'single_choice',
-    difficulty: 'medium',
+    difficulty: 'base',
     topicTag: 'Пунктуация · 7 класс',
     subtopic: 'Причастный оборот',
     prompt: 'Укажите предложение без пунктуационной ошибки:',
@@ -2863,7 +2863,7 @@ hint: 'Проверьте, в каком предложении два прич�
   {
     id: 'g7-punct-po-find-28',
     type: 'single_choice',
-    difficulty: 'medium',
+    difficulty: 'base',
     topicTag: 'Пунктуация · 7 класс',
     subtopic: 'Причастный оборот',
     prompt: 'Укажите предложение с пунктуационной ошибкой:',
@@ -2937,7 +2937,7 @@ hint: 'Найдите предложение, где причастный обо
   {
     id: 'g7-punct-po-digits-2',
     type: 'punctuation_input',
-    difficulty: 'medium',
+    difficulty: 'base',
     topicTag: 'Пунктуация · 7 класс',
     subtopic: 'Причастный оборот',
     prompt:
@@ -2985,7 +2985,7 @@ hint: 'Найдите предложение, где причастный обо
   {
     id: 'g7-punct-po-digits-5',
     type: 'punctuation_input',
-    difficulty: 'medium',
+    difficulty: 'base',
     topicTag: 'Пунктуация · 7 класс',
     subtopic: 'Причастный оборот',
     prompt:
@@ -3017,7 +3017,7 @@ hint: 'Найдите предложение, где причастный обо
   {
     id: 'g7-punct-po-digits-7',
     type: 'punctuation_input',
-    difficulty: 'medium',
+    difficulty: 'base',
     topicTag: 'Пунктуация · 7 класс',
     subtopic: 'Причастный оборот',
     prompt:
@@ -3049,7 +3049,7 @@ hint: 'Найдите предложение, где причастный обо
   {
     id: 'g7-punct-po-digits-9',
     type: 'punctuation_input',
-    difficulty: 'medium',
+    difficulty: 'base',
     topicTag: 'Пунктуация · 7 класс',
     subtopic: 'Причастный оборот',
     prompt:
@@ -3082,7 +3082,7 @@ hint: 'Не путайте деепричастный оборот (1) и одн
   {
     id: 'g7-punct-po-multi-1',
     type: 'punctuation_input',
-    difficulty: 'medium',
+    difficulty: 'base',
     topicTag: 'Пунктуация · 7 класс',
     subtopic: 'Причастный оборот',
     prompt: 'Расставьте запятые при причастных оборотах (если они нужны):',
@@ -3127,7 +3127,7 @@ hint: 'Не путайте деепричастный оборот (1) и одн
   {
     id: 'g7-punct-po-multi-4',
     type: 'punctuation_input',
-    difficulty: 'medium',
+    difficulty: 'base',
     topicTag: 'Пунктуация · 7 класс',
     subtopic: 'Причастный оборот',
     prompt: 'Расставьте запятые при причастных оборотах (если они нужны):',
@@ -3173,7 +3173,7 @@ hint: 'Не путайте деепричастный оборот (1) и одн
   {
     id: 'g7-punct-po-multi-7',
     type: 'punctuation_input',
-    difficulty: 'medium',
+    difficulty: 'base',
     topicTag: 'Пунктуация · 7 класс',
     subtopic: 'Причастный оборот',
     prompt:
@@ -3452,7 +3452,7 @@ export const grades5to6ExtraOrthographyQuestions: QuizQuestion[] = [
   {
     id: 'g56-orth-test-4',
     type: 'single_choice',
-    difficulty: 'medium',
+    difficulty: 'base',
     topicTag: 'Орфография · 5–6 кл.',
     subtopic: 'Приставки и корни',
     prompt: 'Укажите слово, в котором пишется приставка ПРЕ-:',
@@ -3509,7 +3509,7 @@ export const grades5to6ExtraOrthographyQuestions: QuizQuestion[] = [
   {
     id: 'g56-orth-test-7',
     type: 'single_choice',
-    difficulty: 'medium',
+    difficulty: 'base',
     topicTag: 'Орфография · 5–6 кл.',
     subtopic: 'Окончания',
     prompt: 'Укажите словосочетание, в котором в окончании существительного пишется буква И:',
@@ -3528,7 +3528,7 @@ export const grades5to6ExtraOrthographyQuestions: QuizQuestion[] = [
   {
     id: 'g56-orth-test-8',
     type: 'single_choice',
-    difficulty: 'medium',
+    difficulty: 'base',
     topicTag: 'Орфография · 5–6 кл.',
     subtopic: 'Окончания',
     prompt: 'Укажите глагол, в окончании которого пишется буква И:',
@@ -3566,7 +3566,7 @@ export const grades5to6ExtraOrthographyQuestions: QuizQuestion[] = [
   {
     id: 'g56-orth-test-10',
     type: 'single_choice',
-    difficulty: 'medium',
+    difficulty: 'base',
     topicTag: 'Орфография · 5–6 кл.',
     subtopic: 'Правописание Ь',
     prompt: 'Укажите предложение, в котором в глаголе пишется мягкий знак (-ться):',
