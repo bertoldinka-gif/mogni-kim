@@ -23,6 +23,7 @@ import {
 import { loadProfileFromCloud } from '../utils/cloudSync';
 import { LogoMark } from './LogoMark';
 import { MentorAvatar } from './MentorAvatar';
+import { Eye, EyeOff, Lock, Ticket } from 'lucide-react';
 
 export const TEACHER_ACCESS_CODE = 'TEACHERLANA2026';
 export const INVITE_CODE = 'MOGNI2026';
@@ -66,6 +67,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated, onTeach
   );
   const [nickname, setNickname] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [inviteCode, setInviteCode] = useState('');
   const [grade, setGrade] = useState<GradeLevel>('ege');
   const [error, setError] = useState<string | null>(null);
@@ -386,7 +388,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated, onTeach
                     </div>
                   </div>
 
-                  <div>
+                                    <div>
                     <label
                       htmlFor="auth-password"
                       className="block text-xs font-medium text-slate-300 mb-1.5"
@@ -397,13 +399,26 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated, onTeach
                       <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         id="auth-password"
-                        type="password"
+                        type={showPassword ? 'text' : 'password'}
                         required
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="Минимум 3 символа"
-                        className="w-full bg-[#080B14]/90 border border-slate-800 rounded-lg pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-violet-500 transition-colors"
+                        className="w-full bg-[#080B14]/90 border border-slate-800 rounded-lg pl-10 pr-10 py-2.5 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-violet-500 transition-colors"
                       />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        aria-label={showPassword ? 'Скрыть пароль' : 'Показать пароль'}
+                        title={showPassword ? 'Скрыть пароль' : 'Показать пароль'}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition-colors focus:outline-none"
+                      >
+                        {showPassword ? (
+                          <EyeOff className="w-4 h-4" />
+                        ) : (
+                          <Eye className="w-4 h-4" />
+                        )}
+                      </button>
                     </div>
                   </div>
 
