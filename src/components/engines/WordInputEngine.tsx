@@ -1001,9 +1001,9 @@ export const WordInputEngine: React.FC<WordInputEngineProps> = ({
 
           {renderScratchpadToolbar()}
 
-          {question.passage && (
+                    {question.passage && (
             <div
-              className={`p-4 sm:p-5 rounded-xl bg-[#080B14]/85 border border-slate-800/90 text-sm sm:text-[15px] text-slate-200 leading-relaxed whitespace-pre-line ${
+              className={`p-4 sm:p-5 rounded-xl bg-[#080B14]/85 border border-slate-800/90 text-base sm:text-lg text-slate-100 leading-relaxed whitespace-pre-line ${
                 showScratchpad &&
                 (isTask21Punctuation
                   ? activeRuleId !== 'none'
@@ -1020,7 +1020,7 @@ export const WordInputEngine: React.FC<WordInputEngineProps> = ({
             </div>
           )}
 
-          <h3 className="w-full [text-wrap:wrap] font-display text-base sm:text-lg font-semibold text-white leading-snug">
+          <h3 className="w-full [text-wrap:wrap] font-display text-sm sm:text-[15px] font-medium text-slate-300 leading-snug">
             {question.prompt}
           </h3>
 
