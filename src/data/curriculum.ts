@@ -34,7 +34,7 @@ import {
   proofreadQuestions5to6,
   proofreadQuestions7to8,
 } from './proofreadTasks';
-
+import { subordinateClausesQuestions } from './sprints/subordinateClauses';
 
 export const GRADE_LABELS: Record<GradeLevel, string> = {
   grades_2_4: '2–4 классы',
@@ -99,6 +99,14 @@ export const ALL_SPRINTS: SprintModule[] = [
     availableFor: ['oge'],
     sessionSize: 10,
     questions: expressiveMeansQuestions,
+  },
+    {
+    id: 'subordinate_clauses',
+    title: 'Виды придаточных',
+    subtitle: 'Определение значений придаточных предложений и ловушки союзов для ОГЭ',
+    availableFor: ['oge'],
+    sessionSize: 10,
+    questions: subordinateClausesQuestions,
   },
   {
     id: 'dictation',
@@ -172,6 +180,9 @@ export function resolveSkillPillar(
     return 'speech_culture';
   }
   if (id === 'sprint-expressive_means') return 'text_work';
+    if (id === 'sprint-expressive_means' || id === 'sprint-subordinate_clauses') {
+    return 'text_work'; // или 'punctuation' — так статистика пойдёт в раздел пунктуации/синтаксиса
+  }
 
   // Grades 2-8
   if (id === 'g-orthography') return 'orthography';
