@@ -33,17 +33,26 @@ const BLITZ_MODE_OPTIONS: Array<{ id: BlitzModeId; label: string }> = [
   { id: 'mix', label: 'Микс на скорость' },
 ];
 
-const SPRINT_STYLES: Record<
-  SprintId,
-  {
-    cardGradient: string;
-    hoverBorder: string;
-    badge: string;
-    bar: string;
-    watermarkColor: string;
-    Icon: React.ComponentType<{ className?: string }>;
-  }
-> = {
+type SprintStyle = {
+  cardGradient: string;
+  hoverBorder: string;
+  badge: string;
+  bar: string;
+  watermarkColor: string;
+  Icon: React.ComponentType<{ className?: string }>;
+};
+
+// Безопасный стиль по умолчанию — используется, если ключ отсутствует в словаре
+const DEFAULT_SPRINT_STYLE: SprintStyle = {
+  cardGradient: 'bg-gradient-to-br from-violet-950/60 via-slate-900 to-slate-900',
+  hoverBorder: 'hover:border-violet-500/60 hover:shadow-violet-950/40',
+  badge: 'bg-violet-500/15 text-violet-400',
+  bar: 'bg-violet-500',
+  watermarkColor: 'text-violet-400',
+  Icon: Sparkles,
+};
+
+const SPRINT_STYLES: Record<SprintId, SprintStyle> = {
   orthoepy: {
     cardGradient: 'bg-gradient-to-br from-violet-950/60 via-slate-900 to-slate-900',
     hoverBorder: 'hover:border-violet-500/60 hover:shadow-violet-950/40',
@@ -192,10 +201,11 @@ export const SprintsView: React.FC<SprintsViewProps> = ({
         </div>
       </div>
 
-           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {sprints.map((sprint) => {
-          const style = SPRINT_STYLES[sprint.id] ?? SPRINT_STYLES.orthoepy;
-          const IconComponent = style.Icon;
+          // Безопасное получение стиля: ключ может отсутствовать в словаре
+          const style: SprintStyle = SPRINT_STYLES[sprint.id] ?? DEFAULT_SPRINT_STYLE;
+          const IconComponent = style.Icon ?? Sparkles;
 
           return (
             <button
