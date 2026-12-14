@@ -1,6 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
+  Eye,
+  EyeOff,
   Flame,
   GraduationCap,
   KeyRound,
@@ -23,7 +25,6 @@ import {
 import { loadProfileFromCloud } from '../utils/cloudSync';
 import { LogoMark } from './LogoMark';
 import { MentorAvatar } from './MentorAvatar';
-import { Eye, EyeOff, Lock, Ticket } from 'lucide-react';
 
 export const TEACHER_ACCESS_CODE = 'TEACHERLANA2026';
 export const INVITE_CODE = 'MOGNI2026';
