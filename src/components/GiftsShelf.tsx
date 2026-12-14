@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { Award, Calendar, Gift, Hash, Sparkles, X, Zap } from 'lucide-react';
+import { Award, Calendar, Coins, Gift, Hash, Sparkles, X, Zap } from 'lucide-react';
+import { getGiftSellPrice } from '../utils/storage';
 import {
   GIFT_CATALOG,
   GIFT_UPGRADE_COST,
@@ -17,15 +18,21 @@ import { GiftArtwork } from './GiftArtwork';
 interface GiftsShelfProps {
   user: UserProfile;
   onUpgradeGift?: (giftUid: string) => { ok: boolean; error?: string };
+  onSellGift?: (giftUid: string) => { ok: boolean; earnedXp?: number; error?: string };
 }
 
-export const GiftsShelf: React.FC<GiftsShelfProps> = ({ user, onUpgradeGift }) => {
+export const GiftsShelf: React.FC<GiftsShelfProps> = ({
+  user,
+  onUpgradeGift,
+  onSellGift,
+}) => {
   const [ownedGifts, setOwnedGifts] = useState<OwnedGiftRecord[]>(() =>
     loadUserGifts(user.id)
   );
   const [selectedUid, setSelectedUid] = useState<string | null>(null);
   const [isUpgrading, setIsUpgrading] = useState(false);
   const [upgradeError, setUpgradeError] = useState<string | null>(null);
+  const [confirmSell, setConfirmSell] = useState(false);
 
   useEffect(() => {
     setOwnedGifts(loadUserGifts(user.id));
@@ -39,7 +46,7 @@ export const GiftsShelf: React.FC<GiftsShelfProps> = ({ user, onUpgradeGift }) =
     ? GIFT_UPGRADE_RARITIES.find((r) => r.id === selectedRecord.upgraded?.rarityId)
     : null;
 
-  const handleUpgradeClick = () => {
+    const handleUpgradeClick = () => {
     if (!selectedRecord || !onUpgradeGift || isUpgrading) return;
     setUpgradeError(null);
     setIsUpgrading(true);
@@ -53,6 +60,27 @@ export const GiftsShelf: React.FC<GiftsShelfProps> = ({ user, onUpgradeGift }) =
       }
       setOwnedGifts(loadUserGifts(user.id));
     }, 650);
+  };
+
+  const selectedSellPrice = selectedRecord
+    ? getGiftSellPrice(selectedRecord.giftId, Boolean(selectedRecord.upgraded))
+    : 0;
+
+  const handleSellClick = () => {
+    if (!selectedRecord || !onSellGift || isUpgrading) return;
+    if (!confirmSell) {
+      setConfirmSell(true);
+      return;
+    }
+    const res = onSellGift(selectedRecord.uid);
+    if (!res.ok) {
+      setUpgradeError(res.error ?? 'Не удалось продать подарок.');
+      setConfirmSell(false);
+      return;
+    }
+    setConfirmSell(false);
+    setSelectedUid(null);
+    setOwnedGifts(loadUserGifts(user.id));
   };
 
   return (
@@ -267,6 +295,39 @@ export const GiftsShelf: React.FC<GiftsShelfProps> = ({ user, onUpgradeGift }) =
                     </div>
                   )
                 )}
+             {/* Кнопка продажи подарка */}
+             {onSellGift && selectedRecord.giftId !== 'hacker-mask-priceless' && (
+               <div className="pt-1 border-t border-white/10">
+                 <button
+                   type="button"
+                   disabled={isUpgrading}
+                   onClick={handleSellClick}
+                   className={`w-full py-2.5 px-4 rounded-xl border text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                     confirmSell
+                       ? 'bg-rose-600/90 border-rose-400 text-white shadow-lg shadow-rose-950/50'
+                       : 'bg-slate-950/70 hover:bg-rose-950/40 border-slate-700/80 hover:border-rose-500/40 text-slate-300 hover:text-rose-200'
+                   }`}
+                 >
+                   <Coins className="w-3.5 h-3.5 text-amber-400" />
+                   <span>
+                     {confirmSell
+                       ? `Подтвердить продажу за +${selectedSellPrice} XP?`
+                       : `Продать на полке (+${selectedSellPrice} XP)`}
+                   </span>
+                 </button>
+               </div>
+             )}
+
+             <button
+               type="button"
+               onClick={() => {
+                 setConfirmSell(false);
+                 setSelectedUid(null);
+               }}
+               className="w-full text-center text-xs text-slate-300 hover:text-white underline cursor-pointer"
+             >
+               Закрыть
+             </button>
 
                 <button
                   type="button"
