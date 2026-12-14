@@ -42,7 +42,6 @@ type SprintStyle = {
   Icon: React.ComponentType<{ className?: string }>;
 };
 
-// Безопасный стиль по умолчанию — используется, если ключ отсутствует в словаре
 const DEFAULT_SPRINT_STYLE: SprintStyle = {
   cardGradient: 'bg-gradient-to-br from-violet-950/60 via-slate-900 to-slate-900',
   hoverBorder: 'hover:border-violet-500/60 hover:shadow-violet-950/40',
@@ -110,6 +109,15 @@ const SPRINT_STYLES: Record<SprintId, SprintStyle> = {
     Icon: BookOpen,
   },
 };
+
+// Единственная точка чтения стиля: всегда возвращает валидный объект
+function resolveSprintStyle(id: SprintId | string | undefined | null): SprintStyle {
+  if (typeof id === 'string' && Object.prototype.hasOwnProperty.call(SPRINT_STYLES, id)) {
+    const found = SPRINT_STYLES[id as SprintId];
+    if (found && found.Icon) return found;
+  }
+  return DEFAULT_SPRINT_STYLE;
+}
 
 export const SprintsView: React.FC<SprintsViewProps> = ({
   grade,
@@ -203,9 +211,8 @@ export const SprintsView: React.FC<SprintsViewProps> = ({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {sprints.map((sprint) => {
-          // Безопасное получение стиля: ключ может отсутствовать в словаре
-          const style: SprintStyle = SPRINT_STYLES[sprint.id] ?? DEFAULT_SPRINT_STYLE;
-          const IconComponent = style.Icon ?? Sparkles;
+          const style = resolveSprintStyle(sprint?.id);
+          const IconComponent = style.Icon;
 
           return (
             <button
