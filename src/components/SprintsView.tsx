@@ -42,15 +42,6 @@ type SprintStyle = {
   Icon: React.ComponentType<{ className?: string }>;
 };
 
-const DEFAULT_SPRINT_STYLE: SprintStyle = {
-  cardGradient: 'bg-gradient-to-br from-violet-950/60 via-slate-900 to-slate-900',
-  hoverBorder: 'hover:border-violet-500/60 hover:shadow-violet-950/40',
-  badge: 'bg-violet-500/15 text-violet-400',
-  bar: 'bg-violet-500',
-  watermarkColor: 'text-violet-400',
-  Icon: Sparkles,
-};
-
 const SPRINT_STYLES: Record<SprintId, SprintStyle> = {
   orthoepy: {
     cardGradient: 'bg-gradient-to-br from-violet-950/60 via-slate-900 to-slate-900',
@@ -109,15 +100,6 @@ const SPRINT_STYLES: Record<SprintId, SprintStyle> = {
     Icon: BookOpen,
   },
 };
-
-// Единственная точка чтения стиля: всегда возвращает валидный объект
-function resolveSprintStyle(id: SprintId | string | undefined | null): SprintStyle {
-  if (typeof id === 'string' && Object.prototype.hasOwnProperty.call(SPRINT_STYLES, id)) {
-    const found = SPRINT_STYLES[id as SprintId];
-    if (found && found.Icon) return found;
-  }
-  return DEFAULT_SPRINT_STYLE;
-}
 
 export const SprintsView: React.FC<SprintsViewProps> = ({
   grade,
@@ -211,8 +193,10 @@ export const SprintsView: React.FC<SprintsViewProps> = ({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {sprints.map((sprint) => {
-          const style = resolveSprintStyle(sprint?.id);
-          const IconComponent = style.Icon;
+          // Безопасный fallback: если ключа нет в словаре — берём orthoepy,
+          // а если и его нет — иконку AudioLines.
+          const style = SPRINT_STYLES[sprint.id] ?? SPRINT_STYLES.orthoepy;
+          const IconComponent = style?.Icon ?? AudioLines;
 
           return (
             <button
