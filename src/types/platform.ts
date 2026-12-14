@@ -451,6 +451,7 @@ export type SprintId =
   | 'paronyms'
   | 'phraseology'
   | 'expressive_means'
+  | 'subordinate_clauses'
   | 'dictation'
   | 'vocabulary';
 
