@@ -16236,7 +16236,7 @@ hint: 'Оборот с производным предлогом «несмот�
   id: 'ege-21-28',
   type: 'word_input',
   submode: 'text_lexicon',
-  difficulty: base',
+  difficulty: 'base',
   kimTaskNumber: 21,
   enableScratchpad: true,
   digitOrderIndependent: true,
