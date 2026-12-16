@@ -971,6 +971,16 @@ export default function App() {
         <div className="flex-1 max-w-xs mx-1">
           <HeaderTaskSearch tasks={allSearchableTasks} />
         </div>
+        
+{(user.antiBugShields ?? 0) > 0 && (
+  <div
+    title={`Антибаг-щит: защищает от штрафа -15 XP (осталось зарядов: ${user.antiBugShields})`}
+    className="flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs font-mono font-bold shrink-0"
+  >
+    <span>🛡️</span>
+    <span>{user.antiBugShields}</span>
+  </div>
+)}
 
         <button
           type="button"
