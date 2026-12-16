@@ -79,6 +79,7 @@ function normalizeUser(u: UserProfile): UserProfile {
   return {
     ...u,
     xp: Math.max(0, u.xp ?? 0),
+    antiBugShields: Math.max(0, u.antiBugShields ?? 0),
     activeDays: u.activeDays ?? (u.lastActiveDate ? [u.lastActiveDate] : []),
     unlockedMentors: u.unlockedMentors ?? [],
     activeMentorId: u.activeMentorId ?? null,
@@ -489,12 +490,19 @@ export function recordAnswerStats(
       : isCorrect
       ? xpGain
       : penalty;
-  const nextXp = Math.max(0, touched.xp + rawDelta);
+
+  const currentShields = touched.antiBugShields ?? 0;
+  const shieldTriggered = rawDelta < 0 && currentShields > 0;
+  const effectiveDelta = shieldTriggered ? 0 : rawDelta;
+  const nextShields = shieldTriggered ? currentShields - 1 : currentShields;
+
+  const nextXp = Math.max(0, touched.xp + effectiveDelta);
   const actualDelta = nextXp - touched.xp;
 
   const updated = updateUserProfile({
     ...touched,
     xp: nextXp,
+    antiBugShields: nextShields,
     totalAnswered: touched.totalAnswered + 1,
     totalCorrect: touched.totalCorrect + (isCorrect ? 1 : 0),
   });
