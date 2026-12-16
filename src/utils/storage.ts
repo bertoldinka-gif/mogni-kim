@@ -1272,6 +1272,7 @@ export function applyCloudProfilePayload(payload: {
   user: UserProfile;
   mistakes?: MistakeItem[];
   categoryStats?: CategoryStatsMap | null;
+  gifts?: OwnedGiftRecord[];
 }): UserProfile {
   const normalized = normalizeUser(payload.user);
   const key = normalized.nickname.toLowerCase();
@@ -1303,8 +1304,18 @@ export function applyCloudProfilePayload(payload: {
     }
   }
 
+  // Восстанавливаем подарки из облака на новое устройство
+  if (Array.isArray(payload.gifts) && normalized.id) {
+    try {
+      saveUserGifts(normalized.id, payload.gifts);
+    } catch {
+      // ignore storage errors
+    }
+  }
+
   return normalized;
 }
+
 export function buyShopGift(
   user: UserProfile,
   giftId: string
