@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Award, CheckCircle2, ShieldAlert, Sparkles, Terminal, X } from 'lucide-react';
 import { UserProfile } from '../types/platform';
 import { loadUserGifts, OwnedGiftRecord, saveUserGifts } from '../data/giftsData';
@@ -8,8 +8,12 @@ interface BugBountyModalProps {
   onUserUpdated: (updated: UserProfile) => void;
 }
 
-// Сюда вписывайте ники учеников (в любом регистре), которым выдаётся награда от вас:
-const HACKER_NICKNAMES = ['Sadovnik_5267', 'юл казьюл', 'Солька'];
+// Указывайте никнейм (в любом регистре) и общее количество подарков, которое должно быть у ученика:
+const HACKER_REWARDS: Record<string, number> = {
+  'sadovnik_5267': 1,
+  'юл казьюл': 2,
+  'солька': 1,
+};
 
 const HACKER_TITLE = 'Белый Хакер КИМ';
 const GIFT_ID = 'hacker-mask-priceless';
@@ -23,11 +27,14 @@ export const BugBountyModal: React.FC<BugBountyModalProps> = ({
     typeof window !== 'undefined' &&
     new URLSearchParams(window.location.search).get('previewHacker') === '1';
 
-  const isEligibleHacker =
-    isPreview ||
-    HACKER_NICKNAMES.some((nick) => nick.trim().toLowerCase() === normalizedNick);
+  const targetCount = useMemo(() => {
+    if (isPreview) return 1;
+    const entry = Object.entries(HACKER_REWARDS).find(
+      ([nick]) => nick.trim().toLowerCase() === normalizedNick
+    );
+    return entry ? entry[1] : 0;
+  }, [isPreview, normalizedNick]);
 
- const storageKey = `mogni_bug_bounty_claimed_v2_${normalizedNick}`;
   const [isOpen, setIsOpen] = useState(false);
   const [claimed, setClaimed] = useState(false);
 
@@ -36,36 +43,44 @@ export const BugBountyModal: React.FC<BugBountyModalProps> = ({
       setIsOpen(true);
       return;
     }
-    if (!isEligibleHacker) return;
+    if (targetCount <= 0) return;
 
     try {
-      const alreadyClaimed = localStorage.getItem(storageKey) === '1';
-     const existingGifts = loadUserGifts(user.id);
-const hasMask = existingGifts.some((g) => g.giftId === GIFT_ID);
-      if (!alreadyClaimed && !hasMask) {
+      const existingGifts = loadUserGifts(user.id);
+      const ownedMasksCount = existingGifts.filter((g) => g.giftId === GIFT_ID).length;
+      const storageKey = `mogni_bug_bounty_wave_${targetCount}_${normalizedNick}`;
+      const waveClaimed = localStorage.getItem(storageKey) === '1';
+
+      // Открываем окно, если у ученика масок меньше, чем указано в HACKER_REWARDS
+      if (!waveClaimed && ownedMasksCount < targetCount) {
         setIsOpen(true);
       }
     } catch {
       setIsOpen(true);
     }
-  }, [isPreview, isEligibleHacker, storageKey, user.nickname]);
+  }, [isPreview, targetCount, normalizedNick, user.id]);
 
   if (!isOpen) return null;
 
   const handleClaim = () => {
     if (claimed) return;
 
-       // 1. Кладём бесценную Маску Белого Хакера на полку подарков
+    // 1. Кладём новую бесценную Маску Белого Хакера на полку подарков (если лимит ещё не достигнут)
     const currentGifts = loadUserGifts(user.id);
-    if (!currentGifts.some((g) => g.giftId === GIFT_ID)) {
+    const ownedMasksCount = currentGifts.filter((g) => g.giftId === GIFT_ID).length;
+
+    if (isPreview || ownedMasksCount < targetCount) {
+      const nextSerial = ownedMasksCount + 1;
       const maskGift: OwnedGiftRecord = {
         uid: `bug_bounty_${Date.now()}`,
         giftId: GIFT_ID,
-        serialNumber: currentGifts.filter((g) => g.giftId === GIFT_ID).length + 1,
+        serialNumber: nextSerial,
         purchasedAt: new Date().toLocaleDateString('ru-RU'),
         mentorId: null,
         mentorSignature:
-          'Личная награда от создателя платформы «могни КИМ» за помощь в улучшении сайта и внимательность к деталям.',
+          nextSerial > 1
+            ? `Повторная награда (#${nextSerial}) от создателя платформы «могни КИМ» за неоценимый вклад в развитие сайта!`
+            : 'Личная награда от создателя платформы «могни КИМ» за помощь в улучшении сайта и внимательность к деталям.',
       };
       saveUserGifts(user.id, [maskGift, ...currentGifts]);
     }
@@ -85,6 +100,7 @@ const hasMask = existingGifts.some((g) => g.giftId === GIFT_ID);
     };
 
     try {
+      const storageKey = `mogni_bug_bounty_wave_${targetCount}_${normalizedNick}`;
       localStorage.setItem(storageKey, '1');
     } catch {
       // ignore
