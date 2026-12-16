@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Award, CheckCircle2, ShieldAlert, Sparkles, Terminal, X } from 'lucide-react';
+import { Award, CheckCircle2, Shield, ShieldAlert, Sparkles, Terminal, X } from 'lucide-react';
 import { UserProfile } from '../types/platform';
 import { loadUserGifts, OwnedGiftRecord, saveUserGifts } from '../data/giftsData';
 
@@ -225,11 +225,11 @@ export const BugBountyModal: React.FC<BugBountyModalProps> = ({
             </p>
           </div>
 
-          {/* Состав награды */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 font-sans text-xs">
+                    {/* Состав награды */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 font-sans text-xs">
             <div className="p-3.5 rounded-2xl bg-emerald-950/35 border border-emerald-500/40 space-y-1">
               <div className="flex items-center gap-1.5 text-emerald-300 font-bold">
-                <Sparkles className="w-4 h-4" />
+                <Sparkles className="w-4 h-4 shrink-0" />
                 <span>Артефакт · Бесценно</span>
               </div>
               <p className="text-slate-200 font-medium">
@@ -239,16 +239,26 @@ export const BugBountyModal: React.FC<BugBountyModalProps> = ({
 
             <div className="p-3.5 rounded-2xl bg-cyan-950/35 border border-cyan-500/40 space-y-1">
               <div className="flex items-center gap-1.5 text-cyan-300 font-bold">
-                <Award className="w-4 h-4" />
+                <Award className="w-4 h-4 shrink-0" />
                 <span>Легендарный титул</span>
               </div>
               <p className="text-slate-200 font-medium">
                 Статус «{HACKER_TITLE}» в профиле и рейтинге
               </p>
             </div>
+
+            <div className="p-3.5 rounded-2xl bg-teal-950/35 border border-teal-400/40 space-y-1">
+              <div className="flex items-center gap-1.5 text-teal-300 font-bold">
+                <Shield className="w-4 h-4 shrink-0" />
+                <span>Антибаг-щит · ×3</span>
+              </div>
+              <p className="text-slate-200 font-medium">
+                3 заряда защиты: спасают от списания −15 XP при ошибке в заданиях
+              </p>
+            </div>
           </div>
 
-                  {!claimed ? (
+          {!claimed ? (
             <button
               type="button"
               onClick={handleClaim}
@@ -260,7 +270,7 @@ export const BugBountyModal: React.FC<BugBountyModalProps> = ({
           ) : (
             <div className="space-y-3 font-sans">
               <div className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-xs sm:text-sm text-emerald-200 text-center font-medium">
-                Награда активирована! Маска Белого Хакера уже на твоей полке, а титул «{HACKER_TITLE}» установлен в профиле.
+                Награда активирована! Маска Белого Хакера уже на твоей полке, титул «{HACKER_TITLE}» установлен, а 3 заряда Антибаг-щита готовы защищать твой XP.
               </div>
               <button
                 type="button"
