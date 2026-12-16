@@ -1,11 +1,13 @@
+import { loadUserGifts, OwnedGiftRecord } from '../data/giftsData';
 import { CategoryStatsMap, MistakeItem, UserProfile } from '../types/platform';
 
-export const CLOUD_SYNC_URL = 'https://functions.yandexcloud.net/d4eofjo9oghagp8kdcio';
+export const CLOUD_SYNC_URL = 'https://yandexcloud.net';
 
 export interface CloudStudentPayload {
   user: UserProfile;
   mistakes?: MistakeItem[];
   categoryStats?: CategoryStatsMap | null;
+  gifts?: OwnedGiftRecord[];
 }
 
 export interface CloudStudentSummary {
@@ -20,8 +22,6 @@ const syncTimers = new Map<string, number>();
 function compactUserForCloud(user: UserProfile): UserProfile {
   return {
     ...user,
-    // В облаке храним последние 120 попыток без тяжёлых текстов чтения в снимках,
-    // чтобы размер JSON-пакета никогда не превышал лимиты Cloud Function
     attemptHistory: (user.attemptHistory ?? []).slice(0, 120).map((att) => ({
       ...att,
       questionSnapshot: att.questionSnapshot
@@ -44,6 +44,7 @@ export function scheduleCloudSync(
   extra?: {
     mistakes?: MistakeItem[];
     categoryStats?: CategoryStatsMap | null;
+    gifts?: OwnedGiftRecord[];
   }
 ): void {
   if (typeof window === 'undefined' || !user?.nickname) return;
@@ -77,10 +78,21 @@ export function scheduleCloudSync(
       }
     }
 
+    // Забираем актуальные подарки пользователя для отправки в YDB
+    let gifts = extra?.gifts;
+    if (!gifts) {
+      try {
+        gifts = user.id ? loadUserGifts(user.id) : [];
+      } catch {
+        gifts = [];
+      }
+    }
+
     const payload: CloudStudentPayload = {
       user: compactUserForCloud(user),
       mistakes: (mistakes ?? []).slice(0, 80),
       categoryStats,
+      gifts,
     };
 
     fetch(CLOUD_SYNC_URL, {
@@ -94,7 +106,7 @@ export function scheduleCloudSync(
       }),
       credentials: 'omit',
     }).catch(() => {
-      // Локальное сохранение уже произошло в storage.ts — сетевой сбой не теряет данные
+      // Локальное сохранение уже произошло в storage.ts
     });
   }, 1200);
 
