@@ -11,7 +11,7 @@ interface BugBountyModalProps {
 // Указывайте никнейм (в любом регистре) и общее количество подарков, которое должно быть у ученика:
 const HACKER_REWARDS: Record<string, number> = {
   'sadovnik_5267': 1,
-  'юл казьюл': 2,
+  'юл казьюл': 3,
   'солька': 1,
 };
 
