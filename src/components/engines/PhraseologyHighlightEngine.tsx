@@ -112,11 +112,14 @@ export const PhraseologyHighlightEngine: React.FC<PhraseologyHighlightEngineProp
   onNext,
   onMarkLearned,
 }) => {
-  const tokens = useMemo(() => parseParagraphTokens(question.paragraph), [question.paragraph]);
-  const targetIndices = useMemo(
-    () => findTargetIndices(tokens, question.targetPhrase),
-    [tokens, question.targetPhrase]
-  );
+  const tokens = useMemo(
+  () => parseParagraphTokens(question?.paragraph || (question as any)?.sentence || ''),
+  [question]
+);
+const targetIndices = useMemo(
+  () => findTargetIndices(tokens, question?.targetPhrase || ''),
+  [tokens, question]
+);
 
   const [selectedIndices, setSelectedIndices] = useState<number[]>(
     () => savedState?.userState?.selectedIndices ?? []
