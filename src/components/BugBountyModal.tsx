@@ -93,10 +93,11 @@ export const BugBountyModal: React.FC<BugBountyModalProps> = ({
       ? currentTitles
       : [...currentTitles, HACKER_TITLE];
 
-    const updatedUser: UserProfile = {
+       const updatedUser: UserProfile = {
       ...user,
       unlockedTitles: nextTitles,
       activeTitle: HACKER_TITLE,
+      antiBugShields: (user.antiBugShields ?? 0) + 3,
     };
 
     try {
