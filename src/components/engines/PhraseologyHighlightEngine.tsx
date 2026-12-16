@@ -63,6 +63,23 @@ function findTargetIndices(tokens: ParsedToken[], targetPhrase: string): number[
 
   if (targetWords.length === 0) return [];
 
+  // 1. Сначала пробуем найти непрерывную последовательность слов подряд (для фразеологизмов)
+  if (targetWords.length > 1 && tokens.length >= targetWords.length) {
+    for (let start = 0; start <= tokens.length - targetWords.length; start++) {
+      let allMatch = true;
+      for (let offset = 0; offset < targetWords.length; offset++) {
+        if (tokens[start + offset].normalized !== targetWords[offset]) {
+          allMatch = false;
+          break;
+        }
+      }
+      if (allMatch) {
+        return Array.from({ length: targetWords.length }, (_, offset) => start + offset);
+      }
+    }
+  }
+
+  // 2. Если подряд не нашлось (разрозненные слова в 5–6 классах, например "зажёг нашёл") — ищем по отдельности
   const matchedIndices: number[] = [];
   const used = new Set<number>();
 
@@ -78,6 +95,7 @@ function findTargetIndices(tokens: ParsedToken[], targetPhrase: string): number[
 
   return matchedIndices.sort((a, b) => a - b);
 }
+
 
 export const PhraseologyHighlightEngine: React.FC<PhraseologyHighlightEngineProps> = ({
   question,
