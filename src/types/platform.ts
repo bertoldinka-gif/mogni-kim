@@ -577,6 +577,7 @@ export interface UserProfile {
   duelsWon?: number;
   lastActiveDate: string;
   createdAt: string;
+  antiBugShields?: number;
 }
 
 export type ActiveNavSection =
