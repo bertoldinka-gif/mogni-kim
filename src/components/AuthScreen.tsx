@@ -102,7 +102,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated, onTeach
     e.preventDefault();
     setError(null);
 
-    // 1. Вход в Кабинет учителя по никнейму "Учитель" / "teacher" и коду TEACHERLANA2026
+        // 1. Вход в Кабинет учителя по никнейму "Учитель" / "teacher" и коду TEACHERLANA2026
     const cleanNick = nickname.trim().toLowerCase();
     if (
       (cleanNick === 'учитель' || cleanNick === 'teacher') &&
@@ -123,14 +123,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated, onTeach
       }
     }
 
-    // 2. Локальный вход или регистрация (4 аргумента по порядку)
-    const localResult = registerOrLoginUser(mode, nickname, password, grade);
-    if (localResult.user) {
-      onAuthenticated(localResult.user);
-      return;
-    }
-
-    // 3. Если локально профиль не найден при входе — ищем его в облаке YDB
+    // 2. При ВХОДЕ сначала всегда подтягиваем свежий профиль из облака YDB,
+    // чтобы на телефоне / втором устройстве обновились темы, наставники, подарки и XP
     if (mode === 'login') {
       setIsCheckingCloud(true);
       try {
@@ -145,17 +139,40 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated, onTeach
           return;
         }
       } catch {
-        // игнорируем сетевую ошибку и покажем стандартное сообщение ниже
+        // Если облако временно недоступно — откатываемся к локальному входу ниже
       } finally {
         setIsCheckingCloud(false);
       }
+    }
+
+    // 3. При РЕГИСТРАЦИИ проверяем, не занят ли логин в облаке
+    if (mode === 'register') {
+      setIsCheckingCloud(true);
+      try {
+        const existingCloud = await loadProfileFromCloud(nickname);
+        if (existingCloud?.user) {
+          setError('Этот никнейм уже занят. Переключитесь на «Вход» и введите свой пароль.');
+          return;
+        }
+      } catch {
+        // Игнорируем сбой сети
+      } finally {
+        setIsCheckingCloud(false);
+      }
+    }
+
+    // 4. Локальный вход (если не было интернета) или регистрация нового пользователя
+    const localResult = registerOrLoginUser(mode, nickname, password, grade);
+    if (localResult.user) {
+      onAuthenticated(localResult.user);
+      return;
     }
 
     if (localResult.error) {
       setError(localResult.error);
     }
   };
-
+  
   return (
     <div className="relative min-h-screen bg-[#080B14] text-slate-100 flex items-center justify-center p-4 sm:p-6 overflow-hidden">
       {/* Ambient Radial Glow */}
