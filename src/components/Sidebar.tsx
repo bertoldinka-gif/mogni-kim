@@ -10,6 +10,7 @@ import {
   Eye,
   FileText,
   Flame,
+  Shield,
   Gift,
   History,
   LayoutDashboard,
@@ -180,7 +181,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </div>
             </div>
 
-                       <div className="relative flex items-center gap-2 text-xs font-mono-num shrink-0">
+                               <div className="relative flex items-center gap-2 text-xs font-mono-num shrink-0">
               <span className="text-violet-400 font-semibold">
                 <AnimatedXpValue value={user.xp} durationMs={600} suffix=" XP" />
               </span>
@@ -191,9 +192,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {(user.antiBugShields ?? 0) > 0 && (
                 <span
                   title={`Антибаг-щит: защищает от штрафа за ошибку (осталось зарядов: ${user.antiBugShields})`}
-                  className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-semibold cursor-help"
+                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-semibold cursor-help"
                 >
-                  🛡️ {user.antiBugShields}
+                  <Shield className="w-3.5 h-3.5" />
+                  {user.antiBugShields}
                 </span>
               )}
               {xpToast && (
