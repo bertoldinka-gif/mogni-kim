@@ -18,6 +18,7 @@ import {
   OwnedGiftRecord,
   saveUserGifts,
 } from '../data/giftsData';
+import { updateUserProfile } from '../utils/storage';
 
 interface BirthdayRockModalProps {
   user: UserProfile;
@@ -25,12 +26,11 @@ interface BirthdayRockModalProps {
 }
 
 const TARGET_NICKNAME = 'xiwerqzzz';
-const CLAIM_STORAGE_KEY = 'mogni_bday_2026_claimed_xiwerqzzz';
+const CLAIM_STORAGE_KEY = 'mogni_bday_2026_claimed_v2_xiwerqzzz';
 const AUDIO_SRC = `${import.meta.env.BASE_URL}strokes-bday.mp3`;
 
 function isBirthdayWindowActive(): boolean {
   const now = new Date();
-  // Срабатывает 11 декабря 2026 и при первом входе после этой даты
   const start = new Date(2026, 11, 11, 0, 0, 0);
   const end = new Date(2027, 0, 31, 23, 59, 59);
   return now >= start && now <= end;
@@ -62,17 +62,21 @@ export const BirthdayRockModal: React.FC<BirthdayRockModalProps> = ({
     if (!isTargetUser || !isBirthdayWindowActive()) return;
     try {
       const alreadyClaimed = localStorage.getItem(CLAIM_STORAGE_KEY) === '1';
-      const existingGifts = loadUserGifts(user.nickname);
+      const existingGifts = loadUserGifts(user.id);
       const hasVinyl = existingGifts.some(
         (g) => g.giftId === 'casablancas-vinyl-100'
       );
-      if (!alreadyClaimed && !hasVinyl) {
+      const hasMentor =
+        Array.isArray(user.unlockedMentors) &&
+        user.unlockedMentors.includes('casablancas');
+
+      if (!alreadyClaimed && (!hasVinyl || !hasMentor)) {
         setIsOpen(true);
       }
     } catch {
       setIsOpen(true);
     }
-  }, [isPreviewMode, isTargetUser, user.nickname]);
+  }, [isPreviewMode, isTargetUser, user.id, user.unlockedMentors]);
 
   useEffect(() => {
     return () => {
@@ -118,11 +122,11 @@ export const BirthdayRockModal: React.FC<BirthdayRockModalProps> = ({
     }
   };
 
-  const handleClaimGifts = () => {
+    const handleClaimGifts = () => {
     if (claimed) return;
 
-    // 1. Выдаём эксклюзивный винил «100 баллов на ЕГЭ» на полку
-    const currentGifts = loadUserGifts(user.nickname);
+    // 1. Выдаём эксклюзивный винил «100 баллов на ЕГЭ» на полку по user.id
+    const currentGifts = loadUserGifts(user.id);
     const alreadyHasVinyl = currentGifts.some(
       (g) => g.giftId === 'casablancas-vinyl-100'
     );
@@ -131,17 +135,17 @@ export const BirthdayRockModal: React.FC<BirthdayRockModalProps> = ({
         uid: `bday_vinyl_${Date.now()}`,
         giftId: 'casablancas-vinyl-100',
         serialNumber: 1,
-        purchasedAt: new Date().toISOString(),
+        purchasedAt: new Date().toLocaleDateString('ru-RU'),
         mentorId: 'casablancas',
         mentorSignature: getMentorSignatureForGift(
           'casablancas',
           'Джулиан Касабланкос'
         ),
       };
-      saveUserGifts(user.nickname, [vinylRecord, ...currentGifts]);
+      saveUserGifts(user.id, [vinylRecord, ...currentGifts]);
     }
 
-    // 2. Начисляем +500 XP и открываем наставника Касабланкоса
+    // 2. Начисляем +500 XP, открываем наставника Касабланкоса и сохраняем в localStorage + YDB
     const currentUnlocked = Array.isArray(user.unlockedMentors)
       ? user.unlockedMentors
       : [];
@@ -149,12 +153,12 @@ export const BirthdayRockModal: React.FC<BirthdayRockModalProps> = ({
       ? currentUnlocked
       : [...currentUnlocked, 'casablancas'];
 
-    const updatedUser: UserProfile = {
+    const persistedUser = updateUserProfile({
       ...user,
       xp: (user.xp ?? 0) + 500,
       unlockedMentors: nextUnlocked,
       activeMentorId: 'casablancas',
-    };
+    });
 
     try {
       localStorage.setItem(CLAIM_STORAGE_KEY, '1');
@@ -163,7 +167,7 @@ export const BirthdayRockModal: React.FC<BirthdayRockModalProps> = ({
     }
 
     setClaimed(true);
-    onUserUpdated(updatedUser);
+    onUserUpdated(persistedUser);
   };
 
   const handleClose = () => {
