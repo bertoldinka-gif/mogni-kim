@@ -1281,9 +1281,11 @@ export function applyCloudProfilePayload(payload: {
   mistakes?: MistakeItem[];
   categoryStats?: CategoryStatsMap | null;
   gifts?: OwnedGiftRecord[];
+  dailyChallenge?: DailyChallengeState | null;
 }): UserProfile {
   const normalized = normalizeUser(payload.user);
   const key = normalized.nickname.toLowerCase();
+  const giftOwnerKey = normalized.id || normalized.nickname;
 
   const users = readUsersMap();
   users[key] = normalized;
@@ -1312,10 +1314,20 @@ export function applyCloudProfilePayload(payload: {
     }
   }
 
-  // Восстанавливаем подарки из облака на новое устройство
-  if (Array.isArray(payload.gifts) && normalized.id) {
+  if (Array.isArray(payload.gifts)) {
     try {
-      saveUserGifts(normalized.id, payload.gifts);
+      saveUserGifts(giftOwnerKey, payload.gifts);
+      if (key !== giftOwnerKey) {
+        saveUserGifts(key, payload.gifts);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  if (payload.dailyChallenge && typeof payload.dailyChallenge === 'object') {
+    try {
+      saveDailyChallenge(normalized.nickname, payload.dailyChallenge);
     } catch {
       // ignore storage errors
     }
@@ -1323,7 +1335,6 @@ export function applyCloudProfilePayload(payload: {
 
   return normalized;
 }
-
 export function buyShopGift(
   user: UserProfile,
   giftId: string
