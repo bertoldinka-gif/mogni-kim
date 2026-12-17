@@ -1,5 +1,11 @@
 import { loadUserGifts, OwnedGiftRecord } from '../data/giftsData';
-import { CategoryStatsMap, MistakeItem, UserProfile } from '../types/platform';
+import {
+  CategoryStatsMap,
+  DailyChallengeState,
+  MistakeItem,
+  UserProfile,
+} from '../types/platform';
+import { getDailyChallenge } from './storage';
 
 export const CLOUD_SYNC_URL = 'https://functions.yandexcloud.net/d4eofjo9oghagp8kdcio';
 
@@ -8,6 +14,7 @@ export interface CloudStudentPayload {
   mistakes?: MistakeItem[];
   categoryStats?: CategoryStatsMap | null;
   gifts?: OwnedGiftRecord[];
+  dailyChallenge?: DailyChallengeState | null;
 }
 
 export interface CloudStudentSummary {
@@ -45,11 +52,13 @@ export function scheduleCloudSync(
     mistakes?: MistakeItem[];
     categoryStats?: CategoryStatsMap | null;
     gifts?: OwnedGiftRecord[];
+    dailyChallenge?: DailyChallengeState | null;
   }
 ): void {
   if (typeof window === 'undefined' || !user?.nickname) return;
 
   const profileId = user.nickname.trim().toLowerCase();
+  const giftOwnerKey = user.id || user.nickname;
   const existingTimer = syncTimers.get(profileId);
   if (existingTimer) {
     window.clearTimeout(existingTimer);
@@ -78,13 +87,23 @@ export function scheduleCloudSync(
       }
     }
 
-    // Забираем актуальные подарки пользователя для отправки в YDB
     let gifts = extra?.gifts;
     if (!gifts) {
       try {
-        gifts = user.id ? loadUserGifts(user.id) : [];
+        const byOwner = loadUserGifts(giftOwnerKey);
+        const byLower = loadUserGifts(profileId);
+        gifts = byOwner.length > 0 ? byOwner : byLower;
       } catch {
         gifts = [];
+      }
+    }
+
+    let dailyChallenge = extra?.dailyChallenge;
+    if (dailyChallenge === undefined) {
+      try {
+        dailyChallenge = getDailyChallenge(user.nickname);
+      } catch {
+        dailyChallenge = null;
       }
     }
 
@@ -93,6 +112,7 @@ export function scheduleCloudSync(
       mistakes: (mistakes ?? []).slice(0, 80),
       categoryStats,
       gifts,
+      dailyChallenge,
     };
 
     fetch(CLOUD_SYNC_URL, {
