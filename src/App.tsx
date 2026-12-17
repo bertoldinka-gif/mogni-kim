@@ -90,6 +90,8 @@ import { BirthdayRockModal } from './components/BirthdayRockModal';
 import { BugBountyModal } from './components/BugBountyModal';
 import { NewYearGarland } from './components/NewYearGarland';
 import { HeaderTaskSearch } from './components/HeaderTaskSearch';
+import { loadProfileFromCloud } from './utils/cloudSync';
+import { applyCloudProfilePayload } from './utils/storage';
 
 function truncatePreview(text: string, maxLen = 150): string {
   const cleaned = text.replace(/\s+/g, ' ').trim();
@@ -365,6 +367,40 @@ export default function App() {
       setDailyChallenge(null);
       setCategoryStats(null);
     }
+  }, [user?.nickname]);
+
+  // Автосинхронизация прогресса из облака YDB при открытии сайта на другом устройстве
+  useEffect(() => {
+    if (!user?.nickname) return;
+
+    let cancelled = false;
+    const syncFromCloud = async () => {
+      try {
+        const cloudPayload = await loadProfileFromCloud(user.nickname);
+        if (cancelled || !cloudPayload?.user) return;
+
+        const cloudUser = cloudPayload.user;
+        const isCloudNewer =
+          (cloudUser.totalAnswered ?? 0) > (user.totalAnswered ?? 0) ||
+          (cloudUser.xp ?? 0) !== (user.xp ?? 0) ||
+          (cloudUser.attemptHistory?.length ?? 0) > (user.attemptHistory?.length ?? 0) ||
+          (cloudPayload.gifts?.length ?? 0) !== 0;
+
+        if (isCloudNewer) {
+          const restored = applyCloudProfilePayload(cloudPayload);
+          setUser(restored);
+          setMistakes(getMistakes(restored.nickname));
+          setCategoryStats(getCategoryStats(restored.nickname));
+        }
+      } catch {
+        // Если офлайн — остаёмся на локальной версии
+      }
+    };
+
+    syncFromCloud();
+    return () => {
+      cancelled = true;
+    };
   }, [user?.nickname]);
 
   const handleAuthenticated = (loggedUser: UserProfile) => {
