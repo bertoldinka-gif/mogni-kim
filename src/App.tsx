@@ -369,7 +369,7 @@ export default function App() {
     }
   }, [user?.nickname]);
 
-  // Автосинхронизация прогресса из облака YDB при открытии сайта на другом устройстве
+    // Автосинхронизация прогресса, подарков и задания дня из облака YDB при открытии сайта
   useEffect(() => {
     if (!user?.nickname) return;
 
@@ -380,17 +380,28 @@ export default function App() {
         if (cancelled || !cloudPayload?.user) return;
 
         const cloudUser = cloudPayload.user;
+        const cloudDaily = cloudPayload.dailyChallenge;
+        const localDaily = getDailyChallenge(user.nickname);
+
+        const isDailyNewer =
+          Boolean(cloudDaily) &&
+          cloudDaily?.date === localDaily?.date &&
+          ((cloudDaily.progress ?? 0) > (localDaily.progress ?? 0) ||
+            (Boolean(cloudDaily.claimed) && !localDaily.claimed));
+
         const isCloudNewer =
           (cloudUser.totalAnswered ?? 0) > (user.totalAnswered ?? 0) ||
           (cloudUser.xp ?? 0) !== (user.xp ?? 0) ||
           (cloudUser.attemptHistory?.length ?? 0) > (user.attemptHistory?.length ?? 0) ||
-          (cloudPayload.gifts?.length ?? 0) !== 0;
+          (cloudPayload.gifts?.length ?? 0) > 0 ||
+          isDailyNewer;
 
         if (isCloudNewer) {
           const restored = applyCloudProfilePayload(cloudPayload);
           setUser(restored);
           setMistakes(getMistakes(restored.nickname));
           setCategoryStats(getCategoryStats(restored.nickname));
+          setDailyChallenge(getDailyChallenge(restored.nickname));
         }
       } catch {
         // Если офлайн — остаёмся на локальной версии
