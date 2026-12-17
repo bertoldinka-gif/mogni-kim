@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Award, CheckCircle2, Shield, ShieldAlert, Sparkles, Terminal, X } from 'lucide-react';
 import { UserProfile } from '../types/platform';
 import { loadUserGifts, OwnedGiftRecord, saveUserGifts } from '../data/giftsData';
+import { updateUserProfile } from '../utils/storage';
 
 interface BugBountyModalProps {
   user: UserProfile;
@@ -93,22 +94,22 @@ export const BugBountyModal: React.FC<BugBountyModalProps> = ({
       ? currentTitles
       : [...currentTitles, HACKER_TITLE];
 
-       const updatedUser: UserProfile = {
-      ...user,
-      unlockedTitles: nextTitles,
-      activeTitle: HACKER_TITLE,
-      antiBugShields: (user.antiBugShields ?? 0) + 3,
-    };
+       const persistedUser = updateUserProfile({
+   ...user,
+   unlockedTitles: nextTitles,
+   activeTitle: HACKER_TITLE,
+   antiBugShields: (user.antiBugShields ?? 0) + 3,
+ });
 
-    try {
-      const storageKey = `mogni_bug_bounty_wave_${targetCount}_${normalizedNick}`;
-      localStorage.setItem(storageKey, '1');
-    } catch {
-      // ignore
-    }
+ try {
+   const storageKey = `mogni_bug_bounty_wave_${targetCount}_${normalizedNick}`;
+   localStorage.setItem(storageKey, '1');
+ } catch {
+   // ignore
+ }
 
-    setClaimed(true);
-    onUserUpdated(updatedUser);
+ setClaimed(true);
+ onUserUpdated(persistedUser);
   };
 
   return (
