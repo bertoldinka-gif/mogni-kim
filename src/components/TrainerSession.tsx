@@ -78,10 +78,11 @@ interface TrainerSessionProps {
   ) => number;
   onDeductHintXp?: () => boolean;
   onMarkLearned: (questionId: string, fromReviewSession: boolean) => void;
-  onSessionCompleted: (
-    moduleId: string,
-    mockExamResult?: Omit<MockExamRecord, 'id' | 'timestamp'>
-  ) => void;
+ onSessionCompleted: (
+  moduleId: string,
+  mockExamResult?: Omit<MockExamRecord, 'id' | 'timestamp'>,
+  accuracyPercent?: number
+) => void;
 }
 
 export const TrainerSession: React.FC<TrainerSessionProps> = ({
@@ -407,8 +408,10 @@ export const TrainerSession: React.FC<TrainerSessionProps> = ({
             durationSeconds: finalDuration,
             taskResults,
           });
-        } else {
-          onSessionCompleted(session.id);
+                } else {
+          const finalAccuracy =
+            total > 0 ? Math.round((correctCount / total) * 100) : 100;
+          onSessionCompleted(session.id, undefined, finalAccuracy);
         }
       }
     } else {
