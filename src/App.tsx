@@ -1113,7 +1113,8 @@ export default function App() {
 
   const handleSessionCompleted = (
     moduleId: string,
-    mockExamResult?: Omit<MockExamRecord, 'id' | 'timestamp'>
+    mockExamResult?: Omit<MockExamRecord, 'id' | 'timestamp'>,
+    accuracyPercent?: number
   ) => {
     const latestUser = getActiveUser() ?? user;
     if (!latestUser) return;
@@ -1132,8 +1133,9 @@ export default function App() {
     if (updatedUser !== latestUser) {
       setUser(updatedUser);
     }
-        // Отправляем процент выполнения в кабинет учителя, если ученик проходил назначенное задание
-       const matchedAssignment =
+
+    // Отправляем процент выполнения в кабинет учителя, если ученик проходил назначенное задание
+    const matchedAssignment =
       (activeAssignmentId
         ? studentAssignments.find((a) => a.assignId === activeAssignmentId)
         : undefined) ??
@@ -1146,35 +1148,49 @@ export default function App() {
     if (matchedAssignment) {
       setActiveAssignmentId(null);
 
-      let scorePercent = 100;
-      const historyPool =
-        (user?.attemptHistory?.length ?? 0) >=
-        (updatedUser.attemptHistory?.length ?? 0)
-          ? user?.attemptHistory ?? []
-          : updatedUser.attemptHistory ?? [];
+      let scorePercent =
+        typeof accuracyPercent === 'number' ? accuracyPercent : 100;
 
-      if (mockExamResult && mockExamResult.maxScore > 0) {
-        scorePercent = Math.round(
-          (mockExamResult.score / mockExamResult.maxScore) * 100
-        );
-      } else if (activeSession?.questions?.length) {
-        const qIds = new Set(activeSession.questions.map((q) => q.id));
-        const recentForSession = historyPool.slice(
-          0,
-          activeSession.questions.length * 2
-        );
-        let correctCount = 0;
-        const counted = new Set<string>();
-        for (const att of recentForSession) {
-          if (qIds.has(att.questionId) && !counted.has(att.questionId)) {
-            counted.add(att.questionId);
-            if (att.isCorrect) correctCount += 1;
+      if (typeof accuracyPercent !== 'number') {
+        const historyPool =
+          (user?.attemptHistory?.length ?? 0) >=
+          (updatedUser.attemptHistory?.length ?? 0)
+            ? user?.attemptHistory ?? []
+            : updatedUser.attemptHistory ?? [];
+
+        if (mockExamResult && mockExamResult.maxScore > 0) {
+          scorePercent = Math.round(
+            (mockExamResult.score / mockExamResult.maxScore) * 100
+          );
+        } else if (activeSession?.questions?.length) {
+          const qIds = new Set(activeSession.questions.map((q) => q.id));
+          const recentForSession = historyPool.slice(
+            0,
+            activeSession.questions.length * 2
+          );
+          let correctCount = 0;
+          const counted = new Set<string>();
+          for (const att of recentForSession) {
+            if (qIds.has(att.questionId) && !counted.has(att.questionId)) {
+              counted.add(att.questionId);
+              if (att.isCorrect) correctCount += 1;
+            }
+          }
+          scorePercent = Math.round(
+            (correctCount / activeSession.questions.length) * 100
+          );
+        }
+      }
+
+      completeAssignmentInCloud(matchedAssignment.assignId, scorePercent).then(
+        () => {
+          if (latestUser.nickname) {
+            refreshStudentAssignments(latestUser.nickname);
           }
         }
-        scorePercent = Math.round(
-          (correctCount / activeSession.questions.length) * 100
-        );
-      }
+      );
+    }
+  };
 
       completeAssignmentInCloud(matchedAssignment.assignId, scorePercent).then(
         () => {
