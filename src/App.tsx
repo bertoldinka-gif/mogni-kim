@@ -90,14 +90,13 @@ import { BirthdayRockModal } from './components/BirthdayRockModal';
 import { BugBountyModal } from './components/BugBountyModal';
 import { NewYearGarland } from './components/NewYearGarland';
 import { HeaderTaskSearch } from './components/HeaderTaskSearch';
-import { loadProfileFromCloud } from './utils/cloudSync';
 import { applyCloudProfilePayload } from './utils/storage';
 import {
   completeAssignmentInCloud,
   getCustomTaskFromCloud,
   listAssignmentsFromCloud,
   loadProfileFromCloud,
-  StudentAssignmentItem,
+  type StudentAssignmentItem,
 } from './utils/cloudSync';
 
 function truncatePreview(text: string, maxLen = 150): string {
@@ -433,18 +432,33 @@ export default function App() {
   };
 
   // Запуск конкретного задания из письма или по прямой ссылке ?assign=...
-  const handleStartAssignment = async (asg: StudentAssignmentItem) => {
+    const handleStartAssignment = async (asg: StudentAssignmentItem) => {
     setIsLoadingAssignment(true);
     try {
       setActiveAssignmentId(asg.assignId);
 
+      const allGrades: GradeLevel[] = ['grades_2_4', 'grades_5_6', 'grades_7_8', 'oge', 'ege'];
+      const findModuleById = (id: string): TaskModule | undefined => {
+        for (const g of allGrades) {
+          const found = getModulesForGrade(g).find((m) => m.id === id);
+          if (found) return found;
+        }
+        return undefined;
+      };
+
       if (asg.sourceType === 'sprint') {
-        handleStartSprint(asg.sourceId);
+        const mod = findModuleById(asg.sourceId);
+        if (mod) {
+          handleStartSprint(mod as unknown as SprintModule);
+        }
         return;
       }
 
       if (asg.sourceType === 'bank') {
-        handleStartModule(asg.sourceId);
+        const mod = findModuleById(asg.sourceId);
+        if (mod) {
+          handleStartModule(mod);
+        }
         return;
       }
 
@@ -456,8 +470,8 @@ export default function App() {
             id: `custom_${asg.sourceId}`,
             title: asg.title,
             questions,
-            xpPerQuestion: 15,
-          } as any);
+            xpPerCorrect: 15,
+          });
         }
       }
     } finally {
@@ -1000,6 +1014,41 @@ export default function App() {
     }
     if (updatedUser !== latestUser) {
       setUser(updatedUser);
+    }
+        // Отправляем процент выполнения в кабинет учителя, если ученик проходил назначенное задание
+    if (activeAssignmentId) {
+      const assignIdToComplete = activeAssignmentId;
+      setActiveAssignmentId(null);
+
+      let scorePercent = 100;
+      if (mockExamResult && mockExamResult.maxScore > 0) {
+        scorePercent = Math.round(
+          (mockExamResult.score / mockExamResult.maxScore) * 100
+        );
+      } else if (activeSession?.questions?.length) {
+        const qIds = new Set(activeSession.questions.map((q) => q.id));
+        const recentForSession = (updatedUser.attemptHistory ?? []).slice(
+          0,
+          activeSession.questions.length * 2
+        );
+        let correctCount = 0;
+        const counted = new Set<string>();
+        for (const att of recentForSession) {
+          if (qIds.has(att.questionId) && !counted.has(att.questionId)) {
+            counted.add(att.questionId);
+            if (att.isCorrect) correctCount += 1;
+          }
+        }
+        scorePercent = Math.round(
+          (correctCount / activeSession.questions.length) * 100
+        );
+      }
+
+      completeAssignmentInCloud(assignIdToComplete, scorePercent).then(() => {
+        if (latestUser.nickname) {
+          refreshStudentAssignments(latestUser.nickname);
+        }
+      });
     }
   };
 
