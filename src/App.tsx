@@ -938,6 +938,7 @@ export default function App() {
   ): number => {
     if (!user) return 0;
 
+  
     const { user: statsUpdatedUser, xpDelta } = recordAnswerStats(
       user,
       isCorrect,
@@ -998,52 +999,6 @@ export default function App() {
         question.id
       );
       setMistakes(nextMistakes);
-    }
-    // Если ученик ответил на последний вопрос назначенного письма — сразу закрываем письмо и отправляем процент в YDB
-    if (activeSession?.questions?.length) {
-      const lastQuestion =
-        activeSession.questions[activeSession.questions.length - 1];
-      if (lastQuestion?.id === question.id) {
-        const matchedAssignment =
-          (activeAssignmentId
-            ? studentAssignments.find((a) => a.assignId === activeAssignmentId)
-            : undefined) ??
-          studentAssignments.find(
-            (a) =>
-              a.status === 'new' &&
-              (a.sourceId === sourceId || `custom_${a.sourceId}` === sourceId)
-          );
-
-        if (matchedAssignment) {
-          setActiveAssignmentId(null);
-
-          const qIds = new Set(activeSession.questions.map((q) => q.id));
-          const recentAttempts = (nextUser.attemptHistory ?? []).slice(
-            0,
-            activeSession.questions.length * 2
-          );
-          let correctCount = 0;
-          const counted = new Set<string>();
-          for (const att of recentAttempts) {
-            if (qIds.has(att.questionId) && !counted.has(att.questionId)) {
-              counted.add(att.questionId);
-              if (att.isCorrect) correctCount += 1;
-            }
-          }
-          const scorePercent = Math.round(
-            (correctCount / activeSession.questions.length) * 100
-          );
-
-          completeAssignmentInCloud(
-            matchedAssignment.assignId,
-            scorePercent
-          ).then(() => {
-            if (nextUser.nickname) {
-              refreshStudentAssignments(nextUser.nickname);
-            }
-          });
-        }
-      }
     }
     return xpDelta;
   };
@@ -1135,52 +1090,34 @@ export default function App() {
     }
 
     // Отправляем процент выполнения в кабинет учителя, если ученик проходил назначенное задание
-    const matchedAssignment =
-      (activeAssignmentId
-        ? studentAssignments.find((a) => a.assignId === activeAssignmentId)
-        : undefined) ??
-      studentAssignments.find(
-        (a) =>
-          a.status === 'new' &&
-          (a.sourceId === moduleId || `custom_${a.sourceId}` === moduleId)
-      );
+   const matchedAssignment =
+   (activeAssignmentId
+     ? studentAssignments.find((a) => a.assignId === activeAssignmentId)
+     : undefined) ??
+   studentAssignments.find(
+     (a) =>
+       (a.status === 'new' || a.scorePercent === 0) &&
+       (a.sourceId === moduleId || `custom_${a.sourceId}` === moduleId)
+   );
 
-    if (matchedAssignment) {
-      setActiveAssignmentId(null);
+ if (matchedAssignment) {
+   setActiveAssignmentId(null);
 
-      let scorePercent =
-        typeof accuracyPercent === 'number' ? accuracyPercent : 100;
+   const scorePercent =
+     typeof accuracyPercent === 'number'
+       ? accuracyPercent
+       : mockExamResult && mockExamResult.maxScore > 0
+       ? Math.round((mockExamResult.score / mockExamResult.maxScore) * 100)
+       : 100;
 
-      if (typeof accuracyPercent !== 'number') {
-        const historyPool =
-          (user?.attemptHistory?.length ?? 0) >=
-          (updatedUser.attemptHistory?.length ?? 0)
-            ? user?.attemptHistory ?? []
-            : updatedUser.attemptHistory ?? [];
-
-        if (mockExamResult && mockExamResult.maxScore > 0) {
-          scorePercent = Math.round(
-            (mockExamResult.score / mockExamResult.maxScore) * 100
-          );
-        } else if (activeSession?.questions?.length) {
-          const qIds = new Set(activeSession.questions.map((q) => q.id));
-          const recentForSession = historyPool.slice(
-            0,
-            activeSession.questions.length * 2
-          );
-          let correctCount = 0;
-          const counted = new Set<string>();
-          for (const att of recentForSession) {
-            if (qIds.has(att.questionId) && !counted.has(att.questionId)) {
-              counted.add(att.questionId);
-              if (att.isCorrect) correctCount += 1;
-            }
-          }
-          scorePercent = Math.round(
-            (correctCount / activeSession.questions.length) * 100
-          );
-        }
-      }
+   completeAssignmentInCloud(matchedAssignment.assignId, scorePercent).then(
+     () => {
+       if (latestUser.nickname) {
+         refreshStudentAssignments(latestUser.nickname);
+       }
+     }
+   );
+ }
 
       completeAssignmentInCloud(matchedAssignment.assignId, scorePercent).then(
         () => {
