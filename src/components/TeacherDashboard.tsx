@@ -9,7 +9,9 @@ import {
   Flame,
   GraduationCap,
   History,
+ Mail,
   Maximize2,
+  Plus,
   RefreshCw,
   Search,
   Users,
@@ -17,7 +19,13 @@ import {
   Zap,
 } from 'lucide-react';
 import { GRADE_LABELS } from '../data/curriculum';
-import { CloudStudentSummary, listStudentsFromCloud } from '../utils/cloudSync';
+import {
+  CloudStudentSummary,
+  listAssignmentsFromCloud,
+  listStudentsFromCloud,
+  StudentAssignmentItem,
+} from '../utils/cloudSync';
+import { TeacherConstructorModal } from './TeacherConstructorModal';
 import { LogoMark } from './LogoMark';
 import { AttemptRecord, GradeLevel, PlatformQuestion } from '../types/platform';
 import { getModulesForGrade } from '../data/curriculum';
@@ -48,6 +56,47 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
     previewText?: string;
     question?: PlatformQuestion;
   } | null>(null);
+  const [isConstructorOpen, setIsConstructorOpen] = useState(false);
+  const [sendTargetStudentId, setSendTargetStudentId] = useState<string | null>(null);
+  const [assignments, setAssignments] = useState<StudentAssignmentItem[]>([]);
+
+  const fetchAssignments = async () => {
+    const list = await listAssignmentsFromCloud();
+    setAssignments(list);
+  };
+
+  // Карта всех заданий из банка по всем классам, чтобы раскрывать любое задание целиком
+  const fullQuestionBank = useMemo(() => {
+    const map = new Map<string, PlatformQuestion>();
+    const grades: GradeLevel[] = ['grades_2_4', 'grades_5_6', 'grades_7_8', 'oge', 'ege'];
+    grades.forEach((g) => {
+      getModulesForGrade(g).forEach((mod) => {
+        mod.questions?.forEach((q) => {
+          if (q?.id && !map.has(q.id)) {
+            map.set(q.id, q);
+          }
+        });
+      });
+    });
+    return map;
+  }, []);
+
+  const resolveFullQuestion = (
+    questionId?: string,
+    partial?: PlatformQuestion
+  ): PlatformQuestion | undefined => {
+    if (!questionId) return partial;
+    const fromBank = fullQuestionBank.get(questionId);
+    if (!fromBank) return partial;
+    if (!partial) return fromBank;
+    return {
+      ...fromBank,
+      ...partial,
+      passage: (fromBank as any).passage ?? (partial as any).passage,
+      ruleExplanation:
+        (fromBank as any).ruleExplanation ?? (partial as any).ruleExplanation,
+    } as PlatformQuestion;
+  };
 
   const fetchStudents = async () => {
     setLoading(true);
@@ -65,8 +114,9 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
     }
   };
 
-  useEffect(() => {
+   useEffect(() => {
     fetchStudents();
+    fetchAssignments();
   }, []);
 
   const filteredStudents = useMemo(() => {
@@ -127,6 +177,17 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
             >
               <RefreshCw className={`w-3.5 h-3.5 text-violet-400 ${loading ? 'animate-spin' : ''}`} />
               <span>Обновить</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setSendTargetStudentId(null);
+                setIsConstructorOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-xs font-semibold text-white transition-colors cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Конструктор и отправка</span>
             </button>
 
             <button
@@ -287,7 +348,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
               </div>
             ) : (
               <>
-                {/* Student Header */}
+                               {/* Student Header */}
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h2 className="font-display text-lg font-bold text-white">
@@ -302,6 +363,18 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                       </span>
                     </div>
                   </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSendTargetStudentId(selectedStudent.profileId);
+                      setIsConstructorOpen(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-xs font-semibold text-emerald-200 cursor-pointer"
+                  >
+                    <Mail className="w-3.5 h-3.5" />
+                    <span>Отправить задание</span>
+                  </button>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2.5">
@@ -324,6 +397,39 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                     </div>
                   </div>
                 </div>
+                {(() => {
+                  const studentAssignments = assignments.filter(
+                    (a) => a.studentId === selectedStudent.profileId
+                  );
+                  if (studentAssignments.length === 0) return null;
+                  return (
+                    <div className="p-3.5 rounded-xl bg-[#080B14] border border-slate-800 space-y-2">
+                      <div className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                        <Mail className="w-3.5 h-3.5 text-emerald-400" />
+                        <span>Отправленные задания («письма»):</span>
+                      </div>
+                      <div className="space-y-1.5">
+                        {studentAssignments.slice(0, 6).map((asg) => (
+                          <div
+                            key={asg.assignId}
+                            className="flex items-center justify-between gap-2 text-xs px-2.5 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800/80"
+                          >
+                            <span className="text-slate-200 truncate">{asg.title}</span>
+                            {asg.status === 'done' ? (
+                              <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-semibold text-emerald-300 shrink-0">
+                                ✓ Выполнено · {asg.scorePercent}%
+                              </span>
+                            ) : (
+                              <span className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-[11px] font-medium text-amber-300 shrink-0">
+                                📩 Отправлено
+                              </span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {/* Detail Tabs */}
                 <div className="flex flex-wrap gap-1.5">
@@ -367,7 +473,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
 
                               {/* Tab Content */}
                                 {/* Tab Content */}
-                {detailTab === 'mistakes' && (
+                                {detailTab === 'mistakes' && (
                   <div className="space-y-2.5">
                     {selectedMistakes.length === 0 ? (
                       <div className="p-6 text-center text-xs text-slate-400">
@@ -393,7 +499,8 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                                       )))
                               );
 
-                            const q = m.question as Record<string, any>;
+                            const fullQ = resolveFullQuestion(m.questionId, m.question);
+                            const q = (fullQ || m.question) as Record<string, any>;
                             const fallbackCorrect =
                               q.correctAnswer ??
                               q.correctIndex ??
@@ -407,7 +514,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                             setInspectedTask({
                               title:
                                 m.sourceTitle ||
-                                m.question?.topicTag ||
+                                fullQ?.topicTag ||
                                 'Задание из папки ошибок',
                               isCorrect: false,
                               failCount: m.failCount,
@@ -415,11 +522,13 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                                 (m as any).lastUserAnswer ??
                                 (m as any).userAnswer ??
                                 matchingAttempt?.userAnswer,
-                              question: {
-                                ...m.question,
-                                correctAnswer:
-                                  fallbackCorrect ?? matchingAttempt?.correctAnswer,
-                              },
+                              question: fullQ
+                                ? {
+                                    ...fullQ,
+                                    correctAnswer:
+                                      fallbackCorrect ?? matchingAttempt?.correctAnswer,
+                                  }
+                                : undefined,
                             });
                           }}
                           className="w-full text-left p-3 rounded-xl bg-[#080B14] hover:bg-slate-900/90 border border-slate-800 hover:border-rose-500/40 transition-colors text-xs space-y-1 cursor-pointer group"
@@ -447,8 +556,6 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                     )}
                   </div>
                 )}
-
-
 
                 {detailTab === 'essays' && (
                   <div className="space-y-2.5">
@@ -867,26 +974,10 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
             </div>
 
                                   {(() => {
-              const resolvedSnapshot =
-                selectedAttempt.questionSnapshot ??
-                (() => {
-                  const allGrades = [
-                    'grades_2_4',
-                    'grades_5_6',
-                    'grades_7_8',
-                    'oge',
-                    'ege',
-                  ] as const;
-                  for (const g of allGrades) {
-                    for (const mod of getModulesForGrade(g)) {
-                      const found = mod.questions.find(
-                        (q) => q.id === selectedAttempt.questionId
-                      );
-                      if (found) return found;
-                    }
-                  }
-                  return undefined;
-                })();
+                            const resolvedSnapshot = resolveFullQuestion(
+                selectedAttempt.questionId,
+                selectedAttempt.questionSnapshot
+              );
 
               if (!resolvedSnapshot) {
                 return (
@@ -1003,19 +1094,22 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                     </div>
                   )}
 
-                  {Array.isArray(snap.leftItems) && Array.isArray(snap.rightItems) && (
+                                   {Array.isArray(snap.leftItems) && Array.isArray(snap.rightItems) && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
                       <div className="p-3 rounded-xl bg-[#080B14]/90 border border-slate-800 space-y-1">
-                        {snap.leftItems.map((item: any) => (
-                          <div key={item.key}>
+                        {snap.leftItems.map((item: any, idx: number) => (
+                          <div key={item.key ?? idx}>
                             <strong className="text-violet-300">{item.key})</strong> {item.text}
                           </div>
                         ))}
                       </div>
                       <div className="p-3 rounded-xl bg-[#080B14]/90 border border-slate-800 space-y-1">
-                        {snap.rightItems.map((item: any) => (
-                          <div key={item.key}>
-                            <strong className="text-violet-300">{item.key})</strong> {item.text}
+                        {snap.rightItems.map((item: any, idx: number) => (
+                          <div key={item.number ?? item.key ?? idx}>
+                            <strong className="text-emerald-300">
+                              {item.number ?? item.key})
+                            </strong>{' '}
+                            {item.text}
                           </div>
                         ))}
                       </div>
@@ -1064,6 +1158,14 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
           </div>
         </div>
       )}
+         {isConstructorOpen && (
+     <TeacherConstructorModal
+       students={students}
+       initialStudentId={sendTargetStudentId}
+       onClose={() => setIsConstructorOpen(false)}
+       onAssignmentSent={fetchAssignments}
+     />
+   )}
     </div>
   );
 }
