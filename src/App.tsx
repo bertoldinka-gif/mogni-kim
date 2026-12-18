@@ -28,6 +28,7 @@ import {
   getDictationQuestionsForGrade,
   getModuleTargetForKimTask,
   getModulesForGrade,
+  getSprintsForGrade,
   resolveAnalyticsCategoryKey,
   shuffleQuestions,
 } from './data/curriculum';
@@ -446,10 +447,13 @@ export default function App() {
         return undefined;
       };
 
-      if (asg.sourceType === 'sprint') {
-        const mod = findModuleById(asg.sourceId);
-        if (mod) {
-          handleStartSprint(mod as unknown as SprintModule);
+           if (asg.sourceType === 'sprint') {
+        const cleanId = asg.sourceId.replace(/^sprint-/, '');
+        const sprintObj = getSprintsForGrade(user?.grade || 'ege').find(
+          (s) => s.id === cleanId || s.id === asg.sourceId
+        );
+        if (sprintObj) {
+          handleStartSprint(sprintObj);
         }
         return;
       }
@@ -927,7 +931,52 @@ export default function App() {
       );
       setMistakes(nextMistakes);
     }
+    // Если ученик ответил на последний вопрос назначенного письма — сразу закрываем письмо и отправляем процент в YDB
+    if (activeSession?.questions?.length) {
+      const lastQuestion =
+        activeSession.questions[activeSession.questions.length - 1];
+      if (lastQuestion?.id === question.id) {
+        const matchedAssignment =
+          (activeAssignmentId
+            ? studentAssignments.find((a) => a.assignId === activeAssignmentId)
+            : undefined) ??
+          studentAssignments.find(
+            (a) =>
+              a.status === 'new' &&
+              (a.sourceId === sourceId || `custom_${a.sourceId}` === sourceId)
+          );
 
+        if (matchedAssignment) {
+          setActiveAssignmentId(null);
+
+          const qIds = new Set(activeSession.questions.map((q) => q.id));
+          const recentAttempts = (nextUser.attemptHistory ?? []).slice(
+            0,
+            activeSession.questions.length * 2
+          );
+          let correctCount = 0;
+          const counted = new Set<string>();
+          for (const att of recentAttempts) {
+            if (qIds.has(att.questionId) && !counted.has(att.questionId)) {
+              counted.add(att.questionId);
+              if (att.isCorrect) correctCount += 1;
+            }
+          }
+          const scorePercent = Math.round(
+            (correctCount / activeSession.questions.length) * 100
+          );
+
+          completeAssignmentInCloud(
+            matchedAssignment.assignId,
+            scorePercent
+          ).then(() => {
+            if (nextUser.nickname) {
+              refreshStudentAssignments(nextUser.nickname);
+            }
+          });
+        }
+      }
+    }
     return xpDelta;
   };
 
@@ -1016,18 +1065,33 @@ export default function App() {
       setUser(updatedUser);
     }
         // Отправляем процент выполнения в кабинет учителя, если ученик проходил назначенное задание
-    if (activeAssignmentId) {
-      const assignIdToComplete = activeAssignmentId;
+       const matchedAssignment =
+      (activeAssignmentId
+        ? studentAssignments.find((a) => a.assignId === activeAssignmentId)
+        : undefined) ??
+      studentAssignments.find(
+        (a) =>
+          a.status === 'new' &&
+          (a.sourceId === moduleId || `custom_${a.sourceId}` === moduleId)
+      );
+
+    if (matchedAssignment) {
       setActiveAssignmentId(null);
 
       let scorePercent = 100;
+      const historyPool =
+        (user?.attemptHistory?.length ?? 0) >=
+        (updatedUser.attemptHistory?.length ?? 0)
+          ? user?.attemptHistory ?? []
+          : updatedUser.attemptHistory ?? [];
+
       if (mockExamResult && mockExamResult.maxScore > 0) {
         scorePercent = Math.round(
           (mockExamResult.score / mockExamResult.maxScore) * 100
         );
       } else if (activeSession?.questions?.length) {
         const qIds = new Set(activeSession.questions.map((q) => q.id));
-        const recentForSession = (updatedUser.attemptHistory ?? []).slice(
+        const recentForSession = historyPool.slice(
           0,
           activeSession.questions.length * 2
         );
@@ -1044,11 +1108,13 @@ export default function App() {
         );
       }
 
-      completeAssignmentInCloud(assignIdToComplete, scorePercent).then(() => {
-        if (latestUser.nickname) {
-          refreshStudentAssignments(latestUser.nickname);
+      completeAssignmentInCloud(matchedAssignment.assignId, scorePercent).then(
+        () => {
+          if (latestUser.nickname) {
+            refreshStudentAssignments(latestUser.nickname);
+          }
         }
-      });
+      );
     }
   };
 
