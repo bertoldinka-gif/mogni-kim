@@ -300,6 +300,7 @@ export async function completeAssignmentInCloud(
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ assignId, scorePercent }),
       credentials: 'omit',
+      keepalive: true,
     });
     const data = await res.json();
     return Boolean(data?.ok);
@@ -307,4 +308,5 @@ export async function completeAssignmentInCloud(
     return false;
   }
 }
+
 
