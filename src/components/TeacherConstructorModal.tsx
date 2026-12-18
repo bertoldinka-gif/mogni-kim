@@ -55,6 +55,7 @@ export const TeacherConstructorModal: React.FC<TeacherConstructorModalProps> = (
   const [rawClozeLines, setRawClozeLines] = useState(
     'Пр[и]бежать вовремя, з[а]м[е]реть от восторга, бл[и]стательный успех'
   );
+    const [clozeRuleExplanation, setClozeRuleExplanation] = useState('');
 
   // Для тестов с множественным выбором
   const [mcQuestions, setMcQuestions] = useState<
@@ -117,15 +118,18 @@ export const TeacherConstructorModal: React.FC<TeacherConstructorModalProps> = (
       .filter(Boolean);
 
     const questions: PlatformQuestion[] = [];
-    items.forEach((line, idx) => {
-      const match = line.match(/([^\s,.;:!?]*)\[([а-яА-ЯёЁ])\]([^\s,.;:!?]*)/);
+    items.forEach((rawLine, idx) => {
+      const [linePart, inlineRule] = rawLine.split('|').map((s) => s.trim());
+      if (!linePart) return;
+
+      const match = linePart.match(/([^\s,.;:!?]*)\[([а-яА-ЯёЁ])\]([^\s,.;:!?]*)/);
       if (!match) return;
       const before = match[1];
       const expectedLetter = match[2].toLowerCase();
       const after = match[3];
       const maskedWord = `${before}..${after}`;
       const fullWord = `${before}${expectedLetter}${after}`;
-      const sentence = line.replace(match[0], maskedWord);
+      const sentence = linePart.replace(match[0], maskedWord);
 
       const pairMap: Record<string, string[]> = {
         а: ['а', 'о'],
@@ -140,6 +144,9 @@ export const TeacherConstructorModal: React.FC<TeacherConstructorModalProps> = (
       const options =
         pairMap[expectedLetter] || [expectedLetter, expectedLetter === 'о' ? 'а' : 'о'];
 
+      const explanationText =
+        inlineRule || clozeRuleExplanation.trim() || undefined;
+
       questions.push({
         id: `custom-fl-${Date.now()}-${idx}`,
         type: 'fill_letter',
@@ -150,10 +157,11 @@ export const TeacherConstructorModal: React.FC<TeacherConstructorModalProps> = (
         options,
         correctAnswer: expectedLetter,
         ruleTitle: `Слово «${fullWord}»`,
+        ruleExplanation: explanationText,
       } as PlatformQuestion);
     });
     return questions;
-  }, [rawClozeLines, taskTitle]);
+  }, [rawClozeLines, taskTitle, clozeRuleExplanation]);
 
   const handleSaveTask = async () => {
     if (!taskTitle.trim()) {
@@ -426,6 +434,21 @@ export const TeacherConstructorModal: React.FC<TeacherConstructorModalProps> = (
                   className="w-full bg-[#080B14] border border-slate-800 rounded-xl p-3 text-sm text-white font-mono focus:outline-none focus:border-violet-500"
                 />
                 <div className="text-xs text-slate-400">
+                                  <div>
+                  <label className="block text-xs text-slate-400 mb-1">
+                    Текст от наставника (покажется ученику после ответа на карточку):
+                  </label>
+                  <input
+                    type="text"
+                    value={clozeRuleExplanation}
+                    onChange={(e) => setClozeRuleExplanation(e.target.value)}
+                    placeholder="Например: Проверяй безударную гласную в корне подбором однокоренного слова..."
+                    className="w-full bg-[#080B14] border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-violet-500"
+                  />
+                  <p className="mt-1 text-[11px] text-slate-500">
+                    Совет: можно также задать отдельное объяснение для каждого слова через черту: <code className="text-slate-300">з[е]лёный | проверочное слово: зЕлень</code>
+                  </p>
+                </div>
                   Распознано карточек для тренажёра: {parsedFillLetterQuestions.length}
                 </div>
               </div>
