@@ -1192,16 +1192,6 @@ export default function App() {
     }
   };
 
-      completeAssignmentInCloud(matchedAssignment.assignId, scorePercent).then(
-        () => {
-          if (latestUser.nickname) {
-            refreshStudentAssignments(latestUser.nickname);
-          }
-        }
-      );
-    }
-  };
-
   const handleSaveEssay = (
     entry: Omit<SavedEssayRecord, 'id' | 'timestamp'> & { id?: string }
   ): SavedEssayRecord | void => {
