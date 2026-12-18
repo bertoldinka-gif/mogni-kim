@@ -3,6 +3,7 @@ import {
   CategoryStatsMap,
   DailyChallengeState,
   MistakeItem,
+  PlatformQuestion,
   UserProfile,
 } from '../types/platform';
 import { getDailyChallenge } from './storage';
@@ -167,3 +168,143 @@ export async function listStudentsFromCloud(): Promise<CloudStudentSummary[]> {
     return [];
   }
 }
+// --- LMS: Конструктор заданий и назначение «писем» ученикам ---
+
+export interface CustomTaskSummary {
+  taskId: string;
+  grade: string;
+  title: string;
+  taskType: 'fill_letters' | 'multi_choice';
+  createdAt: string;
+}
+
+export interface CustomTaskFull extends CustomTaskSummary {
+  payload: {
+    questions: PlatformQuestion[];
+  } | null;
+}
+
+export interface StudentAssignmentItem {
+  assignId: string;
+  studentId: string;
+  sourceType: 'bank' | 'sprint' | 'custom';
+  sourceId: string;
+  title: string;
+  status: 'new' | 'done';
+  scorePercent: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export async function saveCustomTaskToCloud(params: {
+  taskId?: string;
+  grade: string;
+  title: string;
+  taskType: 'fill_letters' | 'multi_choice';
+  questions: PlatformQuestion[];
+}): Promise<string | null> {
+  try {
+    const res = await fetch(`${CLOUD_SYNC_URL}?action=save_custom_task`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        taskId: params.taskId,
+        grade: params.grade,
+        title: params.title,
+        taskType: params.taskType,
+        payload: { questions: params.questions },
+      }),
+      credentials: 'omit',
+    });
+    const data = await res.json();
+    return data?.ok ? data.taskId : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function listCustomTasksFromCloud(
+  grade?: string
+): Promise<CustomTaskSummary[]> {
+  try {
+    const query = grade ? `&grade=${encodeURIComponent(grade)}` : '';
+    const res = await fetch(`${CLOUD_SYNC_URL}?action=list_custom_tasks${query}`, {
+      method: 'GET',
+      credentials: 'omit',
+    });
+    const data = await res.json();
+    return data?.ok && Array.isArray(data.tasks) ? data.tasks : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function getCustomTaskFromCloud(
+  taskId: string
+): Promise<CustomTaskFull | null> {
+  try {
+    const res = await fetch(
+      `${CLOUD_SYNC_URL}?action=get_custom_task&taskId=${encodeURIComponent(taskId)}`,
+      { method: 'GET', credentials: 'omit' }
+    );
+    const data = await res.json();
+    return data?.ok ? data.task : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function sendAssignmentToCloud(params: {
+  studentIds: string[];
+  sourceType: 'bank' | 'sprint' | 'custom';
+  sourceId: string;
+  title: string;
+}): Promise<Array<{ assignId: string; studentId: string }>> {
+  try {
+    const res = await fetch(`${CLOUD_SYNC_URL}?action=send_assignment`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(params),
+      credentials: 'omit',
+    });
+    const data = await res.json();
+    return data?.ok && Array.isArray(data.assignments) ? data.assignments : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function listAssignmentsFromCloud(
+  studentId?: string
+): Promise<StudentAssignmentItem[]> {
+  try {
+    const query = studentId ? `&studentId=${encodeURIComponent(studentId)}` : '';
+    const res = await fetch(`${CLOUD_SYNC_URL}?action=list_assignments${query}`, {
+      method: 'GET',
+      credentials: 'omit',
+    });
+    const data = await res.json();
+    return data?.ok && Array.isArray(data.assignments) ? data.assignments : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function completeAssignmentInCloud(
+  assignId: string,
+  scorePercent: number
+): Promise<boolean> {
+  try {
+    const res = await fetch(`${CLOUD_SYNC_URL}?action=complete_assignment`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ assignId, scorePercent }),
+      credentials: 'omit',
+    });
+    const data = await res.json();
+    return Boolean(data?.ok);
+  } catch {
+    return false;
+  }
+}
+
