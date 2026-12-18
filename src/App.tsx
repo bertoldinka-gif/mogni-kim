@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Menu } from 'lucide-react';
+import { Menu, Mail, Play } from 'lucide-react';
 import {
   ActiveNavSection,
   AttemptGradeLevel,
@@ -92,6 +92,13 @@ import { NewYearGarland } from './components/NewYearGarland';
 import { HeaderTaskSearch } from './components/HeaderTaskSearch';
 import { loadProfileFromCloud } from './utils/cloudSync';
 import { applyCloudProfilePayload } from './utils/storage';
+import {
+  completeAssignmentInCloud,
+  getCustomTaskFromCloud,
+  listAssignmentsFromCloud,
+  loadProfileFromCloud,
+  StudentAssignmentItem,
+} from './utils/cloudSync';
 
 function truncatePreview(text: string, maxLen = 150): string {
   const cleaned = text.replace(/\s+/g, ' ').trim();
@@ -409,6 +416,85 @@ export default function App() {
     };
 
     syncFromCloud();
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.nickname]);
+
+    // --- Входящие задания («письма») от учителя ---
+  const [studentAssignments, setStudentAssignments] = useState<StudentAssignmentItem[]>([]);
+  const [activeAssignmentId, setActiveAssignmentId] = useState<string | null>(null);
+  const [isLoadingAssignment, setIsLoadingAssignment] = useState(false);
+
+  const refreshStudentAssignments = async (nickname: string) => {
+    const list = await listAssignmentsFromCloud(nickname);
+    setStudentAssignments(list);
+    return list;
+  };
+
+  // Запуск конкретного задания из письма или по прямой ссылке ?assign=...
+  const handleStartAssignment = async (asg: StudentAssignmentItem) => {
+    setIsLoadingAssignment(true);
+    try {
+      setActiveAssignmentId(asg.assignId);
+
+      if (asg.sourceType === 'sprint') {
+        handleStartSprint(asg.sourceId);
+        return;
+      }
+
+      if (asg.sourceType === 'bank') {
+        handleStartModule(asg.sourceId);
+        return;
+      }
+
+      if (asg.sourceType === 'custom') {
+        const fullTask = await getCustomTaskFromCloud(asg.sourceId);
+        const questions = fullTask?.payload?.questions ?? [];
+        if (questions.length > 0) {
+          setActiveSession({
+            id: `custom_${asg.sourceId}`,
+            title: asg.title,
+            questions,
+            xpPerQuestion: 15,
+          } as any);
+        }
+      }
+    } finally {
+      setIsLoadingAssignment(false);
+    }
+  };
+
+  // Загружаем письма при входе ученика и проверяем ссылку ?assign=... в адресной строке
+  useEffect(() => {
+    if (!user?.nickname) {
+      setStudentAssignments([]);
+      return;
+    }
+
+    let cancelled = false;
+    refreshStudentAssignments(user.nickname).then((list) => {
+      if (cancelled) return;
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const assignParam = params.get('assign');
+        if (assignParam) {
+          const target = list.find((a) => a.assignId === assignParam);
+          if (target) {
+            handleStartAssignment(target);
+          }
+          params.delete('assign');
+          const nextSearch = params.toString();
+          const nextUrl = `${window.location.pathname}${
+            nextSearch ? `?${nextSearch}` : ''
+          }${window.location.hash}`;
+          window.history.replaceState({}, '', nextUrl);
+        }
+      } catch {
+        // ignore URL errors
+      }
+    });
+
     return () => {
       cancelled = true;
     };
@@ -1058,13 +1144,54 @@ export default function App() {
           </div>
         )}
 
-                <div
+                               <div
           className={`relative z-10 mx-auto px-4 sm:px-6 lg:px-8 ${
             activeSection === 'rules_chat'
               ? 'max-w-none py-3 lg:py-4'
               : 'max-w-6xl py-6 lg:py-8'
           }`}
         >
+          {!activeSession &&
+            !activeBlitzMode &&
+            studentAssignments.some((a) => a.status === 'new') && (
+              <div className="mb-5 p-4 rounded-2xl bg-gradient-to-r from-violet-600/15 via-indigo-600/15 to-emerald-600/15 border border-violet-500/40 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-violet-600/25 border border-violet-400/40 flex items-center justify-center text-violet-200 shrink-0">
+                    <Mail className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold uppercase tracking-wider text-violet-300">
+                      Новое задание от учителя (
+                      {studentAssignments.filter((a) => a.status === 'new').length})
+                    </div>
+                    <div className="text-sm font-semibold text-white truncate">
+                      {
+                        studentAssignments.find((a) => a.status === 'new')
+                          ?.title
+                      }
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  disabled={isLoadingAssignment}
+                  onClick={() => {
+                    const nextAsg = studentAssignments.find(
+                      (a) => a.status === 'new'
+                    );
+                    if (nextAsg) handleStartAssignment(nextAsg);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-lg shadow-emerald-600/20 transition-colors cursor-pointer shrink-0"
+                >
+                  <Play className="w-3.5 h-3.5" />
+                  <span>
+                    {isLoadingAssignment ? 'Загрузка...' : 'Выполнить сейчас'}
+                  </span>
+                </button>
+              </div>
+            )}
+
           {activeSession ? (
             <TrainerSession
               key={`${activeSession.id}-${sessionNonce}`}
@@ -1074,6 +1201,7 @@ export default function App() {
               activeMentor={activeMentor}
               onExit={() => {
                 setActiveSession(null);
+                setActiveAssignmentId(null);
                 if (activeSection === 'mock_test') {
                   setActiveSection('dashboard');
                 }
