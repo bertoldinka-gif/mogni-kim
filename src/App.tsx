@@ -248,6 +248,64 @@ function resolveOpenEssayQuestionForArchive(
       'Проверьте соблюдение объёма, аргументации и речевых норм в соответствии с критериями ФИПИ.',
   };
 }
+function getMentorLetterMessage(
+  mentorId: string | undefined,
+  nickname: string,
+  taskTitle: string
+): { greeting: string; body: string } {
+  switch (mentorId) {
+    case 'pushkin':
+      return {
+        greeting: `Любезный друг мой, ${nickname}!`,
+        body: `Прибыла депеша из учительской канцелярии: «${taskTitle}». Не откладывай перо — разберёмся с этим заданием играючи!`,
+      };
+    case 'rosenthal':
+      return {
+        greeting: `Коллега ${nickname}, обратите внимание!`,
+        body: `Для вас подготовлено контрольное упражнение «${taskTitle}». Проверим вашу орфографическую и пунктуационную зоркость на практике.`,
+      };
+    case 'tsoi':
+      return {
+        greeting: `Привет, ${nickname}. Есть дело.`,
+        body: `Тебе прилетело задание «${taskTitle}». Перемен требуют наши баллы — давай закроем его прямо сейчас.`,
+      };
+    case 'gogol':
+      return {
+        greeting: `Душа моя, ${nickname}!`,
+        body: `Таинственный конверт с пометкой «${taskTitle}» только что опустился на наш стол. Заглянем внутрь и покорим эту тему!`,
+      };
+    case 'dostoevsky':
+      return {
+        greeting: `Дорогой друг, ${nickname}...`,
+        body: `Нам ниспослано испытание духа и грамотности — «${taskTitle}». Пройдём же его со всей внимательностью!`,
+      };
+    case 'chekhov':
+      return {
+        greeting: `Здравствуйте, батенька ${nickname}!`,
+        body: `Краткость — сестра таланта, а перед нами как раз компактное задание «${taskTitle}». Управимся за пару минут!`,
+      };
+    case 'akhmatova':
+      return {
+        greeting: `Мой юный собеседник, ${nickname}...`,
+        body: `Нам передали тетрадь с заданием «${taskTitle}». Каждое слово здесь требует чуткого слуха и точности.`,
+      };
+    case 'mayakovsky':
+      return {
+        greeting: `Товарищ ${nickname}, к барьеру!`,
+        body: `Боевой приказ: выполнить задание «${taskTitle}»! Точным словом и верной буквой — вперёд!`,
+      };
+    case 'casablancas':
+      return {
+        greeting: `Йо, ${nickname}, чекни входящие!`,
+        body: `Пришёл свежий сетлист на сегодня — «${taskTitle}». Отыграем его на сто баллов без единой фальшивой ноты!`,
+      };
+    default:
+      return {
+        greeting: `Привет, ${nickname}! Тебе пришло письмо`,
+        body: `Наставник передаёт задание «${taskTitle}». Давай выполним его, чтобы закрепить тему и заработать баллы!`,
+      };
+  }
+}
 
 export default function App() {
   const [user, setUser] = useState<UserProfile | null>(() => getActiveUser());
@@ -1266,46 +1324,64 @@ export default function App() {
               : 'max-w-6xl py-6 lg:py-8'
           }`}
         >
-          {!activeSession &&
+                   {!activeSession &&
             !activeBlitzMode &&
-            studentAssignments.some((a) => a.status === 'new') && (
-              <div className="mb-5 p-4 rounded-2xl bg-gradient-to-r from-violet-600/15 via-indigo-600/15 to-emerald-600/15 border border-violet-500/40 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-violet-600/25 border border-violet-400/40 flex items-center justify-center text-violet-200 shrink-0">
-                    <Mail className="w-5 h-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold uppercase tracking-wider text-violet-300">
-                      Новое задание от учителя (
-                      {studentAssignments.filter((a) => a.status === 'new').length})
-                    </div>
-                    <div className="text-sm font-semibold text-white truncate">
-                      {
-                        studentAssignments.find((a) => a.status === 'new')
-                          ?.title
-                      }
-                    </div>
-                  </div>
-                </div>
+            (() => {
+              const nextAsg = studentAssignments.find(
+                (a) => a.status === 'new'
+              );
+              if (!nextAsg) return null;
+              const newCount = studentAssignments.filter(
+                (a) => a.status === 'new'
+              ).length;
+              const letter = getMentorLetterMessage(
+                activeMentor?.id,
+                user.nickname,
+                nextAsg.title
+              );
 
-                <button
-                  type="button"
-                  disabled={isLoadingAssignment}
-                  onClick={() => {
-                    const nextAsg = studentAssignments.find(
-                      (a) => a.status === 'new'
-                    );
-                    if (nextAsg) handleStartAssignment(nextAsg);
-                  }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-lg shadow-emerald-600/20 transition-colors cursor-pointer shrink-0"
-                >
-                  <Play className="w-3.5 h-3.5" />
-                  <span>
-                    {isLoadingAssignment ? 'Загрузка...' : 'Выполнить сейчас'}
-                  </span>
-                </button>
-              </div>
-            )}
+              return (
+                <div className="mb-5 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-violet-600/15 via-indigo-600/15 to-emerald-600/15 border border-violet-500/40 flex flex-wrap items-center justify-between gap-4 shadow-lg shadow-violet-950/20">
+                  <div className="flex items-start gap-3.5 min-w-0 flex-1">
+                    <div className="w-11 h-11 rounded-2xl bg-violet-600/25 border border-violet-400/40 flex items-center justify-center text-violet-200 shrink-0 mt-0.5">
+                      <Mail className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-violet-300">
+                          {activeMentor
+                            ? `Письмо от наставника · ${activeMentor.name}`
+                            : 'Письмо от наставника'}
+                        </span>
+                        {newCount > 1 && (
+                          <span className="px-2 py-0.5 rounded-full bg-violet-500/25 border border-violet-400/40 text-[10px] font-semibold text-violet-200">
+                            +{newCount - 1} ещё
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-sm sm:text-base font-bold text-white">
+                        {letter.greeting}
+                      </div>
+                      <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        {letter.body}
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={isLoadingAssignment}
+                    onClick={() => handleStartAssignment(nextAsg)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-emerald-600/20 transition-colors cursor-pointer shrink-0"
+                  >
+                    <Play className="w-4 h-4" />
+                    <span>
+                      {isLoadingAssignment ? 'Открываем...' : 'Открыть задание'}
+                    </span>
+                  </button>
+                </div>
+              );
+            })()}
 
           {activeSession ? (
             <TrainerSession
