@@ -248,6 +248,7 @@ function resolveOpenEssayQuestionForArchive(
       'Проверьте соблюдение объёма, аргументации и речевых норм в соответствии с критериями ФИПИ.',
   };
 }
+
 function getMentorLetterMessage(
   mentorId: string | undefined,
   nickname: string,
@@ -444,7 +445,7 @@ export default function App() {
     }
   }, [user?.nickname]);
 
-    // Автосинхронизация прогресса, подарков и задания дня из облака YDB при открытии сайта
+  // Автосинхронизация прогресса, подарков и задания дня из облака YDB при открытии сайта
   useEffect(() => {
     if (!user?.nickname) return;
 
@@ -489,7 +490,7 @@ export default function App() {
     };
   }, [user?.nickname]);
 
-    // --- Входящие задания («письма») от учителя ---
+  // --- Входящие задания («письма») от учителя ---
   const [studentAssignments, setStudentAssignments] = useState<StudentAssignmentItem[]>([]);
   const [activeAssignmentId, setActiveAssignmentId] = useState<string | null>(null);
   const [isLoadingAssignment, setIsLoadingAssignment] = useState(false);
@@ -501,7 +502,7 @@ export default function App() {
   };
 
   // Запуск конкретного задания из письма или по прямой ссылке ?assign=...
-    const handleStartAssignment = async (asg: StudentAssignmentItem) => {
+  const handleStartAssignment = async (asg: StudentAssignmentItem) => {
     setIsLoadingAssignment(true);
     try {
       setActiveAssignmentId(asg.assignId);
@@ -515,7 +516,7 @@ export default function App() {
         return undefined;
       };
 
-           if (asg.sourceType === 'sprint') {
+      if (asg.sourceType === 'sprint') {
         const cleanId = asg.sourceId.replace(/^sprint-/, '');
         const sprintObj = getSprintsForGrade(user?.grade || 'ege').find(
           (s) => s.id === cleanId || s.id === asg.sourceId
@@ -669,7 +670,7 @@ export default function App() {
     };
   };
 
-    const handleStartSprint = (sprint: SprintModule) => {
+  const handleStartSprint = (sprint: SprintModule) => {
     const currentUser = getActiveUser() ?? user;
     if (!currentUser) return;
     const pool =
@@ -695,7 +696,7 @@ export default function App() {
       title: `Спринт: ${sprint.title}`,
       subtitle: sprint.subtitle,
       questions,
-             xpPerCorrect: 5,
+      xpPerCorrect: 5,
       cycleResetNotice,
     });
   };
@@ -711,8 +712,8 @@ export default function App() {
       mod.id.startsWith('ege-') ||
       currentUser.grade === 'oge' ||
       currentUser.grade === 'ege';
-  
-         const isOrderedTextModule =
+
+    const isOrderedTextModule =
       (mod.id === 'g-text-work' && currentUser.grade === 'grades_7_8') ||
       mod.id === 'g24-vpr-2';
 
@@ -925,7 +926,7 @@ export default function App() {
     });
   };
 
-   const handleQuestionAnswered = (
+  const handleQuestionAnswered = (
     question: PlatformQuestion,
     isCorrect: boolean,
     xpGain: number,
@@ -938,7 +939,6 @@ export default function App() {
   ): number => {
     if (!user) return 0;
 
-  
     const { user: statsUpdatedUser, xpDelta } = recordAnswerStats(
       user,
       isCorrect,
@@ -1066,7 +1066,7 @@ export default function App() {
     setUser(updatedUser);
   };
 
-   const handleSessionCompleted = (
+  const handleSessionCompleted = (
     moduleId: string,
     mockExamResult?: Omit<MockExamRecord, 'id' | 'timestamp'>,
     accuracyPercent?: number
@@ -1109,16 +1109,6 @@ export default function App() {
           : mockExamResult && mockExamResult.maxScore > 0
           ? Math.round((mockExamResult.score / mockExamResult.maxScore) * 100)
           : 100;
-
-      completeAssignmentInCloud(matchedAssignment.assignId, scorePercent).then(
-        () => {
-          if (latestUser.nickname) {
-            refreshStudentAssignments(latestUser.nickname);
-          }
-        }
-      );
-    }
-  };
 
       completeAssignmentInCloud(matchedAssignment.assignId, scorePercent).then(
         () => {
@@ -1174,7 +1164,7 @@ export default function App() {
     });
   };
 
-   if (isTeacherMode) {
+  if (isTeacherMode) {
     return <TeacherDashboard onExit={() => setIsTeacherMode(false)} />;
   }
 
@@ -1197,7 +1187,7 @@ export default function App() {
       }`}
     >
       <NewYearGarland visible={activeTheme === 'winter_gala'} />
-    
+
       <Sidebar
         user={user}
         activeSection={activeSection}
@@ -1219,7 +1209,7 @@ export default function App() {
         onLogout={handleLogout}
       />
 
-            {/* Mobile Top Header */}
+      {/* Mobile Top Header */}
       <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between gap-2 px-3 py-2.5 bg-[#0B0F1D]/90 backdrop-blur-md border-b border-slate-800/80">
         <div className="flex items-center gap-2 shrink-0">
           <LogoMark size={26} />
@@ -1231,16 +1221,16 @@ export default function App() {
         <div className="flex-1 max-w-xs mx-1">
           <HeaderTaskSearch tasks={allSearchableTasks} />
         </div>
-        
-{(user.antiBugShields ?? 0) > 0 && (
-  <div
-    title={`Антибаг-щит: защищает от штрафа -15 XP (осталось зарядов: ${user.antiBugShields})`}
-    className="flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs font-mono font-bold shrink-0"
-  >
-    <span>🛡️</span>
-    <span>{user.antiBugShields}</span>
-  </div>
-)}
+
+        {(user.antiBugShields ?? 0) > 0 && (
+          <div
+            title={`Антибаг-щит: защищает от штрафа -15 XP (осталось зарядов: ${user.antiBugShields})`}
+            className="flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs font-mono font-bold shrink-0"
+          >
+            <span>🛡️</span>
+            <span>{user.antiBugShields}</span>
+          </div>
+        )}
 
         <button
           type="button"
@@ -1271,14 +1261,14 @@ export default function App() {
           </div>
         )}
 
-                               <div
+        <div
           className={`relative z-10 mx-auto px-4 sm:px-6 lg:px-8 ${
             activeSection === 'rules_chat'
               ? 'max-w-none py-3 lg:py-4'
               : 'max-w-6xl py-6 lg:py-8'
           }`}
         >
-                   {!activeSession &&
+          {!activeSession &&
             !activeBlitzMode &&
             (() => {
               const nextAsg = studentAssignments.find(
@@ -1369,8 +1359,8 @@ export default function App() {
             />
           ) : activeSection === 'dashboard' ? (
             <DashboardView
-  user={user}
-  onUserUpdated={setUser}
+              user={user}
+              onUserUpdated={setUser}
               mistakes={mistakes}
               dailyChallenge={dailyChallenge ?? getDailyChallenge(user.nickname)}
               categoryStats={categoryStats ?? getCategoryStats(user.nickname)}
