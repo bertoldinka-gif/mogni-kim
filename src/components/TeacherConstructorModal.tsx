@@ -33,6 +33,8 @@ const SPRINT_CATALOG = [
   { id: 'sprint-vocabulary', title: 'Спринт: Словарные слова' },
   { id: 'sprint-paronyms', title: 'Спринт: Паронимы' },
   { id: 'sprint-phraseology', title: 'Спринт: Фразеологизмы' },
+  { id: 'sprint-expressive_means', title: 'Спринт: Выразительные средства' },
+  { id: 'sprint-subordinate_clauses', title: 'Спринт: Придаточные предложения' },
   { id: 'sprint-dictation', title: 'Спринт: Комплексный диктант' },
 ];
 
