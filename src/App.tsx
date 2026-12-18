@@ -1066,7 +1066,7 @@ export default function App() {
     setUser(updatedUser);
   };
 
-  const handleSessionCompleted = (
+   const handleSessionCompleted = (
     moduleId: string,
     mockExamResult?: Omit<MockExamRecord, 'id' | 'timestamp'>,
     accuracyPercent?: number
@@ -1090,34 +1090,35 @@ export default function App() {
     }
 
     // Отправляем процент выполнения в кабинет учителя, если ученик проходил назначенное задание
-   const matchedAssignment =
-   (activeAssignmentId
-     ? studentAssignments.find((a) => a.assignId === activeAssignmentId)
-     : undefined) ??
-   studentAssignments.find(
-     (a) =>
-       (a.status === 'new' || a.scorePercent === 0) &&
-       (a.sourceId === moduleId || `custom_${a.sourceId}` === moduleId)
-   );
+    const matchedAssignment =
+      (activeAssignmentId
+        ? studentAssignments.find((a) => a.assignId === activeAssignmentId)
+        : undefined) ??
+      studentAssignments.find(
+        (a) =>
+          (a.status === 'new' || a.scorePercent === 0) &&
+          (a.sourceId === moduleId || `custom_${a.sourceId}` === moduleId)
+      );
 
- if (matchedAssignment) {
-   setActiveAssignmentId(null);
+    if (matchedAssignment) {
+      setActiveAssignmentId(null);
 
-   const scorePercent =
-     typeof accuracyPercent === 'number'
-       ? accuracyPercent
-       : mockExamResult && mockExamResult.maxScore > 0
-       ? Math.round((mockExamResult.score / mockExamResult.maxScore) * 100)
-       : 100;
+      const scorePercent =
+        typeof accuracyPercent === 'number'
+          ? accuracyPercent
+          : mockExamResult && mockExamResult.maxScore > 0
+          ? Math.round((mockExamResult.score / mockExamResult.maxScore) * 100)
+          : 100;
 
-   completeAssignmentInCloud(matchedAssignment.assignId, scorePercent).then(
-     () => {
-       if (latestUser.nickname) {
-         refreshStudentAssignments(latestUser.nickname);
-       }
-     }
-   );
- }
+      completeAssignmentInCloud(matchedAssignment.assignId, scorePercent).then(
+        () => {
+          if (latestUser.nickname) {
+            refreshStudentAssignments(latestUser.nickname);
+          }
+        }
+      );
+    }
+  };
 
       completeAssignmentInCloud(matchedAssignment.assignId, scorePercent).then(
         () => {
