@@ -135,6 +135,9 @@ export const TrainerSession: React.FC<TrainerSessionProps> = ({
   const [questionResults, setQuestionResults] = useState<Array<boolean | null>>(() =>
     Array(session.questions.length).fill(null)
   );
+    const [questionScores, setQuestionScores] = useState<number[]>(() =>
+    Array(total).fill(0)
+  );
   const [savedStates, setSavedStates] = useState<Record<number, SavedQuestionState>>({});
   const answeredIndicesRef = useRef<Set<number>>(new Set());
   const currentQuestion = questions[currentIndex];
@@ -293,6 +296,52 @@ export const TrainerSession: React.FC<TrainerSessionProps> = ({
       next[currentIndex] = isCorrect;
       return next;
     });
+
+    let questionScoreRatio = isCorrect ? 1 : 0;
+    if (
+      currentQuestion.type === 'text_cloze' &&
+      userState &&
+      typeof userState === 'object' &&
+      Array.isArray((userState as { values?: string[] }).values)
+    ) {
+      const userValues = (userState as { values: string[] }).values;
+      const expectedSlots: string[] = [];
+      const tokenRegex = /\{\{([^}]+)\}\}|\[\[([^\]]*)\]\]/g;
+      let match: RegExpExecArray | null;
+      while ((match = tokenRegex.exec(currentQuestion.markupText)) !== null) {
+        if (match[1] !== undefined) {
+          const inner = match[1];
+          const colonIdx = inner.indexOf(':');
+          const optsRaw = colonIdx !== -1 ? inner.slice(colonIdx + 1) : inner;
+          const opts = optsRaw.split('|');
+          const starOpt = opts.find((o) => o.endsWith('*'));
+          const rightVal = starOpt ? starOpt.slice(0, -1) : opts[0] ?? '';
+          expectedSlots.push(rightVal.trim());
+        } else if (match[2] !== undefined) {
+          expectedSlots.push(match[2].trim());
+        }
+      }
+
+      if (expectedSlots.length > 0) {
+        let rightSlotsCount = 0;
+        expectedSlots.forEach((exp, idx) => {
+          const got = (userValues[idx] ?? '').trim();
+          const normExp = exp === '-' || exp === '∅' ? '' : exp;
+          const normGot = got === '-' || got === '∅' ? '' : got;
+          if (normGot.toLowerCase() === normExp.toLowerCase()) {
+            rightSlotsCount += 1;
+          }
+        });
+        questionScoreRatio = rightSlotsCount / expectedSlots.length;
+      }
+    }
+
+    setQuestionScores((prev) => {
+      const next = [...prev];
+      next[currentIndex] = questionScoreRatio;
+      return next;
+    });
+
     if (isCorrect) {
       setCorrectCount((c) => c + 1);
       setComboStreak((s) => s + 1);
@@ -408,10 +457,10 @@ export const TrainerSession: React.FC<TrainerSessionProps> = ({
             durationSeconds: finalDuration,
             taskResults,
           });
-                       } else {
-          const solvedCorrect = questionResults.filter((r) => r === true).length;
+                              } else {
+          const totalScoreSum = questionScores.reduce((acc, v) => acc + v, 0);
           const finalAccuracy =
-            total > 0 ? Math.round((solvedCorrect / total) * 100) : 100;
+            total > 0 ? Math.round((totalScoreSum / total) * 100) : 100;
           onSessionCompleted(session.id, undefined, finalAccuracy);
         }
       }
@@ -437,6 +486,7 @@ export const TrainerSession: React.FC<TrainerSessionProps> = ({
     setNetXpDelta(0);
     setXpToast(null);
     setQuestionResults(Array(total).fill(null));
+    setQuestionScores(Array(total).fill(0));
     setSavedStates({});
     answeredIndicesRef.current.clear();
     setFinished(false);
