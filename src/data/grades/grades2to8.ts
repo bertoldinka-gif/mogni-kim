@@ -1,6 +1,7 @@
 import {
   FillLetterQuestion,
   MorphemeQuestion,
+  PhraseologyHighlightQuestion,
   PlatformQuestion,
   QuizQuestion,
   TaskModule,
