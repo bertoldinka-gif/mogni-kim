@@ -51,11 +51,15 @@ export const TeacherConstructorModal: React.FC<TeacherConstructorModalProps> = (
   // --- Состояния Конструктора ---
   const [taskGrade, setTaskGrade] = useState<GradeLevel>('ege');
   const [taskTitle, setTaskTitle] = useState('');
-  const [mechanic, setMechanic] = useState<'fill_letters' | 'multi_choice'>('fill_letters');
+   const [mechanic, setMechanic] = useState<'fill_letters' | 'multi_choice' | 'text_cloze'>('fill_letters');
+  const [rawDictationText, setRawDictationText] = useState(
+    'Начал валить хлопьями снег(,) пушистый и лёгкий. Зам[е]ла п[о]роша чудес[]ный лес(,) и в окнах д[е]ревни замелькали огни.'
+  );
+
 
   // Для вставки пропущенных букв (строки вида: З[е]лёный дуб)
   const [rawClozeLines, setRawClozeLines] = useState(
-    'Пр[и]бежать вовремя, з[а]м[е]реть от восторга, бл[и]стательный успех'
+    'Пр[и]бежать вовремя, зам[е]реть от восторга, бл[и]стательный успех'
   );
     const [clozeRuleExplanation, setClozeRuleExplanation] = useState('');
 
@@ -164,6 +168,76 @@ export const TeacherConstructorModal: React.FC<TeacherConstructorModalProps> = (
     });
     return questions;
   }, [rawClozeLines, taskTitle, clozeRuleExplanation]);
+  // Конвертация текста учителя в формат движка text_cloze ({{буква*|вариант}} и [[знак]])
+  const parsedDictationQuestion = useMemo((): PlatformQuestion | null => {
+    const src = rawDictationText.trim();
+    if (!src) return null;
+
+    let slotsCount = 0;
+
+    // 1. Заменяем пустые скобки [] перед согласными (например, чудес[]ный -> чудес{{*|т}}ный)
+    let markup = src.replace(/([а-яА-ЯёЁ])\[\]([а-яА-ЯёЁ])/g, (_m, prevChar: string, nextChar: string) => {
+      slotsCount += 1;
+      const guessSilent = prevChar.toLowerCase() === 'н' ? 'д' : 'т';
+      return `${prevChar}{{*|${guessSilent}}}${nextChar}`;
+    });
+
+    // 2. Заменяем буквы в квадратных скобках [е] -> {{е*|и}}
+    const pairMap: Record<string, string> = {
+      а: 'о',
+      о: 'а',
+      е: 'и',
+      и: 'е',
+      я: 'е',
+      ы: 'и',
+      у: 'ю',
+      ю: 'у',
+      т: 'д',
+      д: 'т',
+      с: 'з',
+      з: 'с',
+      п: 'б',
+      б: 'п',
+      к: 'г',
+      г: 'к',
+      ф: 'в',
+      в: 'ф',
+      ш: 'ж',
+      ж: 'ш',
+    };
+
+    markup = markup.replace(/\[([а-яА-ЯёЁъьЪЬ-]+)\]/g, (_m, inside: string) => {
+      slotsCount += 1;
+      const clean = inside.trim();
+      if (clean === '-' || clean === '—') {
+        return '{{*|ь}}';
+      }
+      const lower = clean.toLowerCase();
+      const alt = pairMap[lower] || (lower === 'о' ? 'а' : 'о');
+      const isUpper = clean[0] === clean[0].toUpperCase() && clean[0] !== lower;
+      const rightOpt = isUpper ? clean : lower;
+      const wrongOpt = isUpper ? alt.toUpperCase() : alt;
+      return `{{${rightOpt}*|${wrongOpt}}}`;
+    });
+
+    // 3. Заменяем круглые скобки со знаками препинания (,) (—) () -> [[,]] [[-]] [[]]
+    markup = markup.replace(/\(([,.:;?!—–-]*)\)/g, (_m, punct: string) => {
+      slotsCount += 1;
+      const norm = punct.trim() === '—' || punct.trim() === '–' ? '-' : punct.trim();
+      return `[[${norm}]]`;
+    });
+
+    if (slotsCount === 0) return null;
+
+    return {
+      id: `custom-cloze-${Date.now()}`,
+      type: 'text_cloze',
+      difficulty: 'base',
+      topicTag: taskTitle.trim() || 'Связный диктант',
+      prompt: 'Вставьте пропущенные буквы и расставьте недостающие знаки препинания:',
+      markupText: markup,
+    } as PlatformQuestion;
+  }, [rawDictationText, taskTitle]);
 
   const handleSaveTask = async () => {
     if (!taskTitle.trim()) {
@@ -173,7 +247,7 @@ export const TeacherConstructorModal: React.FC<TeacherConstructorModalProps> = (
 
     let questionsToSave: PlatformQuestion[] = [];
 
-    if (mechanic === 'fill_letters') {
+      if (mechanic === 'fill_letters') {
       if (parsedFillLetterQuestions.length === 0) {
         setSaveMessage(
           'Выделите пропущенные буквы квадратными скобками, например: з[е]лёный'
@@ -181,6 +255,14 @@ export const TeacherConstructorModal: React.FC<TeacherConstructorModalProps> = (
         return;
       }
       questionsToSave = parsedFillLetterQuestions;
+    } else if (mechanic === 'text_cloze') {
+      if (!parsedDictationQuestion) {
+        setSaveMessage(
+          'Добавьте хотя бы один пропуск: букву в [квадратных] скобках, пустой пропуск [] или знак препинания в (круглых) скобках.'
+        );
+        return;
+      }
+      questionsToSave = [parsedDictationQuestion];
     } else {
       questionsToSave = mcQuestions
         .filter(
@@ -381,8 +463,8 @@ export const TeacherConstructorModal: React.FC<TeacherConstructorModalProps> = (
               </div>
             </div>
 
-            {/* Выбор механики */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                       {/* Выбор механики */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <button
                 type="button"
                 onClick={() => setMechanic('fill_letters')}
@@ -402,6 +484,27 @@ export const TeacherConstructorModal: React.FC<TeacherConstructorModalProps> = (
                   </span>
                 </span>
               </button>
+
+              <button
+                type="button"
+                onClick={() => setMechanic('text_cloze')}
+                className={`p-3 rounded-xl border text-left transition-colors cursor-pointer flex items-center gap-2.5 ${
+                  mechanic === 'text_cloze'
+                    ? 'bg-emerald-600/20 border-emerald-500 text-white'
+                    : 'bg-[#080B14] border-slate-800 text-slate-400'
+                }`}
+              >
+                <Sparkles className="w-4 h-4 shrink-0 text-emerald-400" />
+                <span>
+                  <span className="block text-xs font-semibold">
+                    Связный диктант
+                  </span>
+                  <span className="block text-[11px] opacity-70">
+                    Текст, [] и знаки (,)
+                  </span>
+                </span>
+              </button>
+
               <button
                 type="button"
                 onClick={() => setMechanic('multi_choice')}
@@ -423,7 +526,42 @@ export const TeacherConstructorModal: React.FC<TeacherConstructorModalProps> = (
               </button>
             </div>
 
-            {mechanic === 'fill_letters' ? (
+            {mechanic === 'text_cloze' ? (
+              <div className="space-y-2.5">
+                <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-300 space-y-1">
+                  <div className="font-semibold text-emerald-300">
+                    Памятка по разметке диктанта:
+                  </div>
+                  <div>
+                    • Буква в слове — в <strong>[квадратных]</strong> скобках:{' '}
+                    <code className="text-white">з[е]лёный</code>
+                  </div>
+                  <div>
+                    • Пустой пропуск (где буква не нужна) — пустые{' '}
+                    <strong>[]</strong>:{' '}
+                    <code className="text-white">чудес[]ный</code>
+                  </div>
+                  <div>
+                    • Знак препинания — в <strong>(круглых)</strong> скобках:{' '}
+                    <code className="text-white">(,)</code>,{' '}
+                    <code className="text-white">(—)</code>,{' '}
+                    <code className="text-white">(:)</code> или{' '}
+                    <code className="text-white">()</code> (если знак не нужен)
+                  </div>
+                </div>
+                <textarea
+                  rows={6}
+                  value={rawDictationText}
+                  onChange={(e) => setRawDictationText(e.target.value)}
+                  className="w-full bg-[#080B14] border border-slate-800 rounded-xl p-3.5 text-sm text-white leading-relaxed focus:outline-none focus:border-emerald-500"
+                />
+                <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-200">
+                  {parsedDictationQuestion
+                    ? '✓ Диктант готов к сохранению и отправке ученикам!'
+                    : 'Добавьте в текст хотя бы одну скобку [е], [] или (,)'}
+                </div>
+              </div>
+            ) : mechanic === 'fill_letters' ? (
               <div className="space-y-2">
                 <label className="block text-xs font-medium text-slate-300">
                   Введите слова или словосочетания (каждое с новой строки или через точку с запятой),
@@ -436,25 +574,14 @@ export const TeacherConstructorModal: React.FC<TeacherConstructorModalProps> = (
                   className="w-full bg-[#080B14] border border-slate-800 rounded-xl p-3 text-sm text-white font-mono focus:outline-none focus:border-violet-500"
                 />
                 <div className="text-xs text-slate-400">
-                                  <div>
-                  <label className="block text-xs text-slate-400 mb-1">
-                    Текст от наставника (покажется ученику после ответа на карточку):
-                  </label>
-                  <input
-                    type="text"
-                    value={clozeRuleExplanation}
-                    onChange={(e) => setClozeRuleExplanation(e.target.value)}
-                    placeholder="Например: Проверяй безударную гласную в корне подбором однокоренного слова..."
-                    className="w-full bg-[#080B14] border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-violet-500"
-                  />
-                  <p className="mt-1 text-[11px] text-slate-500">
-                    Совет: можно также задать отдельное объяснение для каждого слова через черту: <code className="text-slate-300">з[е]лёный | проверочное слово: зЕлень</code>
-                  </p>
-                </div>
-                  Распознано карточек для тренажёра: {parsedFillLetterQuestions.length}
+                  Распознано карточек для тренажёра:{' '}
+                  <strong className="text-white">
+                    {parsedFillLetterQuestions.length}
+                  </strong>
                 </div>
               </div>
             ) : (
+
               <div className="space-y-4">
                 {mcQuestions.map((q, qIdx) => (
                   <div
