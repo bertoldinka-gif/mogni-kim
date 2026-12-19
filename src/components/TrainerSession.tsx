@@ -408,9 +408,10 @@ export const TrainerSession: React.FC<TrainerSessionProps> = ({
             durationSeconds: finalDuration,
             taskResults,
           });
-                } else {
+                       } else {
+          const solvedCorrect = questionResults.filter((r) => r === true).length;
           const finalAccuracy =
-            total > 0 ? Math.round((correctCount / total) * 100) : 100;
+            total > 0 ? Math.round((solvedCorrect / total) * 100) : 100;
           onSessionCompleted(session.id, undefined, finalAccuracy);
         }
       }
