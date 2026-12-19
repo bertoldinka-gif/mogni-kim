@@ -174,7 +174,7 @@ export interface CustomTaskSummary {
   taskId: string;
   grade: string;
   title: string;
-  taskType: 'fill_letters' | 'multi_choice';
+  taskType: 'fill_letters' | 'multi_choice' | 'text_cloze';
   createdAt: string;
 }
 
@@ -200,7 +200,7 @@ export async function saveCustomTaskToCloud(params: {
   taskId?: string;
   grade: string;
   title: string;
-  taskType: 'fill_letters' | 'multi_choice';
+  taskType: 'fill_letters' | 'multi_choice' | 'text_cloze';
   questions: PlatformQuestion[];
 }): Promise<string | null> {
   try {
