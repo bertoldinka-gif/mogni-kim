@@ -3734,6 +3734,7 @@ hint: 'Не путайте деепричастный оборот (1) и одн
     id: 'g78-punct-oboroty-2',
     type: 'single_choice',
     difficulty: 'base',
+       enableScratchpad: true,
     topicTag: 'Пунктуация · 7–8 кл.',
     subtopic: 'Обороты',
     prompt:
@@ -3754,6 +3755,7 @@ hint: 'Не путайте деепричастный оборот (1) и одн
     id: 'g78-punct-oboroty-3',
     type: 'single_choice',
     difficulty: 'base',
+     enableScratchpad: true,
     topicTag: 'Пунктуация · 7–8 кл.',
     subtopic: 'Обороты',
     prompt:
@@ -3774,6 +3776,7 @@ hint: 'Не путайте деепричастный оборот (1) и одн
     id: 'g78-punct-oboroty-4',
     type: 'single_choice',
     difficulty: 'base',
+     enableScratchpad: true,
     topicTag: 'Пунктуация · 7–8 кл.',
     subtopic: 'Обороты',
     prompt:
@@ -3794,6 +3797,7 @@ hint: 'Не путайте деепричастный оборот (1) и одн
     id: 'g78-punct-oboroty-5',
     type: 'single_choice',
     difficulty: 'base',
+     enableScratchpad: true,
     topicTag: 'Пунктуация · 7–8 кл.',
     subtopic: 'Обороты',
     prompt:
@@ -3814,6 +3818,7 @@ hint: 'Не путайте деепричастный оборот (1) и одн
     id: 'g78-punct-oboroty-6',
     type: 'single_choice',
     difficulty: 'base',
+     enableScratchpad: true,
     topicTag: 'Пунктуация · 7–8 кл.',
     subtopic: 'Обороты',
     prompt:
@@ -3834,6 +3839,7 @@ hint: 'Не путайте деепричастный оборот (1) и одн
     id: 'g78-punct-oboroty-7',
     type: 'single_choice',
     difficulty: 'base',
+     enableScratchpad: true,
     topicTag: 'Пунктуация · 7–8 кл.',
     subtopic: 'Обороты',
     prompt:
@@ -3854,6 +3860,7 @@ hint: 'Не путайте деепричастный оборот (1) и одн
     id: 'g78-punct-oboroty-8',
     type: 'single_choice',
     difficulty: 'base',
+     enableScratchpad: true,
     topicTag: 'Пунктуация · 7–8 кл.',
     subtopic: 'Обороты',
     prompt:
@@ -3874,6 +3881,7 @@ hint: 'Не путайте деепричастный оборот (1) и одн
     id: 'g78-punct-oboroty-9',
     type: 'single_choice',
     difficulty: 'base',
+     enableScratchpad: true,
     topicTag: 'Пунктуация · 7–8 кл.',
     subtopic: 'Обороты',
     prompt:
@@ -3894,6 +3902,7 @@ hint: 'Найди предложение, которое заканчивает�
 id: 'g78-punct-oboroty-10',
 type: 'single_choice',
 difficulty: 'base',
+   enableScratchpad: true,
 topicTag: 'Пунктуация · 7–8 кл.',
 subtopic: 'Обороты',
 prompt:
