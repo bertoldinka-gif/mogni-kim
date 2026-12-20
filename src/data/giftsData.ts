@@ -9,7 +9,15 @@ export interface GiftCatalogItem {
 }
 
 export interface GiftUpgradeRarity {
-  id: 'cyberpunk' | 'gold' | 'upside_down' | 'six_seven';
+  id:
+    | 'cyberpunk'
+    | 'gold'
+    | 'upside_down'
+    | 'six_seven'
+    | 'white'
+    | 'black'
+    | 'purple'
+    | 'navy';
   name: string;
   badgeColor: string;
   cardBg: string;
@@ -170,6 +178,58 @@ export const GIFT_UPGRADE_RARITIES: GiftUpgradeRarity[] = [
       'Абсолютная невосприимчивость к ловушкам с НЕ и НИ',
       'Мгновенная интуиция на слитное и раздельное написание наречий',
     ],
+  },
+    {
+    id: 'white',
+    name: 'Белоснежный Фарфор',
+    badgeColor: 'bg-white/90 border-slate-300 text-slate-900',
+    cardBg: 'bg-gradient-to-br from-white via-slate-100 to-zinc-200 text-slate-900',
+    borderGlow: 'border-white shadow-[0_0_28px_rgba(255,255,255,0.45)]',
+    patternSymbol: '❄️',
+    bonusPerks: Array.of(
+      'Кристальная ясность при постановке знаков препинания в БСП',
+      '+100% к чистоте речевых и грамматических норм',
+      'Белоснежный щит от описок в итоговом сочинении'
+    ),
+  },
+  {
+    id: 'black',
+    name: 'Чёрный Обсидиан',
+    badgeColor: 'bg-zinc-900 border-zinc-600 text-zinc-100',
+    cardBg: 'bg-gradient-to-br from-black via-zinc-950 to-neutral-900',
+    borderGlow: 'border-zinc-500/80 shadow-[0_0_28px_rgba(0,0,0,0.85)]',
+    patternSymbol: '🖤',
+    bonusPerks: Array.of(
+      'Абсолютная концентрация на сложных случаях Н и НН',
+      'Непробиваемая броня против ловушек с приставками ПРЕ- и ПРИ-',
+      'Теневой инстинкт верного ударения в глаголах прошедшего времени'
+    ),
+  },
+  {
+    id: 'purple',
+    name: 'Фиолетовый Аметист',
+    badgeColor: 'bg-purple-500/25 border-purple-400/60 text-purple-200',
+    cardBg: 'bg-gradient-to-br from-purple-950/95 via-violet-950/85 to-fuchsia-950/80',
+    borderGlow: 'border-purple-400/80 shadow-[0_0_28px_rgba(168,85,247,0.38)]',
+    patternSymbol: '🔮',
+    bonusPerks: Array.of(
+      'Магическое чутьё на слитное, раздельное и дефисное написание слов',
+      '+100% к распознаванию средств художественной выразительности',
+      'Аметистовый резонанс: безошибочный выбор гласной в личных окончаниях'
+    ),
+  },
+  {
+    id: 'navy',
+    name: 'Тёмно-синий Сапфир',
+    badgeColor: 'bg-blue-900/50 border-blue-400/60 text-blue-200',
+    cardBg: 'bg-gradient-to-br from-slate-950 via-blue-950/95 to-indigo-950/90',
+    borderGlow: 'border-blue-400/75 shadow-[0_0_28px_rgba(59,130,246,0.35)]',
+    patternSymbol: '🌌',
+    bonusPerks: Array.of(
+      'Глубокий синтаксический анализ сложноподчинённых предложений',
+      '+100% к точности выделения причастных и деепричастных оборотов',
+      'Сапфировое спокойствие на каждой минуте экзамена'
+    ),
   },
 ];
 
