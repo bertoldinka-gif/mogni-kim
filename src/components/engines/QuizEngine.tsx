@@ -572,10 +572,20 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
     ) ||
     (combinedLabel.includes('егэ') &&
       /задание\s*(2|3)\b/.test(combinedLabel));
+  
+      const punct78Subtopics = [
+    'Причастный оборот',
+    'Деепричастный оборот',
+    'Вводные слова',
+    'Обороты',
+  ];
+
   const isTask16CommaMode =
     question.kimTaskNumber === 16 ||
     sessionId === 'ege-16' ||
-    /задани[ея]\s*16\b/.test(combinedLabel);
+    /задани[ея]\s*16\b/.test(combinedLabel) ||
+    Boolean(question.subtopic && punct78Subtopics.includes(question.subtopic)) ||
+    Boolean(question.enableScratchpad);
 
   const isShortGrammarOrLexicon =
     /орфоэп|пароним/.test(combinedLabel) ||
@@ -591,9 +601,10 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
     Boolean(question.passage?.trim()) ||
     (Boolean(question.contextText?.trim()) && !isShortGrammarOrLexicon);
 
-  const showScratchpad =
+    const showScratchpad =
     hasOptionQuotes ||
     Boolean(question.enableScratchpad) ||
+    Boolean(question.subtopic && punct78Subtopics.includes(question.subtopic)) ||
     sessionId === 'ege-16' ||
     sessionId === 'ege-21' ||
     (combinedLabel.includes('егэ') &&
