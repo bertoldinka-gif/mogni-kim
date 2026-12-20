@@ -573,7 +573,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
     (combinedLabel.includes('егэ') &&
       /задание\s*(2|3)\b/.test(combinedLabel));
 
-  onst isTask16CommaMode =
+  const isTask16CommaMode =
     question.kimTaskNumber === 16 ||
     sessionId === 'ege-16' ||
     /задани[ея]\s*16\b/.test(combinedLabel) ||
