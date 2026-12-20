@@ -15,6 +15,7 @@ const HACKER_REWARDS: Record<string, number> = {
   'Злата10': 1,
   'юл казьюл': 3,
   'солька': 1,
+  'папочка': 1,
 };
 
 const HACKER_TITLE = 'Белый Хакер КИМ';
