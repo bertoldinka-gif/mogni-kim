@@ -466,6 +466,41 @@ export function buildMockTestQuestions(grade: GradeLevel): PlatformQuestion[] {
         collected.push({ ...picked, kimTaskNumber: picked.kimTaskNumber ?? slot.taskNum });
       }
     }
+    // Task 13: Сочинение ОГЭ (все 3 темы 13.1, 13.2 и 13.3 по прочитанному тексту)
+    const ogeEssayMod = byId.get('oge-essay');
+    if (ogeEssayMod && ogeEssayMod.questions.length > 0) {
+      const mainText = (
+        mainGroup[0]?.passage ||
+        mainGroup[0]?.contextText ||
+        ''
+      ).trim();
+
+      const matchingEssays = mainText
+        ? ogeEssayMod.questions.filter(
+            (q) => (q.sourceText || '').trim() === mainText
+          )
+        : [];
+
+      const pool =
+        matchingEssays.length > 0 ? matchingEssays : ogeEssayMod.questions;
+
+      if (pool.length > 1) {
+        const baseEssay = pool[0];
+        const allPrompts = pool
+          .map((q) => q.prompt.trim())
+          .join('\n\n');
+
+        collected.push({
+          ...baseEssay,
+          id: `${baseEssay.id}-all`,
+          kimTaskNumber: 13,
+          topicTag: 'ОГЭ · Задание 13 (13.1, 13.2, 13.3 на выбор)',
+          prompt: `Выберите ОДНУ из трёх тем сочинения-рассуждения (13.1, 13.2 или 13.3) по прочитанному тексту (не менее 70 слов):\n\n${allPrompts}`,
+        });
+      } else if (pool.length === 1) {
+        collected.push({ ...pool[0], kimTaskNumber: 13 });
+      }
+    }
 
     // Tasks 10–12: shared main-text passageGroupId
     const oge1012 = byId.get('oge-10-12');
