@@ -432,7 +432,7 @@ function pickSharedPassageGroup(
 export function buildMockTestQuestions(grade: GradeLevel): PlatformQuestion[] {
   const modules = getModulesForGrade(grade);
 
-  if (grade === 'oge') {
+   if (grade === 'oge') {
     const collected: PlatformQuestion[] = [];
     const byId = new Map(modules.map((m) => [m.id, m]));
 
@@ -466,18 +466,31 @@ export function buildMockTestQuestions(grade: GradeLevel): PlatformQuestion[] {
         collected.push({ ...picked, kimTaskNumber: picked.kimTaskNumber ?? slot.taskNum });
       }
     }
+
+    // Tasks 10–12: shared main-text passageGroupId
+    let sharedMainText = '';
+    const oge1012 = byId.get('oge-10-12');
+    if (oge1012) {
+      const mainGroup = pickSharedPassageGroup(oge1012.questions, [10, 11, 12]);
+      if (mainGroup.length > 0) {
+        collected.push(...mainGroup);
+        sharedMainText = (
+          mainGroup[0]?.passage ||
+          mainGroup[0]?.contextText ||
+          ''
+        ).trim();
+      } else {
+        const fallback = pickRandomItem(oge1012.questions);
+        if (fallback) collected.push({ ...fallback, kimTaskNumber: 10 });
+      }
+    }
+
     // Task 13: Сочинение ОГЭ (все 3 темы 13.1, 13.2 и 13.3 по прочитанному тексту)
     const ogeEssayMod = byId.get('oge-essay');
     if (ogeEssayMod && ogeEssayMod.questions.length > 0) {
-      const mainText = (
-        mainGroup[0]?.passage ||
-        mainGroup[0]?.contextText ||
-        ''
-      ).trim();
-
-      const matchingEssays = mainText
+      const matchingEssays = sharedMainText
         ? ogeEssayMod.questions.filter(
-            (q) => (q.sourceText || '').trim() === mainText
+            (q) => (q.sourceText || '').trim() === sharedMainText
           )
         : [];
 
@@ -486,9 +499,7 @@ export function buildMockTestQuestions(grade: GradeLevel): PlatformQuestion[] {
 
       if (pool.length > 1) {
         const baseEssay = pool[0];
-        const allPrompts = pool
-          .map((q) => q.prompt.trim())
-          .join('\n\n');
+        const allPrompts = pool.map((q) => q.prompt.trim()).join('\n\n');
 
         collected.push({
           ...baseEssay,
@@ -499,18 +510,6 @@ export function buildMockTestQuestions(grade: GradeLevel): PlatformQuestion[] {
         });
       } else if (pool.length === 1) {
         collected.push({ ...pool[0], kimTaskNumber: 13 });
-      }
-    }
-
-    // Tasks 10–12: shared main-text passageGroupId
-    const oge1012 = byId.get('oge-10-12');
-    if (oge1012) {
-      const mainGroup = pickSharedPassageGroup(oge1012.questions, [10, 11, 12]);
-      if (mainGroup.length > 0) {
-        collected.push(...mainGroup);
-      } else {
-        const fallback = pickRandomItem(oge1012.questions);
-        if (fallback) collected.push({ ...fallback, kimTaskNumber: 10 });
       }
     }
 
