@@ -1170,35 +1170,42 @@ export const OpenEssayEngine: React.FC<OpenEssayEngineProps> = ({
           </div>
         )}
 
-        {/* Bottom Navigation inside Main Card */}
-        {(onPrev || !isLastQuestion) && (
-          <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/70">
-            {onPrev ? (
-              <button
-                type="button"
-                disabled={!canGoPrev}
-                onClick={onPrev}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#080B14]/80 border border-slate-800 hover:border-violet-500/50 text-xs sm:text-sm font-medium text-slate-300 hover:text-white disabled:opacity-35 disabled:cursor-not-allowed transition-colors whitespace-nowrap cursor-pointer"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                <span>Назад</span>
-              </button>
-            ) : (
-              <span />
-            )}
+               {/* Bottom Navigation inside Main Card */}
+        <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/70">
+          {onPrev ? (
+            <button
+              type="button"
+              disabled={!canGoPrev}
+              onClick={onPrev}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#080B14]/80 border border-slate-800 hover:border-violet-500/50 text-xs sm:text-sm font-medium text-slate-300 hover:text-white disabled:opacity-35 disabled:cursor-not-allowed transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Назад</span>
+            </button>
+          ) : (
+            <span />
+          )}
 
-            {!isLastQuestion && (
-              <button
-                type="button"
-                onClick={onNext}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#080B14]/80 border border-slate-800 hover:border-violet-500/50 text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition-colors whitespace-nowrap cursor-pointer"
-              >
-                <span>Следующее задание</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-        )}
+          {!isLastQuestion ? (
+            <button
+              type="button"
+              onClick={onNext}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#080B14]/80 border border-slate-800 hover:border-violet-500/50 text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <span>Следующее задание</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onNext}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs sm:text-sm font-semibold text-white shadow-lg shadow-emerald-600/20 transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <span>{submitted ? 'Завершить экзамен' : 'Сдать тест без сочинения'}</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Full-Width Rule & Criteria Summary Card (shown after submission) */}
