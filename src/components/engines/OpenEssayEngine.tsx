@@ -531,9 +531,9 @@ export const OpenEssayEngine: React.FC<OpenEssayEngineProps> = ({
             )}
           </div>
 
-          <h3 className="w-full [text-wrap:wrap] font-display text-base sm:text-lg font-semibold text-white leading-snug">
+                    <div className="w-full [text-wrap:wrap] text-xs sm:text-sm font-medium text-slate-200 leading-relaxed whitespace-pre-line">
             {effectivePrompt}
-          </h3>
+          </div>
           {isFinalEssay && topicSet.length > 0 && (
             <div className="p-3.5 rounded-xl bg-[#080B14]/85 border border-violet-500/30 space-y-3 mt-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -736,7 +736,7 @@ export const OpenEssayEngine: React.FC<OpenEssayEngineProps> = ({
               <span className="text-violet-400">{showSourceText ? 'Свернуть' : 'Показать'}</span>
             </button>
             {showSourceText && (
-              <div className="px-3.5 pb-3.5 pt-1 text-xs sm:text-sm text-slate-300 leading-relaxed border-t border-slate-800/60 max-h-72 overflow-y-auto whitespace-pre-line">
+                           <div className="px-4 pb-4 pt-2.5 text-base sm:text-lg text-slate-100 leading-relaxed border-t border-slate-800/60 max-h-96 overflow-y-auto whitespace-pre-line">
                 {question.sourceText}
               </div>
             )}
