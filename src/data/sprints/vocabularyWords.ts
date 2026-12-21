@@ -1054,7 +1054,7 @@ hint: 'Подберите проверочное слово «пло́ский»
       difficulty: 'base',
       topicTag: 'Словарные слова · 2–4 кл.',
       sentence: 'Посередине светлой комн..ты стоял большой дубовый стол для гостей.',
-      targetWord: 'к..мната',
+      targetWord: 'комн..та',
       options: ['о', 'а'],
       correctAnswer: 'а',
       lexicalMeaning:
