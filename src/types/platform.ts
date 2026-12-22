@@ -599,4 +599,6 @@ export type ActiveNavSection =
   | 'saved_essays'
   | 'shop'
   | 'rules_chat'
+  | 'leaderboard'
   | 'mock_test';
+
