@@ -1444,7 +1444,7 @@ export default function App() {
               onStartSprint={handleStartSprint}
               onStartBlitzDuel={handleStartBlitzDuel}
             />
-          ) : activeSection === 'curriculum' ? (
+                   ) : activeSection === 'curriculum' ? (
             <CurriculumView
               grade={user.grade}
               completedModuleIds={user.completedModuleIds}
@@ -1453,6 +1453,14 @@ export default function App() {
               onEgeTabChange={handleEgeTabChange}
               onDifficultyChange={setDifficulty}
               onStartModule={handleStartModule}
+            />
+          ) : activeSection === 'shop' ? (
+            <Shop user={user} onUserUpdated={setUser} />
+          ) : activeSection === 'rules_chat' ? (
+            <MentorRuleChat activeMentor={activeMentor} />
+          ) : activeSection === 'leaderboard' ? (
+            <StudentLeaderboard currentUser={user} />
+          ) : activeSection === 'history' ? (
             />
                     ) : activeSection === 'rules_chat' ? (
             <MentorRuleChat activeMentor={activeMentor} />
