@@ -44,10 +44,16 @@ const GIFT_PRICE_MAP = new Map<string, number>(
   GIFT_CATALOG.map((item) => [item.id, item.cost])
 );
 
+const GIFT_META_MAP = new Map(
+  GIFT_CATALOG.map((item) => [item.id, item])
+);
+
 function calculateGiftsValue(gifts: OwnedGiftRecord[]): number {
   let total = 0;
   for (const g of gifts) {
-    const basePrice = GIFT_PRICE_MAP.get(g.giftId) ?? 1500;
+    const meta = GIFT_META_MAP.get(g.giftId);
+    const basePrice =
+      !meta || meta.limited || meta.cost >= 9000 ? 1500 : meta.cost;
     const upgradeBonus = g.rarityId ? 300 : 0;
     total += basePrice + upgradeBonus;
   }
@@ -78,12 +84,17 @@ export const StudentLeaderboard: React.FC<StudentLeaderboardProps> = ({
   const rankedList = useMemo<RankedStudent[]>(() => {
     const rows: RankedStudent[] = [];
 
-    for (const st of students) {
+       for (const st of students) {
       const u = st.payload?.user;
       if (!u) continue;
-      // Исключаем служебные/тестовые аккаунты при желании, но оставляем всех реальных учеников
+
+      const normalizedId = (st.profileId || '').trim().toLowerCase();
+      const normalizedNick = (u.nickname || '').trim().toLowerCase();
+      if (normalizedId === 'солька' || normalizedNick === 'солька') continue;
+
       const isMe =
-        st.profileId.toLowerCase() === currentUser.nickname.toLowerCase();
+        normalizedId === currentUser.nickname.trim().toLowerCase() ||
+        normalizedNick === currentUser.nickname.trim().toLowerCase();
 
       const streak = Math.max(0, isMe ? currentUser.streak : u.streak ?? 0);
       const xp = Math.max(0, isMe ? currentUser.xp : u.xp ?? 0);
