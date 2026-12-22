@@ -1507,7 +1507,28 @@ export function applyCloudProfilePayload(payload: {
       // ignore storage errors
     }
   }
+  const cloudGifts = Array.isArray(payload.gifts) ? payload.gifts : [];
+  const userGifts = Array.isArray(normalized.gifts) ? normalized.gifts : [];
+  const localByOwner = loadUserGifts(giftOwnerKey);
+  const localByKey = loadUserGifts(key);
 
+  const mergedGiftsMap = new Map<string, OwnedGiftRecord>();
+  for (const item of [...cloudGifts, ...userGifts, ...localByOwner, ...localByKey]) {
+    if (item && item.uid) {
+      mergedGiftsMap.set(item.uid, item);
+    }
+  }
+  const mergedGifts = Array.from(mergedGiftsMap.values());
+
+  if (mergedGifts.length > 0) {
+    saveUserGifts(giftOwnerKey, mergedGifts);
+    if (key !== giftOwnerKey) {
+      saveUserGifts(key, mergedGifts);
+    }
+    normalized.gifts = mergedGifts;
+    users[key] = normalized;
+    writeUsersMap(users);
+  }
   return normalized;
 }
 export function buyShopGift(
