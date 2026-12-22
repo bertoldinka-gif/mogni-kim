@@ -578,6 +578,15 @@ export interface UserProfile {
   lastActiveDate: string;
   createdAt: string;
   antiBugShields?: number;
+    claimedStreakMilestones?: number[];
+  pendingStreakReward?: {
+    milestone: 7 | 14 | 21 | 30;
+    xp: number;
+    shields: number;
+    title: string;
+    subtitle: string;
+    giftId?: string;
+  } | null;
 }
 
 export type ActiveNavSection =
