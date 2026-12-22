@@ -16,6 +16,7 @@ import {
   LayoutDashboard,
   LogOut,
   Send,
+  Trophy,
   Upload,
   Zap,
   X,
@@ -380,6 +381,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
           >
             <Send className="w-4 h-4 shrink-0 text-sky-400" />
             <span>Справочник</span>
+          </button>
+          {/* Mentor Rule Chat (Справочник) */}
+          <button
+            type="button"
+            onClick={() => handleNav('rules_chat')}
+            className={navItemClass(activeSection === 'rules_chat')}
+          >
+            <Send className="w-4 h-4 shrink-0 text-sky-400" />
+            <span>Справочник</span>
+          </button>
+
+          {/* Student Leaderboard (Рейтинг) */}
+          <button
+            type="button"
+            onClick={() => handleNav('leaderboard')}
+            className={navItemClass(activeSection === 'leaderboard')}
+          >
+            <Trophy className="w-4 h-4 shrink-0 text-amber-400" />
+            <span>Рейтинг</span>
           </button>
 
           {showMockTest && (
