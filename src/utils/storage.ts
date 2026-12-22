@@ -101,6 +101,11 @@ function normalizeUser(u: UserProfile): UserProfile {
       : [],
     savedEssays: Array.isArray(u.savedEssays) ? u.savedEssays : [],
     duelsWon: Math.max(0, u.duelsWon ?? 0),
+       savedEssays: Array.isArray(u.savedEssays) ? u.savedEssays : [],
+    duelsWon: Math.max(0, u.duelsWon ?? 0),
+    claimedStreakMilestones: Array.isArray(u.claimedStreakMilestones)
+      ? u.claimedStreakMilestones
+      : [],
   };
 }
 
@@ -249,6 +254,175 @@ function mergeActiveDay(activeDays: string[] | undefined, today: string): string
   return [...list, today].slice(-30);
 }
 
+function applyStreakMilestoneReward(
+  user: UserProfile,
+  nextStreak: number
+): UserProfile {
+  const milestones = Array.of<7 | 14 | 21 | 30>(7, 14, 21, 30);
+  if (!milestones.includes(nextStreak as 7 | 14 | 21 | 30)) {
+    return user;
+  }
+
+  const milestone = nextStreak as 7 | 14 | 21 | 30;
+  const claimed = Array.isArray(user.claimedStreakMilestones)
+    ? user.claimedStreakMilestones
+    : [];
+  if (claimed.includes(milestone)) {
+    return user;
+  }
+
+  const activeMentor = MENTORS.find((m) => m.id === user.activeMentorId);
+  const nextClaimed = [...claimed, milestone];
+
+  if (milestone === 7) {
+    const specialTitle = 'Хранитель Стрика';
+    const nextTitles = Array.from(
+      new Set([...(user.unlockedTitles ?? []), specialTitle])
+    );
+    return {
+      ...user,
+      xp: (user.xp ?? 0) + 350,
+      antiBugShields: (user.antiBugShields ?? 0) + 1,
+      unlockedTitles: nextTitles,
+      activeTitle: specialTitle,
+      claimedStreakMilestones: nextClaimed,
+      pendingStreakReward: {
+        milestone: 7,
+        xp: 350,
+        shields: 1,
+        title: 'Неделя без пропусков (7 дней)!',
+        subtitle: `Открыт особый статус «${specialTitle}»`,
+      },
+    };
+  }
+
+  if (milestone === 14) {
+    const availableGifts = GIFT_CATALOG.filter((g) => !g.limited);
+    const pool = availableGifts.length > 0 ? availableGifts : GIFT_CATALOG;
+    const pickedGift = pool[Math.floor(Math.random() * pool.length)];
+    const existingGifts = loadUserGifts(user);
+    const signature =
+      getMentorSignatureForGift(pickedGift, activeMentor) ||
+      'Награда за 14 дней непрерывной подготовки на платформе «могни КИМ»!';
+
+    const newGift: OwnedGiftRecord = {
+      uid: `streak14_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      giftId: pickedGift.id,
+      purchasedAt: new Date().toISOString(),
+      serialNumber: existingGifts.length + 1,
+      mentorId: activeMentor?.id ?? null,
+      mentorSignature: signature,
+    };
+    const nextGifts = [...existingGifts, newGift];
+    saveUserGifts(user, nextGifts);
+
+    return {
+      ...user,
+      xp: (user.xp ?? 0) + 600,
+      antiBugShields: (user.antiBugShields ?? 0) + 2,
+      gifts: nextGifts,
+      claimedStreakMilestones: nextClaimed,
+      pendingStreakReward: {
+        milestone: 14,
+        xp: 600,
+        shields: 2,
+        title: 'Две недели подряд (14 дней)!',
+        subtitle: `Подарок «${pickedGift.name}» с автографом наставника добавлен в коллекцию`,
+        giftId: pickedGift.id,
+      },
+    };
+  }
+
+  if (milestone === 21) {
+    const unlockedMentors = user.unlockedMentors ?? [];
+    const lockedMentors = MENTORS.filter(
+      (m) => !unlockedMentors.includes(m.id)
+    );
+    const pickedMentor =
+      lockedMentors.length > 0
+        ? lockedMentors[Math.floor(Math.random() * lockedMentors.length)]
+        : null;
+
+    const nextMentors = pickedMentor
+      ? [...unlockedMentors, pickedMentor.id]
+      : unlockedMentors;
+
+    const unlockedThemes = user.unlockedThemes ?? [DEFAULT_THEME_ID];
+    const lockedThemes = UI_THEMES.filter(
+      (t) => !unlockedThemes.includes(t.id)
+    );
+    const pickedTheme =
+      !pickedMentor && lockedThemes.length > 0 ? lockedThemes[0] : null;
+    const nextThemes = pickedTheme
+      ? [...unlockedThemes, pickedTheme.id]
+      : unlockedThemes;
+
+    const bonusDesc = pickedMentor
+      ? `Открыт новый наставник: ${pickedMentor.name}`
+      : pickedTheme
+      ? `Открыта новая тема оформления: «${pickedTheme.name}»`
+      : 'Все наставники и темы уже открыты — начислен двойной бонус!';
+
+    return {
+      ...user,
+      xp: (user.xp ?? 0) + 1000,
+      antiBugShields: (user.antiBugShields ?? 0) + 2,
+      unlockedMentors: nextMentors,
+      unlockedThemes: nextThemes,
+      claimedStreakMilestones: nextClaimed,
+      pendingStreakReward: {
+        milestone: 21,
+        xp: 1000,
+        shields: 2,
+        title: 'Три недели подряд (21 день)!',
+        subtitle: bonusDesc,
+      },
+    };
+  }
+
+  // milestone === 30
+  const legendTitle = 'Повелитель КИМ';
+  const nextTitles = Array.from(
+    new Set([...(user.unlockedTitles ?? []), legendTitle])
+  );
+  const existingGifts = loadUserGifts(user);
+  const topGift =
+    GIFT_CATALOG.find((g) => g.id === 'crystal-100') ??
+    GIFT_CATALOG[GIFT_CATALOG.length - 1] ??
+    GIFT_CATALOG[0];
+
+  const monthArtifact: OwnedGiftRecord = {
+    uid: `streak30_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    giftId: topGift.id,
+    purchasedAt: new Date().toISOString(),
+    serialNumber: existingGifts.length + 1,
+    mentorId: activeMentor?.id ?? null,
+    mentorSignature:
+      getMentorSignatureForGift(topGift, activeMentor) ||
+      'Легендарный артефакт за 30 дней непрерывной подготовки!',
+  };
+  const nextGifts = [...existingGifts, monthArtifact];
+  saveUserGifts(user, nextGifts);
+
+  return {
+    ...user,
+    xp: (user.xp ?? 0) + 2000,
+    antiBugShields: (user.antiBugShields ?? 0) + 3,
+    unlockedTitles: nextTitles,
+    activeTitle: legendTitle,
+    gifts: nextGifts,
+    claimedStreakMilestones: nextClaimed,
+    pendingStreakReward: {
+      milestone: 30,
+      xp: 2000,
+      shields: 3,
+      title: 'Месяц без единого пропуска (30 дней)!',
+      subtitle: `Легендарный статус «${legendTitle}» + артефакт «${topGift.name}» в коллекции`,
+      giftId: topGift.id,
+    },
+  };
+}
+
 function touchDailyStreak(user: UserProfile, today: string): UserProfile {
   const nextDays = mergeActiveDay(user.activeDays, today);
   if (user.lastActiveDate === today) {
@@ -258,12 +432,13 @@ function touchDailyStreak(user: UserProfile, today: string): UserProfile {
   const current = new Date(today);
   const diffDays = Math.round((current.getTime() - last.getTime()) / (1000 * 60 * 60 * 24));
   const nextStreak = diffDays === 1 ? user.streak + 1 : 1;
-  return {
+  const updated: UserProfile = {
     ...user,
     streak: nextStreak,
     activeDays: nextDays,
     lastActiveDate: today,
   };
+  return applyStreakMilestoneReward(updated, nextStreak);
 }
 
 export function logoutUser(): void {
