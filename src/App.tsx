@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Menu, Mail, Play } from 'lucide-react';
+import { Flame, Menu, Mail, Play } from 'lucide-react';
 import {
   ActiveNavSection,
   AttemptGradeLevel,
@@ -35,7 +35,7 @@ import {
 import { getMentorById } from './data/petsData';
 import { DEFAULT_THEME_ID } from './data/themesData';
 import { getTextClozePlainPreview } from './data/textClozeData';
-import { formatAttemptAnswers } from './utils/attemptFormatting';
+import { formatAttemptAnswers, updateUserProfile } from './utils/attemptFormatting';
 import {
   HINT_COST,
   appendAttemptHistory,
@@ -90,6 +90,7 @@ import { TeacherDashboard } from './components/TeacherDashboard';
 import { BirthdayRockModal } from './components/BirthdayRockModal';
 import { BugBountyModal } from './components/BugBountyModal';
 import { NewYearGarland } from './components/NewYearGarland';
+import { GiftArtwork } from './components/GiftArtwork';
 import { HeaderTaskSearch } from './components/HeaderTaskSearch';
 import { applyCloudProfilePayload } from './utils/storage';
 import {
@@ -1187,7 +1188,64 @@ export default function App() {
       }`}
     >
       <NewYearGarland visible={activeTheme === 'winter_gala'} />
+      <NewYearGarland visible={activeTheme === 'winter_gala'} />
 
+      {user.pendingStreakReward && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md rounded-2xl bg-gradient-to-br from-amber-950/95 via-[#111827] to-violet-950/95 border border-amber-400/60 p-6 text-center shadow-2xl space-y-4">
+            <div className="flex justify-center">
+              {user.pendingStreakReward.giftId ? (
+                <div className="w-20 h-20 rounded-2xl bg-[#080B14]/90 border border-amber-400/50 flex items-center justify-center shadow-[0_0_25px_rgba(245,158,11,0.35)]">
+                  <GiftArtwork
+                    giftId={user.pendingStreakReward.giftId}
+                    className="w-12 h-12"
+                  />
+                </div>
+              ) : (
+                <div className="w-20 h-20 rounded-2xl bg-amber-500/15 border border-amber-400/50 flex items-center justify-center shadow-[0_0_25px_rgba(245,158,11,0.3)]">
+                  <Flame className="w-10 h-10 text-amber-400" />
+                </div>
+              )}
+            </div>
+
+            <div className="inline-block px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-xs font-bold text-amber-200 uppercase tracking-wider">
+              Серия {user.pendingStreakReward.milestone} дней подряд!
+            </div>
+
+            <h3 className="font-display text-xl font-bold text-white">
+              {user.pendingStreakReward.title}
+            </h3>
+
+            <p className="text-sm text-amber-100/90 leading-relaxed">
+              {user.pendingStreakReward.subtitle}
+            </p>
+
+            <div className="flex items-center justify-center gap-3 pt-1">
+              <span className="px-3 py-1.5 rounded-xl bg-violet-500/20 border border-violet-400/40 text-xs font-bold text-violet-200">
+                +{user.pendingStreakReward.xp} XP
+              </span>
+              <span className="px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-xs font-bold text-cyan-200">
+                +{user.pendingStreakReward.shields} Щит от ошибок
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                const updated = updateUserProfile({
+                  ...user,
+                  pendingStreakReward: null,
+                });
+                setUser(updated);
+              }}
+              className="w-full mt-2 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-sm shadow-lg transition-all cursor-pointer"
+            >
+              Забрать награду!
+            </button>
+          </div>
+        </div>
+      )}
+      
       <Sidebar
         user={user}
         activeSection={activeSection}
