@@ -88,14 +88,19 @@ export function scheduleCloudSync(
       }
     }
 
-    let gifts = extra?.gifts;
+     let gifts = extra?.gifts;
     if (!gifts) {
       try {
         const byOwner = loadUserGifts(giftOwnerKey);
         const byLower = loadUserGifts(profileId);
-        gifts = byOwner.length > 0 ? byOwner : byLower;
+        const fromUser = Array.isArray(user.gifts) ? user.gifts : [];
+        const merged = new Map<string, OwnedGiftRecord>();
+        for (const item of [...fromUser, ...byOwner, ...byLower]) {
+          if (item && item.uid) merged.set(item.uid, item);
+        }
+        gifts = Array.from(merged.values());
       } catch {
-        gifts = [];
+        gifts = Array.isArray(user.gifts) ? user.gifts : [];
       }
     }
 
