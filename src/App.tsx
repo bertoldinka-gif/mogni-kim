@@ -86,6 +86,7 @@ import { MockExamJournal } from './components/MockExamJournal';
 import { SavedEssaysArchive } from './components/SavedEssaysArchive';
 import { MentorBlitzDuel } from './components/MentorBlitzDuel';
 import { Shop } from './components/Shop';
+import { StudentLeaderboard } from './components/StudentLeaderboard';
 import { MentorRuleChat } from './components/MentorRuleChat';
 import { ActiveSessionConfig, TrainerSession } from './components/TrainerSession';
 import { TeacherDashboard } from './components/TeacherDashboard';
@@ -1453,11 +1454,12 @@ export default function App() {
               onDifficultyChange={setDifficulty}
               onStartModule={handleStartModule}
             />
-          ) : activeSection === 'shop' ? (
-            <Shop user={user} onUserUpdated={setUser} />
-          ) : activeSection === 'rules_chat' ? (
+                    ) : activeSection === 'rules_chat' ? (
             <MentorRuleChat activeMentor={activeMentor} />
+          ) : activeSection === 'leaderboard' ? (
+            <StudentLeaderboard currentUser={user} />
           ) : activeSection === 'history' ? (
+
             <AttemptHistory
               attempts={user.attemptHistory ?? []}
               onReopenAttempt={handleReopenAttempt}
