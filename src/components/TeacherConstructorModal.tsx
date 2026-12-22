@@ -128,16 +128,19 @@ export const TeacherConstructorModal: React.FC<TeacherConstructorModalProps> = (
       const [linePart, inlineRule] = rawLine.split('|').map((s) => s.trim());
       if (!linePart) return;
 
-      const match = linePart.match(/([^\s,.;:!?]*)\[([а-яА-ЯёЁ])\]([^\s,.;:!?]*)/);
+           const match = linePart.match(/([^\s,.;:!?]*)\[([а-яА-ЯёЁ\-])\]([^\s,.;:!?]*)/);
       if (!match) return;
       const before = match[1];
       const expectedLetter = match[2].toLowerCase();
       const after = match[3];
       const maskedWord = `${before}..${after}`;
-      const fullWord = `${before}${expectedLetter}${after}`;
+      const fullWord =
+        expectedLetter === '-'
+          ? `${before}${after}`
+          : `${before}${expectedLetter}${after}`;
       const sentence = linePart.replace(match[0], maskedWord);
 
-      const pairMap: Record<string, string[]> = {
+            const pairMap: Record<string, string[]> = {
         а: ['а', 'о'],
         о: ['о', 'а'],
         е: ['е', 'и'],
@@ -146,6 +149,9 @@ export const TeacherConstructorModal: React.FC<TeacherConstructorModalProps> = (
         ы: ['ы', 'и'],
         у: ['у', 'ю'],
         ю: ['ю', 'у'],
+        '-': ['-', 'ъ'],
+        ъ: ['ъ', 'ь', '-'],
+        ь: ['ь', 'ъ', '-'],
       };
       const options =
         pairMap[expectedLetter] || [expectedLetter, expectedLetter === 'о' ? 'а' : 'о'];
