@@ -35,7 +35,7 @@ import {
 import { getMentorById } from './data/petsData';
 import { DEFAULT_THEME_ID } from './data/themesData';
 import { getTextClozePlainPreview } from './data/textClozeData';
-import { formatAttemptAnswers, updateUserProfile } from './utils/attemptFormatting';
+import { formatAttemptAnswers } from './utils/attemptFormatting';
 import {
   HINT_COST,
   appendAttemptHistory,
@@ -63,10 +63,12 @@ import {
   saveEssayDraft,
   saveEssayToArchive,
   setDyslexiaMode as persistDyslexiaMode,
-  updateDailyChallengeOnAnswer,
+    updateDailyChallengeOnAnswer,
   updateDailyChallengeOnMistakeLearned,
   updateUserGrade,
+  updateUserProfile,
 } from './utils/storage';
+
 import {
   clearDraft,
   loadDraft,
