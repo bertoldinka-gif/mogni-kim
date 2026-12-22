@@ -442,7 +442,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     </aside>
   );
 
-  return (
+    return (
     <>
       {/* Desktop Fixed Sidebar */}
       <div className="hidden lg:block fixed inset-y-0 left-0 z-30 w-64">
@@ -460,26 +460,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="relative z-10 h-full">{sidebarContent}</div>
         </div>
       )}
-                <div className="flex items-center justify-end gap-2.5 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => setShowRestoreModal(false)}
-                    className="px-4 py-2 rounded-lg bg-slate-800/80 hover:bg-slate-800 text-xs font-medium text-slate-300 cursor-pointer"
-                  >
-                    Отмена
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-4 py-2 rounded-lg bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 hover:from-violet-500 hover:to-blue-500 text-xs font-medium text-white shadow-lg shadow-indigo-500/25 cursor-pointer"
-                  >
-                    Восстановить
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>,
-          document.body
-        )}
     </>
   );
 };
