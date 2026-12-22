@@ -3,9 +3,7 @@ import { createPortal } from 'react-dom';
 import {
   BookOpen,
   BookmarkX,
-  Check,
   ClipboardCheck,
-  Copy,
   Crown,
   Eye,
   FileText,
@@ -17,7 +15,6 @@ import {
   LogOut,
   Send,
   Trophy,
-  Upload,
   Zap,
   X,
 } from 'lucide-react';
@@ -29,10 +26,6 @@ import {
   SprintModule,
   UserProfile,
 } from '../types/platform';
-import {
-  exportProfileBackupCode,
-  importProfileBackupCode,
-} from '../utils/storage';
 import { AnimatedXpValue, FloatingXpBadge, useXpDeltaToast } from './AnimatedXpCounter';
 import { LogoMark } from './LogoMark';
 import { MentorAvatar } from './MentorAvatar';
@@ -82,49 +75,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
       : [DEFAULT_TITLE];
   const activeTitle = user.activeTitle || DEFAULT_TITLE;
   const xpToast = useXpDeltaToast(user.xp);
-  const [copiedCode, setCopiedCode] = useState(false);
-  const [showRestoreModal, setShowRestoreModal] = useState(false);
-  const [restoreInput, setRestoreInput] = useState('');
-  const [restoreError, setRestoreError] = useState<string | null>(null);
-
-  const handleCopyBackupCode = async () => {
-    const code = exportProfileBackupCode(user);
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopiedCode(true);
-      window.setTimeout(() => setCopiedCode(false), 2500);
-    } catch {
-      const textarea = document.createElement('textarea');
-      textarea.value = code;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        setCopiedCode(true);
-        window.setTimeout(() => setCopiedCode(false), 2500);
-      } finally {
-        document.body.removeChild(textarea);
-      }
-    }
-  };
-
-  const handleRestoreSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setRestoreError(null);
-    const result = importProfileBackupCode(restoreInput);
-    if (result.error) {
-      setRestoreError(result.error);
-      return;
-    }
-    if (result.user) {
-      setRestoreInput('');
-      setShowRestoreModal(false);
-      onCloseMobile();
-      onProfileRestored(result.user);
-    }
-  };
 
   const handleNav = (section: ActiveNavSection) => {
     onSelectSection(section);
@@ -480,47 +430,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </span>
         </button>
 
-        <div className="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800/80 space-y-1.5">
-          <div className="text-[10px] uppercase tracking-wider font-semibold text-slate-400">
-            Перенос прогресса
-          </div>
-          <div className="grid grid-cols-1 gap-1.5">
-            <button
-              type="button"
-              onClick={handleCopyBackupCode}
-              className={`w-full flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-medium transition-colors cursor-pointer ${
-                copiedCode
-                  ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                  : 'bg-[#080B14]/80 border-slate-800 hover:border-violet-500/50 text-slate-300 hover:text-white'
-              }`}
-            >
-              {copiedCode ? (
-                <>
-                  <Check className="w-3.5 h-3.5 shrink-0" />
-                  <span>Код скопирован!</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3.5 h-3.5 shrink-0 text-violet-400" />
-                  <span>Скопировать код профиля</span>
-                </>
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setRestoreError(null);
-                setRestoreInput('');
-                setShowRestoreModal(true);
-              }}
-              className="w-full flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#080B14]/80 border border-slate-800 hover:border-cyan-500/50 text-[11px] font-medium text-slate-300 hover:text-white transition-colors cursor-pointer"
-            >
-              <Upload className="w-3.5 h-3.5 shrink-0 text-cyan-400" />
-              <span>Восстановить профиль</span>
-            </button>
-          </div>
-        </div>
-
         <button
           type="button"
           onClick={onLogout}
@@ -551,54 +460,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="relative z-10 h-full">{sidebarContent}</div>
         </div>
       )}
-
-      {/* Restore Profile Modal via Portal */}
-      {showRestoreModal &&
-        createPortal(
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="restore-profile-title"
-          >
-            <div className="w-full max-w-md p-6 rounded-2xl bg-[#0B0F1D] border border-slate-800 shadow-2xl space-y-4">
-              <div className="flex items-center justify-between gap-3">
-                <h3
-                  id="restore-profile-title"
-                  className="font-display text-lg font-bold text-white"
-                >
-                  Восстановить профиль
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setShowRestoreModal(false)}
-                  aria-label="Закрыть окно"
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Вставьте резервный Base64-код профиля. Все XP, наставники, титулы, ошибки и
-                прогресс заданий будут перенесены на это устройство.
-              </p>
-
-              <form onSubmit={handleRestoreSubmit} className="space-y-3">
-                <textarea
-                  rows={4}
-                  value={restoreInput}
-                  onChange={(e) => setRestoreInput(e.target.value)}
-                  placeholder="Вставьте код профиля..."
-                  className="w-full bg-[#080B14] border border-slate-700 rounded-xl p-3 text-xs font-mono-num text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-violet-500"
-                />
-
-                {restoreError && (
-                  <div className="px-3 py-2 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">
-                    {restoreError}
-                  </div>
-                )}
-
                 <div className="flex items-center justify-end gap-2.5 pt-1">
                   <button
                     type="button"
