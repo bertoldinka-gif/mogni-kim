@@ -277,12 +277,14 @@ export function generateGiftLegend(
 }
 
 function getStorageKey(userId: string): string {
-  return `mogni_user_gifts_${userId}`;
+  return `mogni_user_gifts_${userId.trim().toLowerCase()}`;
 }
 
 export function loadUserGifts(userId: string): OwnedGiftRecord[] {
   try {
-    const raw = localStorage.getItem(getStorageKey(userId));
+    const lowerRaw = localStorage.getItem(getStorageKey(userId));
+    const exactRaw = localStorage.getItem(`mogni_user_gifts_${userId}`);
+    const raw = lowerRaw || exactRaw;
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
@@ -293,7 +295,9 @@ export function loadUserGifts(userId: string): OwnedGiftRecord[] {
 
 export function saveUserGifts(userId: string, gifts: OwnedGiftRecord[]): void {
   try {
-    localStorage.setItem(getStorageKey(userId), JSON.stringify(gifts));
+    const json = JSON.stringify(gifts);
+    localStorage.setItem(getStorageKey(userId), json);
+    localStorage.setItem(`mogni_user_gifts_${userId}`, json);
   } catch {
     // ignore quota errors
   }
