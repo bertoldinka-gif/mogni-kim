@@ -168,45 +168,6 @@ function normalizeUser(u: UserProfile): UserProfile {
       ? u.activeTheme
       : DEFAULT_THEME_ID;
 
-  return ensureZlataRestoredGifts({
-    ...u,
-    xp: Math.max(0, u.xp ?? 0),
-    antiBugShields: Math.max(0, u.antiBugShields ?? 0),
-    activeDays: u.activeDays ?? (u.lastActiveDate ? [u.lastActiveDate] : []),
-    unlockedMentors: u.unlockedMentors ?? [],
-    activeMentorId: u.activeMentorId ?? null,
-    unlockedTitles:
-      u.unlockedTitles && u.unlockedTitles.length > 0
-        ? u.unlockedTitles
-        : [DEFAULT_TITLE],
-    activeTitle: u.activeTitle || DEFAULT_TITLE,
-    unlockedThemes,
-    activeTheme,
-    solvedQuestionIds: Array.isArray(u.solvedQuestionIds)
-      ? Array.from(new Set(u.solvedQuestionIds))
-      : [],
-    attemptHistory: Array.isArray(u.attemptHistory)
-      ? u.attemptHistory.slice(0, MAX_ATTEMPT_HISTORY)
-      : [],
-    mockExamHistory: Array.isArray(u.mockExamHistory)
-      ? u.mockExamHistory.slice(0, MAX_MOCK_EXAM_HISTORY)
-      : [],
-    savedEssays: Array.isArray(u.savedEssays) ? u.savedEssays : [],
-    duelsWon: Math.max(0, u.duelsWon ?? 0),
-    claimedStreakMilestones: Array.isArray(u.claimedStreakMilestones)
-      ? u.claimedStreakMilestones
-      : [],
-  });
-}
-
-function normalizeUser(u: UserProfile): UserProfile {
-  const rawThemes = Array.isArray(u.unlockedThemes) ? u.unlockedThemes : [];
-  const unlockedThemes = Array.from(new Set([DEFAULT_THEME_ID, ...rawThemes]));
-  const activeTheme =
-    u.activeTheme && unlockedThemes.includes(u.activeTheme)
-      ? u.activeTheme
-      : DEFAULT_THEME_ID;
-
   return {
     ...u,
     xp: Math.max(0, u.xp ?? 0),
