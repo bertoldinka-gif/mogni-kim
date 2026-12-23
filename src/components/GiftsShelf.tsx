@@ -204,16 +204,20 @@ export const GiftsShelf: React.FC<GiftsShelfProps> = ({
                     : 'bg-slate-900 border-slate-700/90 shadow-2xl')
                 }
               >
-                <button
+                                <button
                   type="button"
                   onClick={() => setSelectedUid(null)}
-                  className="absolute top-4 right-4 p-1.5 rounded-lg bg-black/30 hover:bg-black/50 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                  className={`absolute top-4 right-4 p-1.5 rounded-lg transition-colors cursor-pointer ${
+                    selectedRarity?.id === 'white'
+                      ? 'bg-slate-900/10 hover:bg-slate-900/20 text-slate-700 hover:text-slate-950'
+                      : 'bg-black/30 hover:bg-black/50 text-slate-300 hover:text-white'
+                  }`}
                 >
                   <X className="w-4 h-4" />
                 </button>
 
                 <div className="flex flex-col items-center text-center space-y-2 pt-1">
-                                   <motion.div
+                  <motion.div
                     animate={
                       isUpgrading
                         ? { rotate: [0, -12, 12, -10, 10, 0], scale: [1, 1.18, 0.95, 1.15, 1] }
@@ -230,8 +234,14 @@ export const GiftsShelf: React.FC<GiftsShelfProps> = ({
                   </motion.div>
 
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1 font-mono-num text-xs px-2.5 py-0.5 rounded-full bg-black/40 border border-white/15 text-slate-200">
-                      <Hash className="w-3 h-3 text-amber-400" />
+                    <span
+                      className={`inline-flex items-center gap-1 font-mono-num text-xs px-2.5 py-0.5 rounded-full border ${
+                        selectedRarity?.id === 'white'
+                          ? 'bg-slate-900/10 border-slate-300 text-slate-800 font-semibold'
+                          : 'bg-black/40 border-white/15 text-slate-200'
+                      }`}
+                    >
+                      <Hash className="w-3 h-3 text-amber-500" />
                       Экземпляр #{selectedRecord.serialNumber}
                     </span>
                     {selectedRarity && (
@@ -247,10 +257,22 @@ export const GiftsShelf: React.FC<GiftsShelfProps> = ({
                     )}
                   </div>
 
-                  <h4 className="font-display text-xl font-bold text-white">
+                  <h4
+                    className={`font-display text-xl font-bold ${
+                      selectedRarity?.id === 'white'
+                        ? 'text-slate-900'
+                        : 'text-white'
+                    }`}
+                  >
                     {selectedMeta.name}
                   </h4>
-                  <p className="text-xs text-slate-300 leading-relaxed">
+                  <p
+                    className={`text-xs leading-relaxed ${
+                      selectedRarity?.id === 'white'
+                        ? 'text-slate-700'
+                        : 'text-slate-300'
+                    }`}
+                  >
                     {selectedMeta.description}
                   </p>
                 </div>
@@ -279,9 +301,15 @@ export const GiftsShelf: React.FC<GiftsShelfProps> = ({
                   </div>
                 </div>
 
-                {/* Upgraded Legend or Upgrade CTA */}
+                              {/* Upgraded Legend or Upgrade CTA */}
                 {selectedRecord.upgraded ? (
-                  <div className="rounded-xl bg-black/50 border border-amber-400/35 p-4 space-y-2">
+                  <div
+                    className={`rounded-xl border p-4 space-y-2 ${
+                      selectedRarity?.id === 'white'
+                        ? 'bg-slate-900/90 border-slate-300 shadow-sm'
+                        : 'bg-black/50 border-amber-400/35'
+                    }`}
+                  >
                     <div className="flex items-center gap-1.5 text-xs font-bold text-amber-300">
                       <Sparkles className="w-4 h-4" />
                       <span>Коллекционная легенда артефакта</span>
@@ -320,9 +348,16 @@ export const GiftsShelf: React.FC<GiftsShelfProps> = ({
                     </div>
                   )
                 )}
-                       {/* Кнопка продажи подарка */}
+
+                {/* Кнопка продажи подарка */}
                 {onSellGift && selectedRecord.giftId !== 'hacker-mask-priceless' && (
-                  <div className="pt-2 border-t border-white/10">
+                  <div
+                    className={`pt-2 border-t ${
+                      selectedRarity?.id === 'white'
+                        ? 'border-slate-300'
+                        : 'border-white/10'
+                    }`}
+                  >
                     <button
                       type="button"
                       disabled={isUpgrading}
@@ -330,7 +365,7 @@ export const GiftsShelf: React.FC<GiftsShelfProps> = ({
                       className={`w-full py-2.5 px-4 rounded-xl border text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                         confirmSell
                           ? 'bg-rose-600/90 border-rose-400 text-white shadow-lg shadow-rose-950/50'
-                          : 'bg-slate-950/70 hover:bg-rose-950/40 border-slate-700/80 hover:border-rose-500/40 text-slate-300 hover:text-rose-200'
+                          : 'bg-slate-950/85 hover:bg-rose-950/80 border-slate-700/80 hover:border-rose-500/40 text-slate-200 hover:text-rose-200'
                       }`}
                     >
                       <Coins className="w-3.5 h-3.5 text-amber-400" />
@@ -349,7 +384,11 @@ export const GiftsShelf: React.FC<GiftsShelfProps> = ({
                     setConfirmSell(false);
                     setSelectedUid(null);
                   }}
-                  className="w-full text-center text-xs text-slate-400 hover:text-white underline cursor-pointer"
+                  className={`w-full text-center text-xs underline cursor-pointer ${
+                    selectedRarity?.id === 'white'
+                      ? 'text-slate-600 hover:text-slate-950 font-medium'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
                 >
                   Закрыть
                 </button>
@@ -362,4 +401,5 @@ export const GiftsShelf: React.FC<GiftsShelfProps> = ({
     </div>
   );
 };
+
 
