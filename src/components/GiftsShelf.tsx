@@ -132,6 +132,8 @@ export const GiftsShelf: React.FC<GiftsShelfProps> = ({
               ? GIFT_UPGRADE_RARITIES.find((r) => r.id === item.upgraded?.rarityId)
               : null;
 
+                       const isLightCard = rarity?.id === 'white';
+
             return (
               <button
                 key={item.uid}
@@ -146,17 +148,27 @@ export const GiftsShelf: React.FC<GiftsShelfProps> = ({
                     : 'bg-[#080B14]/80 border-slate-800 hover:border-violet-500/50 hover:bg-slate-900'
                 }`}
               >
-                <span className="font-mono-num text-[10px] text-slate-400 self-end">
+                <span
+                  className={`font-mono-num text-[10px] self-end ${
+                    isLightCard ? 'text-slate-600 font-semibold' : 'text-slate-400'
+                  }`}
+                >
                   #{item.serialNumber}
                 </span>
-                                                <div className="group-hover:scale-110 transition-transform flex items-center justify-center">
+                <div className="group-hover:scale-110 transition-transform flex items-center justify-center">
                   <GiftArtwork
                     giftId={meta.id}
                     fallbackEmoji={meta.emoji}
                     className="w-11 h-11 sm:w-12 sm:h-12"
                   />
                 </div>
-                <span className="text-[11px] font-medium text-slate-200 line-clamp-1 w-full">
+                <span
+                  className={`text-[11px] line-clamp-1 w-full ${
+                    isLightCard
+                      ? 'font-bold text-slate-900'
+                      : 'font-medium text-slate-200'
+                  }`}
+                >
                   {meta.name}
                 </span>
                 {rarity && (
