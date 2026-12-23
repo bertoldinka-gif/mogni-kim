@@ -20,6 +20,7 @@ import {
   listStudentsFromCloud,
 } from '../utils/cloudSync';
 import { MentorAvatar } from './MentorAvatar';
+import { ensureRestoredStudentGifts } from '../utils/storage';
 
 interface StudentLeaderboardProps {
   currentUser: UserProfile;
@@ -87,6 +88,13 @@ export const StudentLeaderboard: React.FC<StudentLeaderboardProps> = ({
        for (const st of students) {
       const u = st.payload?.user;
       if (!u) continue;
+const enrichedUser = ensureRestoredStudentGifts({
+  ...u,
+  nickname: u.nickname || st.displayName || st.profileId,
+  gifts: Array.isArray(st.payload?.gifts) && st.payload.gifts.length > 0
+    ? st.payload.gifts
+    : u.gifts,
+});
 
       const normalizedId = (st.profileId || '').trim().toLowerCase();
       const normalizedNick = (u.nickname || '').trim().toLowerCase();
@@ -103,9 +111,9 @@ export const StudentLeaderboard: React.FC<StudentLeaderboardProps> = ({
         isMe ? currentUser.totalCorrect : u.totalCorrect ?? 0
       );
 
-      const rawGifts = isMe
-        ? currentUser.gifts ?? st.payload?.gifts ?? []
-        : st.payload?.gifts ?? u.gifts ?? [];
+            const rawGifts = isMe
+        ? currentUser.gifts ?? enrichedUser.gifts ?? []
+        : enrichedUser.gifts ?? [];
       const giftsArray = Array.isArray(rawGifts) ? rawGifts : [];
       const giftsValue = calculateGiftsValue(giftsArray);
 
