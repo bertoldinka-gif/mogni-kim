@@ -42,6 +42,8 @@ export const BugBountyModal: React.FC<BugBountyModalProps> = ({
   const [isOpen, setIsOpen] = useState(false);
   const [claimed, setClaimed] = useState(false);
 
+    const ownerKey = user.id || user.nickname;
+
   useEffect(() => {
     if (isPreview) {
       setIsOpen(true);
@@ -50,28 +52,39 @@ export const BugBountyModal: React.FC<BugBountyModalProps> = ({
     if (targetCount <= 0) return;
 
     try {
-      const existingGifts = loadUserGifts(user.id);
-      const ownedMasksCount = existingGifts.filter((g) => g.giftId === GIFT_ID).length;
+      const fromUser = Array.isArray(user.gifts) ? user.gifts : [];
+      const fromStorage = loadUserGifts(ownerKey);
+      const merged = Array.from(
+        new Map<string, OwnedGiftRecord>(
+          [...fromUser, ...fromStorage].map((g) => [g.uid, g])
+        ).values()
+      );
+      const ownedMasksCount = merged.filter((g) => g.giftId === GIFT_ID).length;
       const storageKey = `mogni_bug_bounty_wave_${targetCount}_${normalizedNick}`;
       const waveClaimed = localStorage.getItem(storageKey) === '1';
 
-      // Открываем окно, если у ученика масок меньше, чем указано в HACKER_REWARDS
       if (!waveClaimed && ownedMasksCount < targetCount) {
         setIsOpen(true);
       }
     } catch {
       setIsOpen(true);
     }
-  }, [isPreview, targetCount, normalizedNick, user.id]);
+  }, [isPreview, targetCount, normalizedNick, ownerKey, user.gifts]);
 
   if (!isOpen) return null;
 
   const handleClaim = () => {
     if (claimed) return;
 
-    // 1. Кладём новую бесценную Маску Белого Хакера на полку подарков (если лимит ещё не достигнут)
-    const currentGifts = loadUserGifts(user.id);
+    const fromUser = Array.isArray(user.gifts) ? user.gifts : [];
+    const fromStorage = loadUserGifts(ownerKey);
+    const currentGifts = Array.from(
+      new Map<string, OwnedGiftRecord>(
+        [...fromUser, ...fromStorage].map((g) => [g.uid, g])
+      ).values()
+    );
     const ownedMasksCount = currentGifts.filter((g) => g.giftId === GIFT_ID).length;
+    let nextGifts = currentGifts;
 
     if (isPreview || ownedMasksCount < targetCount) {
       const nextSerial = ownedMasksCount + 1;
@@ -86,10 +99,10 @@ export const BugBountyModal: React.FC<BugBountyModalProps> = ({
             ? `Повторная награда (#${nextSerial}) от создателя платформы «могни КИМ» за неоценимый вклад в развитие сайта!`
             : 'Личная награда от создателя платформы «могни КИМ» за помощь в улучшении сайта и внимательность к деталям.',
       };
-      saveUserGifts(user.id, [maskGift, ...currentGifts]);
+      nextGifts = [maskGift, ...currentGifts];
+      saveUserGifts(ownerKey, nextGifts);
     }
 
-    // 2. Выдаём и сразу надеваем эксклюзивный титул «Белый Хакер КИМ»
     const currentTitles = Array.isArray(user.unlockedTitles)
       ? user.unlockedTitles
       : [];
@@ -97,22 +110,23 @@ export const BugBountyModal: React.FC<BugBountyModalProps> = ({
       ? currentTitles
       : [...currentTitles, HACKER_TITLE];
 
-       const persistedUser = updateUserProfile({
-   ...user,
-   unlockedTitles: nextTitles,
-   activeTitle: HACKER_TITLE,
-   antiBugShields: (user.antiBugShields ?? 0) + 3,
- });
+    const persistedUser = updateUserProfile({
+      ...user,
+      gifts: nextGifts,
+      unlockedTitles: nextTitles,
+      activeTitle: HACKER_TITLE,
+      antiBugShields: (user.antiBugShields ?? 0) + 3,
+    });
 
- try {
-   const storageKey = `mogni_bug_bounty_wave_${targetCount}_${normalizedNick}`;
-   localStorage.setItem(storageKey, '1');
- } catch {
-   // ignore
- }
+    try {
+      const storageKey = `mogni_bug_bounty_wave_${targetCount}_${normalizedNick}`;
+      localStorage.setItem(storageKey, '1');
+    } catch {
+      // ignore
+    }
 
- setClaimed(true);
- onUserUpdated(persistedUser);
+    setClaimed(true);
+    onUserUpdated(persistedUser);
   };
 
   return (
