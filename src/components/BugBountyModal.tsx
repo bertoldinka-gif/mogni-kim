@@ -59,13 +59,13 @@ export const BugBountyModal: React.FC<BugBountyModalProps> = ({
           [...fromUser, ...fromStorage].map((g) => [g.uid, g])
         ).values()
       );
-      const ownedMasksCount = merged.filter((g) => g.giftId === GIFT_ID).length;
-      const storageKey = `mogni_bug_bounty_wave_${targetCount}_${normalizedNick}`;
-      const waveClaimed = localStorage.getItem(storageKey) === '1';
+            const ownedMasksCount = merged.filter((g) => g.giftId === GIFT_ID).length;
 
-      if (!waveClaimed && ownedMasksCount < targetCount) {
+      // Пока у ученика на полке масок меньше, чем указано в HACKER_REWARDS, показываем награду!
+      if (ownedMasksCount < targetCount) {
         setIsOpen(true);
       }
+
     } catch {
       setIsOpen(true);
     }
