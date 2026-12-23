@@ -459,7 +459,7 @@ function applyStreakMilestoneReward(
     const pickedGift = pool[Math.floor(Math.random() * pool.length)];
     const existingGifts = loadUserGifts(user);
     const signature =
-      getMentorSignatureForGift(pickedGift, activeMentor) ||
+      getMentorSignatureForGift(activeMentor?.id, activeMentor?.name) ||
       'Награда за 14 дней непрерывной подготовки на платформе «могни КИМ»!';
 
     const newGift: OwnedGiftRecord = {
@@ -555,7 +555,7 @@ function applyStreakMilestoneReward(
     serialNumber: existingGifts.length + 1,
     mentorId: activeMentor?.id ?? null,
     mentorSignature:
-      getMentorSignatureForGift(topGift, activeMentor) ||
+      getMentorSignatureForGift(activeMentor?.id, activeMentor?.name) ||
       'Легендарный артефакт за 30 дней непрерывной подготовки!',
   };
   const nextGifts = [...existingGifts, monthArtifact];
