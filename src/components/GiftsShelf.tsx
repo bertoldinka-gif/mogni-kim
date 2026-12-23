@@ -216,45 +216,30 @@ export const GiftsShelf: React.FC<GiftsShelfProps> = ({
                   <X className="w-4 h-4" />
                 </button>
 
-                <div className="flex flex-col items-center text-center space-y-2 pt-1">
-                  <motion.div
-                    animate={
-                      isUpgrading
-                        ? { rotate: [0, -12, 12, -10, 10, 0], scale: [1, 1.18, 0.95, 1.15, 1] }
-                        : { rotate: 0, scale: 1 }
-                    }
-                    transition={{ duration: 0.6 }}
-                    className="flex items-center justify-center"
-                  >
-                    <GiftArtwork
-                      giftId={selectedMeta.id}
-                      fallbackEmoji={selectedMeta.emoji}
-                      className="w-24 h-24"
-                    />
-                  </motion.div>
-
-                  <div className="flex items-center gap-2">
+                              <div className="flex items-center gap-2">
                     <span
-                      className={`inline-flex items-center gap-1 font-mono-num text-xs px-2.5 py-0.5 rounded-full border ${
-                        selectedRarity?.id === 'white'
-                          ? 'bg-slate-900/10 border-slate-300 text-slate-800 font-semibold'
-                          : 'bg-black/40 border-white/15 text-slate-200'
-                      }`}
-                    >
-                      <Hash className="w-3 h-3 text-amber-500" />
-                      Экземпляр #{selectedRecord.serialNumber}
-                                       <span
                       className={`inline-flex items-center gap-1 font-mono-num text-xs px-2.5 py-0.5 rounded-full border ${
                         selectedRarity?.id === 'white'
                           ? 'bg-white/90 border-slate-300 text-slate-900 font-semibold shadow-xs'
                           : 'bg-black/40 border-white/15 text-slate-200'
                       }`}
                     >
+                      <Hash className="w-3 h-3 text-amber-500" />
+                      Экземпляр #{selectedRecord.serialNumber}
+                    </span>
+                    {selectedRarity && (
+                      <span
+                        className={
+                          'inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full border ' +
+                          selectedRarity.badgeColor
+                        }
+                      >
                         <Sparkles className="w-3 h-3" />
                         {selectedRarity.name}
                       </span>
                     )}
                   </div>
+
 
                   <h4
                     className={`font-display text-xl font-bold ${
