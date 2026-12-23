@@ -243,14 +243,13 @@ export const GiftsShelf: React.FC<GiftsShelfProps> = ({
                     >
                       <Hash className="w-3 h-3 text-amber-500" />
                       Экземпляр #{selectedRecord.serialNumber}
-                    </span>
-                    {selectedRarity && (
-                      <span
-                        className={
-                          'inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full border ' +
-                          selectedRarity.badgeColor
-                        }
-                      >
+                                       <span
+                      className={`inline-flex items-center gap-1 font-mono-num text-xs px-2.5 py-0.5 rounded-full border ${
+                        selectedRarity?.id === 'white'
+                          ? 'bg-white/90 border-slate-300 text-slate-900 font-semibold shadow-xs'
+                          : 'bg-black/40 border-white/15 text-slate-200'
+                      }`}
+                    >
                         <Sparkles className="w-3 h-3" />
                         {selectedRarity.name}
                       </span>
@@ -277,25 +276,73 @@ export const GiftsShelf: React.FC<GiftsShelfProps> = ({
                   </p>
                 </div>
 
-                {/* Metadata Table */}
-                <div className="rounded-xl bg-black/40 border border-white/10 p-3.5 space-y-2.5 text-xs">
+                               {/* Metadata Table */}
+                <div
+                  className={`rounded-xl border p-3.5 space-y-2.5 text-xs ${
+                    selectedRarity?.id === 'white'
+                      ? 'bg-slate-900/5 border-slate-300/90'
+                      : 'bg-black/40 border-white/10'
+                  }`}
+                >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-slate-400 flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5 text-violet-400" />
+                    <span
+                      className={`flex items-center gap-1.5 ${
+                        selectedRarity?.id === 'white'
+                          ? 'text-slate-600 font-medium'
+                          : 'text-slate-400'
+                      }`}
+                    >
+                      <Calendar
+                        className={`w-3.5 h-3.5 ${
+                          selectedRarity?.id === 'white'
+                            ? 'text-violet-600'
+                            : 'text-violet-400'
+                        }`}
+                      />
                       Дата получения:
                     </span>
-                    <span className="font-mono-num text-slate-200 font-medium">
+                    <span
+                      className={`font-mono-num font-semibold ${
+                        selectedRarity?.id === 'white'
+                          ? 'text-slate-900'
+                          : 'text-slate-200'
+                      }`}
+                    >
                       {selectedRecord.purchasedAt}
                     </span>
                   </div>
 
-                  <div className="pt-2 border-t border-white/10 space-y-1">
-                    <span className="text-slate-400 flex items-center gap-1.5">
-                      <Award className="w-3.5 h-3.5 text-amber-400" />
+                  <div
+                    className={`pt-2 border-t space-y-1 ${
+                      selectedRarity?.id === 'white'
+                        ? 'border-slate-300/80'
+                        : 'border-white/10'
+                    }`}
+                  >
+                    <span
+                      className={`flex items-center gap-1.5 ${
+                        selectedRarity?.id === 'white'
+                          ? 'text-slate-600 font-medium'
+                          : 'text-slate-400'
+                      }`}
+                    >
+                      <Award
+                        className={`w-3.5 h-3.5 ${
+                          selectedRarity?.id === 'white'
+                            ? 'text-amber-600'
+                            : 'text-amber-400'
+                        }`}
+                      />
                       Подпись наставника (
                       {getMentorById(selectedRecord.mentorId)?.name ?? 'Хранитель'}):
                     </span>
-                    <p className="text-slate-200 italic leading-relaxed">
+                    <p
+                      className={`italic leading-relaxed ${
+                        selectedRarity?.id === 'white'
+                          ? 'text-slate-800 font-medium'
+                          : 'text-slate-200'
+                      }`}
+                    >
                       {selectedRecord.mentorSignature}
                     </p>
                   </div>
