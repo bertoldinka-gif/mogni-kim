@@ -1710,8 +1710,9 @@ export function buyShopGift(
     };
   }
 
+  const ownerKey = normalized.id || normalized.nickname;
   const activeMentor = MENTORS.find((m) => m.id === normalized.activeMentorId);
-  const currentGifts = loadUserGifts(normalized.id || normalized.nickname);
+  const currentGifts = loadUserGifts(ownerKey);
   const serialNumber = Math.floor(10 + Math.random() * 890);
   const newRecord: OwnedGiftRecord = {
     uid: `gift-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
@@ -1725,10 +1726,12 @@ export function buyShopGift(
     ),
   };
 
-  saveUserGifts(normalized.id, [newRecord, ...currentGifts]);
+  const nextGifts = [newRecord, ...currentGifts];
+  saveUserGifts(ownerKey, nextGifts);
   const updated = updateUserProfile({
     ...normalized,
     xp: normalized.xp - item.cost,
+    gifts: nextGifts,
   });
   return { user: updated, gift: newRecord };
 }
@@ -1745,7 +1748,8 @@ export function upgradeOwnedGift(
     };
   }
 
-  const currentGifts = loadUserGifts(normalized.id);
+  const ownerKey = normalized.id || normalized.nickname;
+  const currentGifts = loadUserGifts(ownerKey);
   const idx = currentGifts.findIndex((g) => g.uid === giftUid);
   if (idx === -1) {
     return { user: normalized, error: 'Подарок не найден на вашей полке.' };
@@ -1782,10 +1786,11 @@ export function upgradeOwnedGift(
     },
   };
 
-  saveUserGifts(normalized.id, nextGifts);
+  saveUserGifts(ownerKey, nextGifts);
   const updated = updateUserProfile({
     ...normalized,
     xp: normalized.xp - GIFT_UPGRADE_COST,
+    gifts: nextGifts,
   });
   return { user: updated };
 } // <-- Функция upgradeOwnedGift закончилась здесь!
@@ -1808,7 +1813,8 @@ export function sellOwnedGift(
   giftUid: string
 ): { user: UserProfile; earnedXp: number; error?: string } {
   const normalized = normalizeUser(user);
-  const currentGifts = loadUserGifts(normalized.id);
+  const ownerKey = normalized.id || normalized.nickname;
+  const currentGifts = loadUserGifts(ownerKey);
   const idx = currentGifts.findIndex((g) => g.uid === giftUid);
 
   if (idx === -1) {
@@ -1827,11 +1833,13 @@ export function sellOwnedGift(
   const earnedXp = getGiftSellPrice(target.giftId, Boolean(target.upgraded));
   const nextGifts = currentGifts.filter((g) => g.uid !== giftUid);
 
-  saveUserGifts(normalized.id, nextGifts);
+  saveUserGifts(ownerKey, nextGifts);
   const updated = updateUserProfile({
     ...normalized,
     xp: normalized.xp + earnedXp,
+    gifts: nextGifts,
   });
 
   return { user: updated, earnedXp };
 }
+
