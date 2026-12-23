@@ -1677,17 +1677,23 @@ export function applyCloudProfilePayload(payload: {
   }
   const mergedGifts = Array.from(mergedGiftsMap.values());
 
-  if (mergedGifts.length > 0) {
-    saveUserGifts(giftOwnerKey, mergedGifts);
-    if (key !== giftOwnerKey) {
-      saveUserGifts(key, mergedGifts);
-    }
+   if (mergedGifts.length > 0) {
     normalized.gifts = mergedGifts;
-    users[key] = normalized;
-    writeUsersMap(users);
   }
-  return normalized;
+
+  const finalUser = ensureRestoredStudentGifts(normalized);
+  if (finalUser.gifts && finalUser.gifts.length > 0) {
+    saveUserGifts(giftOwnerKey, finalUser.gifts);
+    if (key !== giftOwnerKey) {
+      saveUserGifts(key, finalUser.gifts);
+    }
+    users[key] = finalUser;
+    writeUsersMap(users);
+    scheduleCloudSync(finalUser, { gifts: finalUser.gifts });
+  }
+  return finalUser;
 }
+
 export function buyShopGift(
   user: UserProfile,
   giftId: string
@@ -1705,7 +1711,7 @@ export function buyShopGift(
   }
 
   const activeMentor = MENTORS.find((m) => m.id === normalized.activeMentorId);
-  const currentGifts = loadUserGifts(normalized.id);
+  const currentGifts = loadUserGifts(normalized.id || normalized.nickname);
   const serialNumber = Math.floor(10 + Math.random() * 890);
   const newRecord: OwnedGiftRecord = {
     uid: `gift-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
