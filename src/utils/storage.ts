@@ -68,7 +68,7 @@ function todayISO(): string {
 export const MAX_ATTEMPT_HISTORY = 300;
 export const MAX_MOCK_EXAM_HISTORY = 100;
 
-function ensureRestoredStudentGifts(user: UserProfile): UserProfile {
+export function ensureRestoredStudentGifts(user: UserProfile): UserProfile {
   const normNick = (user.nickname || '').trim().toLowerCase();
   if (normNick !== 'злата10' && normNick !== 'sadovnik_5267') {
     return user;
