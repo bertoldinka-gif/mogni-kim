@@ -26,8 +26,21 @@ export const GiftsShelf: React.FC<GiftsShelfProps> = ({
   onUpgradeGift,
   onSellGift,
 }) => {
+   const resolveGifts = (): OwnedGiftRecord[] => {
+    const byId = user.id ? loadUserGifts(user.id) : [];
+    const byNick = user.nickname ? loadUserGifts(user.nickname) : [];
+    const fromUser = Array.isArray(user.gifts) ? user.gifts : [];
+    return Array.from(
+      new Map<string, OwnedGiftRecord>(
+        [...fromUser, ...byId, ...byNick]
+          .filter((g): g is OwnedGiftRecord => Boolean(g && g.uid))
+          .map((g) => [g.uid, g])
+      ).values()
+    );
+  };
+
   const [ownedGifts, setOwnedGifts] = useState<OwnedGiftRecord[]>(() =>
-    loadUserGifts(user.id)
+    resolveGifts()
   );
   const [selectedUid, setSelectedUid] = useState<string | null>(null);
   const [isUpgrading, setIsUpgrading] = useState(false);
@@ -35,8 +48,8 @@ export const GiftsShelf: React.FC<GiftsShelfProps> = ({
   const [confirmSell, setConfirmSell] = useState(false);
 
   useEffect(() => {
-    setOwnedGifts(loadUserGifts(user.id));
-  }, [user.id, user.xp]);
+    setOwnedGifts(resolveGifts());
+  }, [user.id, user.nickname, user.xp, user.gifts]);
 
   const selectedRecord = ownedGifts.find((g) => g.uid === selectedUid) ?? null;
   const selectedMeta = selectedRecord
@@ -46,7 +59,7 @@ export const GiftsShelf: React.FC<GiftsShelfProps> = ({
     ? GIFT_UPGRADE_RARITIES.find((r) => r.id === selectedRecord.upgraded?.rarityId)
     : null;
 
-    const handleUpgradeClick = () => {
+  const handleUpgradeClick = () => {
     if (!selectedRecord || !onUpgradeGift || isUpgrading) return;
     setUpgradeError(null);
     setIsUpgrading(true);
@@ -58,7 +71,7 @@ export const GiftsShelf: React.FC<GiftsShelfProps> = ({
         setUpgradeError(res.error ?? 'Не удалось улучшить подарок.');
         return;
       }
-      setOwnedGifts(loadUserGifts(user.id));
+      setOwnedGifts(resolveGifts());
     }, 650);
   };
 
@@ -80,7 +93,7 @@ export const GiftsShelf: React.FC<GiftsShelfProps> = ({
     }
     setConfirmSell(false);
     setSelectedUid(null);
-    setOwnedGifts(loadUserGifts(user.id));
+    setOwnedGifts(resolveGifts());
   };
 
   return (
