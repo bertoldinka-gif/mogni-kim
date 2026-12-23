@@ -53,8 +53,8 @@ function calculateGiftsValue(gifts: OwnedGiftRecord[]): number {
   for (const g of gifts) {
     const meta = GIFT_META_MAP.get(g.giftId);
     const basePrice =
-      !meta || meta.limited || meta.cost >= 9000 ? 1500 : meta.cost;
-    const upgradeBonus = g.rarityId ? 300 : 0;
+      !meta || meta.cost === 0 || meta.cost >= 9000 ? 1500 : meta.cost;
+    const upgradeBonus = g.upgraded ? 500 : 0;
     total += basePrice + upgradeBonus;
   }
   return total;
