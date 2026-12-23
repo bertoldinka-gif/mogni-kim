@@ -179,12 +179,12 @@ export const GIFT_UPGRADE_RARITIES: GiftUpgradeRarity[] = [
       'Мгновенная интуиция на слитное и раздельное написание наречий',
     ],
   },
-    {
+      {
     id: 'white',
     name: 'Белоснежный Фарфор',
-    badgeColor: 'bg-white/90 border-slate-300 text-slate-900',
-    cardBg: 'bg-gradient-to-br from-white via-slate-100 to-zinc-200 text-slate-900',
-    borderGlow: 'border-white shadow-[0_0_28px_rgba(255,255,255,0.45)]',
+    badgeColor: 'bg-sky-50 border-sky-300 text-slate-900',
+    cardBg: 'bg-gradient-to-br from-slate-100 via-sky-50 to-indigo-100 text-slate-900',
+    borderGlow: 'border-sky-200/90 shadow-[0_0_24px_rgba(186,230,253,0.4)]',
     patternSymbol: '❄️',
     bonusPerks: Array.of(
       'Кристальная ясность при постановке знаков препинания в БСП',
