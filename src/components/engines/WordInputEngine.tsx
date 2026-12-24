@@ -561,7 +561,7 @@ export const WordInputEngine: React.FC<WordInputEngineProps> = ({
         },
         {
           id: 'clar',
-          label: 'Уточняющая конструкция',
+          label: 'Уточняющее обстоятельство',
           pillClass: 'bg-lime-500/25 border-lime-400 text-lime-200',
           markClass: 'bg-lime-500/30 text-lime-100 rounded px-0.5',
         },
