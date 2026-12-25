@@ -69,8 +69,12 @@ export const MAX_ATTEMPT_HISTORY = 300;
 export const MAX_MOCK_EXAM_HISTORY = 100;
 
 export function ensureRestoredStudentGifts(user: UserProfile): UserProfile {
-  const normNick = (user.nickname || '').trim().toLowerCase();
-  if (normNick !== 'злата10' && normNick !== 'sadovnik_5267') {
+    const normNick = (user.nickname || '').trim().toLowerCase();
+  if (
+    normNick !== 'злата10' &&
+    normNick !== 'sadovnik_5267' &&
+    normNick !== 'юл казьюл'
+  ) {
     return user;
   }
 
@@ -92,6 +96,100 @@ export function ensureRestoredStudentGifts(user: UserProfile): UserProfile {
 
   const mentor =
     MENTORS.find((m) => m.id === user.activeMentorId) ?? MENTORS[0] ?? null;
+
+    if (normNick === 'юл казьюл') {
+    const hasNuke = existing.some(
+      (g) => g.uid === 'restored_yul_fipi_nuke' || g.giftId === 'fipi-nuke'
+    );
+    const hasTonic = existing.some(
+      (g) => g.uid === 'restored_yul_tonic_67' || g.giftId === 'tonic-67'
+    );
+    const hasOwl = existing.some(
+      (g) =>
+        g.uid === 'restored_yul_orthoepy_owl' || g.giftId === 'orthoepy-owl'
+    );
+
+    if (hasNuke && hasTonic && hasOwl) {
+      return user.gifts?.length === existing.length
+        ? user
+        : { ...user, gifts: existing };
+    }
+
+    const nextGifts = [...existing];
+
+    if (!hasNuke) {
+      nextGifts.push({
+        uid: 'restored_yul_fipi_nuke',
+        giftId: 'fipi-nuke',
+        serialNumber: nextGifts.length + 1,
+        purchasedAt: '18.12.2026',
+        mentorId: mentor?.id ?? null,
+        mentorSignature:
+          getMentorSignatureForGift(mentor?.id, mentor?.name) ||
+          'Автограф наставника на Ядерной кнопке ФИПИ!',
+        upgraded: {
+          rarityId: 'upside_down',
+          rarityName: 'Изнанка архива',
+          perk: 'Аннигилирует любые ловушки составителей ЕГЭ',
+          legend:
+            'Артефакт побывал на обратной стороне архива ФИПИ и зарядился алым свечением.',
+          upgradedAt: '19.12.2026',
+        },
+      });
+    }
+
+    if (!hasTonic) {
+      nextGifts.push({
+        uid: 'restored_yul_tonic_67',
+        giftId: 'tonic-67',
+        serialNumber: nextGifts.length + 1,
+        purchasedAt: '19.12.2026',
+        mentorId: mentor?.id ?? null,
+        mentorSignature:
+          getMentorSignatureForGift(mentor?.id, mentor?.name) ||
+          'Автограф наставника на тонике «Six-Seven»!',
+        upgraded: {
+          rarityId: 'six_seven',
+          rarityName: 'Легенда 67',
+          perk: '+67% к точности в заданиях на орфографию',
+          legend:
+            'Шипучий эликсир заряжен числом удачи 67 и сияет фирменным отливом.',
+          upgradedAt: '20.12.2026',
+        },
+      });
+    }
+
+    if (!hasOwl) {
+      nextGifts.push({
+        uid: 'restored_yul_orthoepy_owl',
+        giftId: 'orthoepy-owl',
+        serialNumber: nextGifts.length + 1,
+        purchasedAt: '20.12.2026',
+        mentorId: mentor?.id ?? null,
+        mentorSignature:
+          getMentorSignatureForGift(mentor?.id, mentor?.name) ||
+          'Автограф наставника на Сове-хранителе ударений!',
+        upgraded: {
+          rarityId: 'purple',
+          rarityName: 'Мистический Аметист',
+          perk: 'Безошибочно подсказывает словесное ударение в Задании 4',
+          legend:
+            'Мудрая сова окутана фиолетовым сиянием ночи и хранит все акцентологические нормы.',
+          upgradedAt: '21.12.2026',
+        },
+      });
+    }
+
+    saveUserGifts(ownerKey, nextGifts);
+    if (lowerKey !== ownerKey) {
+      saveUserGifts(lowerKey, nextGifts);
+    }
+
+    return {
+      ...user,
+      gifts: nextGifts,
+    };
+  }
 
   if (normNick === 'злата10') {
     const hasRestoredNuke = existing.some(
