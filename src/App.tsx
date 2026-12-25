@@ -531,8 +531,15 @@ export default function App() {
         return;
       }
 
-      if (asg.sourceType === 'bank') {
-        const mod = findModuleById(asg.sourceId);
+            if (asg.sourceType === 'bank') {
+        const [maybeGrade, maybeModId] = asg.sourceId.includes('::')
+          ? (asg.sourceId.split('::') as [GradeLevel, string])
+          : [undefined, asg.sourceId];
+
+        const mod = maybeGrade
+          ? getModulesForGrade(maybeGrade).find((m) => m.id === maybeModId)
+          : findModuleById(maybeModId);
+
         if (mod) {
           handleStartModule(mod);
         }
