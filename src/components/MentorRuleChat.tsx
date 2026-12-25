@@ -16,12 +16,29 @@ import {
   PUNCTUATION_HANDBOOK_TOPICS,
   PunctuationHandbookTopic,
 } from '../data/punctuationHandbookData';
+import { ORTHOGRAPHY_HANDBOOK_TOPICS } from '../data/orthographyHandbookData';
 
 interface MentorRuleChatProps {
   activeMentor: MentorCharacter | null;
 }
 
-const EGE_FILTER_TASKS = [16, 17, 18, 19, 20, 21] as const;
+const ORTHOGRAPHY_TASKS = [9, 10, 11, 12, 13, 14, 15] as const;
+const PUNCTUATION_TASKS = [16, 17, 18, 19, 20, 21] as const;
+
+type HandbookTopicWithSection = PunctuationHandbookTopic & {
+  section?: 'orthography' | 'punctuation';
+};
+
+const ALL_HANDBOOK_TOPICS: HandbookTopicWithSection[] = [
+  ...ORTHOGRAPHY_HANDBOOK_TOPICS.map((t) => ({
+    ...t,
+    section: 'orthography' as const,
+  })),
+  ...PUNCTUATION_HANDBOOK_TOPICS.map((t) => ({
+    ...t,
+    section: 'punctuation' as const,
+  })),
+];
 
 const DiagramIllustration: React.FC<{
   type: NonNullable<HandbookSectionBlock['diagramType']>;
@@ -51,8 +68,7 @@ const DiagramIllustration: React.FC<{
             <div className="p-3 rounded-lg bg-slate-900/90 border border-slate-800 space-y-1">
               <div className="font-mono text-emerald-300 font-bold">[ ⊙ : ○, ○, ○ — ... ]</div>
               <div className="text-slate-400 text-[11px]">
-                Ряд в середине + продолжение →{' '}
-                <span className="text-amber-300 font-bold">:</span> и{' '}
+                Ряд в середине + продолжение → <span className="text-amber-300 font-bold">:</span> и{' '}
                 <span className="text-cyan-300 font-bold">—</span>
               </div>
             </div>
@@ -67,16 +83,14 @@ const DiagramIllustration: React.FC<{
             <div className="font-bold text-emerald-300">✓ Однородные (запятая НУЖНА)</div>
             <p className="text-slate-300">
               Один признак или единое впечатление:{' '}
-              <span className="text-white font-medium">синие, красные</span> цветы (можно
-              вставить «и»).
+              <span className="text-white font-medium">синие, красные</span> цветы (можно вставить «и»).
             </p>
           </div>
           <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 space-y-1">
             <div className="font-bold text-rose-300">✕ Неоднородные (запятой НЕТ)</div>
             <p className="text-slate-300">
               Разные признаки предмета:{' '}
-              <span className="text-white font-medium">большой каменный</span> дом (размер +
-              материал).
+              <span className="text-white font-medium">большой каменный</span> дом (размер + материал).
             </p>
           </div>
         </div>
@@ -90,9 +104,8 @@ const DiagramIllustration: React.FC<{
               [ Сущ. × ] , | причастный оборот | ,
             </div>
             <div className="text-slate-300">
-              Оборот стоит{' '}
-              <span className="text-emerald-300 font-semibold">ПОСЛЕ</span> определяемого слова
-              → выделяется запятыми.
+              Оборот стоит <span className="text-emerald-300 font-semibold">ПОСЛЕ</span>{' '}
+              определяемого слова → выделяется запятыми.
             </div>
           </div>
           <div className="p-3 rounded-lg bg-slate-900/90 border border-slate-700 space-y-1">
@@ -100,8 +113,8 @@ const DiagramIllustration: React.FC<{
               | причастный оборот | [ Сущ. × ]
             </div>
             <div className="text-slate-400">
-              Оборот стоит <span className="text-white font-semibold">ДО</span> определяемого
-              слова → запятая не ставится (кроме причины и личного местоимения).
+              Оборот стоит <span className="text-white font-semibold">ДО</span> определяемого слова
+              → запятая не ставится (кроме причины и личного местоимения).
             </div>
           </div>
         </div>
@@ -119,9 +132,8 @@ const DiagramIllustration: React.FC<{
                 ..., что <span className="underline decoration-2">,</span> если ..., надо лечиться.
               </div>
               <div className="text-slate-300">
-                Второй части <span className="text-white font-bold">ТО / ТАК / НО</span> дальше
-                НЕТ → запятая на стыке{' '}
-                <span className="text-emerald-300 font-bold">СТАВИТСЯ</span>.
+                Второй части <span className="text-white font-bold">ТО / ТАК / НО</span> дальше НЕТ
+                → запятая на стыке <span className="text-emerald-300 font-bold">СТАВИТСЯ</span>.
               </div>
             </div>
             <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 space-y-1">
@@ -165,7 +177,9 @@ const DiagramIllustration: React.FC<{
         <div className="p-4 rounded-xl bg-[#080B14]/90 border border-cyan-500/25 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
           <div className="p-3 rounded-lg bg-slate-900/90 border border-slate-800">
             <div className="font-bold text-slate-200 mb-1">Запятая ( , ) / ( ; )</div>
-            <div className="text-slate-400">Одновременность или последовательность событий.</div>
+            <div className="text-slate-400">
+              Одновременность или последовательность событий.
+            </div>
           </div>
           <div className="p-3 rounded-lg bg-slate-900/90 border border-amber-500/30">
             <div className="font-bold text-amber-300 mb-1">Двоеточие ( : )</div>
@@ -188,15 +202,29 @@ const DiagramIllustration: React.FC<{
 };
 
 export const MentorRuleChat: React.FC<MentorRuleChatProps> = () => {
+  const [selectedSection, setSelectedSection] = useState<
+    'all' | 'orthography' | 'punctuation'
+  >('all');
   const [selectedTaskFilter, setSelectedTaskFilter] = useState<number | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTopicId, setSelectedTopicId] = useState<string>(
-    PUNCTUATION_HANDBOOK_TOPICS[0].id
+    ALL_HANDBOOK_TOPICS[0].id
   );
+
+  const visibleTaskButtons = useMemo(() => {
+    if (selectedSection === 'orthography') return [...ORTHOGRAPHY_TASKS];
+    if (selectedSection === 'punctuation') return [...PUNCTUATION_TASKS];
+    return [...ORTHOGRAPHY_TASKS, ...PUNCTUATION_TASKS];
+  }, [selectedSection]);
 
   const filteredTopics = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return PUNCTUATION_HANDBOOK_TOPICS.filter((topic) => {
+    return ALL_HANDBOOK_TOPICS.filter((topic) => {
+      const topicSection = topic.section ?? 'punctuation';
+
+      if (selectedSection !== 'all' && topicSection !== selectedSection) {
+        return false;
+      }
       if (
         selectedTaskFilter !== 'all' &&
         !topic.egeTasks.includes(selectedTaskFilter)
@@ -223,13 +251,13 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = () => {
           )
       );
     });
-  }, [selectedTaskFilter, searchQuery]);
+  }, [selectedSection, selectedTaskFilter, searchQuery]);
 
-  const activeTopic: PunctuationHandbookTopic = useMemo(() => {
+  const activeTopic: HandbookTopicWithSection = useMemo(() => {
     return (
       filteredTopics.find((t) => t.id === selectedTopicId) ??
       filteredTopics[0] ??
-      PUNCTUATION_HANDBOOK_TOPICS[0]
+      ALL_HANDBOOK_TOPICS[0]
     );
   }, [filteredTopics, selectedTopicId]);
 
@@ -240,6 +268,11 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = () => {
       ? filteredTopics[activeIndex + 1]
       : null;
 
+  const handleSectionChange = (section: 'all' | 'orthography' | 'punctuation') => {
+    setSelectedSection(section);
+    setSelectedTaskFilter('all');
+  };
+
   return (
     <div className="space-y-4">
       {/* Шапка справочника */}
@@ -249,24 +282,59 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = () => {
             <BookOpen className="w-5 h-5" />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                Справочник по пунктуации · Задания № 16–21 ЕГЭ
-                <Sparkles className="w-4 h-4 text-amber-300" />
-              </h2>
-            </div>
+            <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2 flex-wrap">
+              Интерактивный справочник правил · ЕГЭ (Задания № 9–21)
+              <Sparkles className="w-4 h-4 text-amber-300" />
+            </h2>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">
-              Структурированная теория в таблицах, схемах и примерах с быстрым оглавлением
+              Теория в таблицах, схемах и примерах с быстрым оглавлением и поиском
             </p>
             <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900/80 border border-slate-800 text-[11px] text-slate-300">
               <Layers className="w-3.5 h-3.5 text-violet-300" />
-              {PUNCTUATION_HANDBOOK_TOPICS.length} разделов теории
+              {ALL_HANDBOOK_TOPICS.length} разделов теории
             </div>
           </div>
         </div>
       </div>
 
-      {/* Поиск + фильтр по номерам заданий ЕГЭ */}
+      {/* Переключатель крупных разделов: Все / Орфография / Пунктуация */}
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => handleSectionChange('all')}
+          className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+            selectedSection === 'all'
+              ? 'bg-violet-600 border-violet-500 text-white'
+              : 'bg-[#080B14] border-slate-800 text-slate-300 hover:border-slate-700'
+          }`}
+        >
+          Все разделы
+        </button>
+        <button
+          type="button"
+          onClick={() => handleSectionChange('orthography')}
+          className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+            selectedSection === 'orthography'
+              ? 'bg-emerald-600 border-emerald-400 text-white'
+              : 'bg-[#080B14] border-slate-800 text-slate-300 hover:border-emerald-500/40'
+          }`}
+        >
+          Орфография (№ 9–15)
+        </button>
+        <button
+          type="button"
+          onClick={() => handleSectionChange('punctuation')}
+          className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+            selectedSection === 'punctuation'
+              ? 'bg-indigo-600 border-indigo-400 text-white'
+              : 'bg-[#080B14] border-slate-800 text-slate-300 hover:border-indigo-500/40'
+          }`}
+        >
+          Пунктуация (№ 16–21)
+        </button>
+      </div>
+
+      {/* Поиск + фильтр по конкретным номерам заданий ЕГЭ */}
       <div className="rounded-2xl bg-[#0B1020]/80 border border-slate-800 p-3 sm:p-4 space-y-3">
         <div className="relative">
           <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -274,7 +342,7 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = () => {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Найти правило, слово или пример (например: «однако», «стык союзов», «неполное»)..."
+            placeholder="Найти правило, корень, суффикс или пример (например: «чередующиеся», «однако», «Н и НН»)..."
             className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-[#080B14] border border-slate-800 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-violet-500"
           />
           {searchQuery && (
@@ -294,14 +362,14 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = () => {
             onClick={() => setSelectedTaskFilter('all')}
             className={`px-3 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
               selectedTaskFilter === 'all'
-                ? 'bg-violet-600 border-violet-500 text-white'
+                ? 'bg-slate-700 border-slate-500 text-white'
                 : 'bg-[#080B14] border-slate-800 text-slate-300 hover:border-slate-700'
             }`}
           >
-            Все темы
+            Все номера
           </button>
 
-          {EGE_FILTER_TASKS.map((num) => (
+          {visibleTaskButtons.map((num) => (
             <button
               key={num}
               type="button"
@@ -312,7 +380,7 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = () => {
                   : 'bg-[#080B14] border-slate-800 text-slate-300 hover:border-cyan-500/40'
               }`}
             >
-              ЕГЭ № {num}
+              № {num}
             </button>
           ))}
         </div>
@@ -328,7 +396,7 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = () => {
               Содержание справочника
             </div>
             <span className="text-[11px] text-slate-500">
-              {filteredTopics.length} из {PUNCTUATION_HANDBOOK_TOPICS.length}
+              {filteredTopics.length} из {ALL_HANDBOOK_TOPICS.length}
             </span>
           </div>
 
@@ -339,6 +407,7 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = () => {
                 type="button"
                 onClick={() => {
                   setSearchQuery('');
+                  setSelectedSection('all');
                   setSelectedTaskFilter('all');
                 }}
                 className="text-violet-400 hover:text-violet-300 underline cursor-pointer"
