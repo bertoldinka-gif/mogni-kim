@@ -316,13 +316,16 @@ export const TeacherConstructorModal: React.FC<TeacherConstructorModalProps> = (
     }
   };
 
-  const bankModules = useMemo(() => {
+   const bankModules = useMemo(() => {
     const grades: GradeLevel[] = ['grades_2_4', 'grades_5_6', 'grades_7_8', 'oge', 'ege'];
     const list: Array<{ id: string; title: string }> = [];
     grades.forEach((g) => {
       getModulesForGrade(g).forEach((m) => {
-        if (!m.id.startsWith('sprint-') && !list.some((x) => x.id === m.id)) {
-          list.push({ id: m.id, title: `${GRADE_LABELS[g]} · ${m.title}` });
+        if (!m.id.startsWith('sprint-')) {
+          list.push({
+            id: `${g}::${m.id}`,
+            title: `${GRADE_LABELS[g]} · ${m.title}`,
+          });
         }
       });
     });
