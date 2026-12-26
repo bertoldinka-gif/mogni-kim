@@ -632,28 +632,56 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = () => {
                     <td className="py-3.5 px-4 space-y-2">
                       {row.examples.map((ex, eIdx) => {
                         // Если пример формата "ОШИБКА: ... -> ПРАВИЛЬНО: ...", делим на 2 цветных блока
-                        if (ex.includes('->')) {
-                          const [badPart, goodPart] = ex.split('->');
-                          return (
-                            <div
-                              key={eIdx}
-                              className="rounded-lg border border-slate-800 overflow-hidden text-xs"
-                            >
-                              <div className="bg-rose-500/15 px-3 py-1.5 text-rose-200 flex items-start gap-2 border-b border-rose-500/20">
-                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500/30 text-rose-200 shrink-0 mt-0.5">
-                                  ✕
-                                </span>
-                                <span>{badPart.trim()}</span>
-                              </div>
-                              <div className="bg-emerald-500/15 px-3 py-1.5 text-emerald-100 flex items-start gap-2">
-                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/30 text-emerald-200 shrink-0 mt-0.5">
-                                  ✓
-                                </span>
-                                <span>{goodPart.trim()}</span>
-                              </div>
-                            </div>
-                          );
-                        }
+                       if (ex.includes('->')) {
+  const pairs = ex
+    .split('|')
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  return (
+    <div key={eIdx} className="space-y-2">
+      {pairs.map((pair, pIdx) => {
+        const arrowIdx = pair.indexOf('->');
+        if (arrowIdx === -1) {
+          return (
+            <div
+              key={pIdx}
+              className="rounded-lg px-3 py-2 leading-relaxed border bg-emerald-950/30 border-emerald-500/25 text-slate-100 flex items-start gap-2"
+            >
+              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 shrink-0 mt-0.5">
+                ✓
+              </span>
+              <span>{pair}</span>
+            </div>
+          );
+        }
+
+        const badPart = pair.slice(0, arrowIdx).trim();
+        const goodPart = pair.slice(arrowIdx + 2).trim();
+
+        return (
+          <div
+            key={pIdx}
+            className="rounded-lg border border-slate-800 overflow-hidden text-xs"
+          >
+            <div className="bg-rose-500/15 px-3 py-1.5 text-rose-200 flex items-start gap-2 border-b border-rose-500/20">
+              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500/30 text-rose-200 shrink-0 mt-0.5">
+                ✕
+              </span>
+              <span>{badPart}</span>
+            </div>
+            <div className="bg-emerald-500/15 px-3 py-1.5 text-emerald-100 flex items-start gap-2">
+              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/30 text-emerald-200 shrink-0 mt-0.5">
+                ✓
+              </span>
+              <span>{goodPart}</span>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
                         const isExceptionExample =
   /^(НО\s*[:(]|ИСКЛ\.?\s*[:(]|БЕЗ запятой\s*:)/i.test(ex.trim()) ||
