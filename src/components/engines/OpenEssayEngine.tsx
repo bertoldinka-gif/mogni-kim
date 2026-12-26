@@ -531,19 +531,42 @@ export const OpenEssayEngine: React.FC<OpenEssayEngineProps> = ({
             )}
           </div>
 
-                                       {(() => {
-            const problemMatch =
-              question.essayKind === 'ege_27' || question.kimTaskNumber === 27
-                ? effectivePrompt.match(/(проблем[еы][^«]*)(«[^»]+»)/i)
-                : null;
+                                               {(() => {
+            const isEgeOrOgeEssay =
+              question.essayKind === 'ege_27' ||
+              question.kimTaskNumber === 27 ||
+              question.essayKind === 'oge_13' ||
+              question.kimTaskNumber === 13 ||
+              !isFinalEssay;
 
-            if (!problemMatch || problemMatch.index === undefined) {
+            if (!isEgeOrOgeEssay || !effectivePrompt.includes('«')) {
               return (
                 <div className="w-full [text-wrap:wrap] text-xs sm:text-sm font-medium text-slate-200 leading-relaxed whitespace-pre-line">
                   {effectivePrompt}
                 </div>
               );
             }
+
+            // Разбиваем текст по фрагментам в кавычках «...» и подсвечиваем каждый из них
+            const parts = effectivePrompt.split(/(«[^»]+»)/g);
+
+            return (
+              <div className="w-full [text-wrap:wrap] text-xs sm:text-sm font-medium text-slate-200 leading-relaxed whitespace-pre-line">
+                {parts.map((part, idx) =>
+                  part.startsWith('«') && part.endsWith('»') ? (
+                    <span
+                      key={idx}
+                      className="font-bold text-amber-300 bg-amber-500/15 border border-amber-400/35 px-1.5 py-0.5 rounded-md"
+                    >
+                      {part}
+                    </span>
+                  ) : (
+                    <React.Fragment key={idx}>{part}</React.Fragment>
+                  )
+                )}
+              </div>
+            );
+          })()}
 
             const problemStart = problemMatch.index + problemMatch[1].length;
             const problemText = problemMatch[2];
