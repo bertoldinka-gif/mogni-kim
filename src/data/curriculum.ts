@@ -548,7 +548,8 @@ export function buildMockTestQuestions(grade: GradeLevel): PlatformQuestion[] {
       }
     }
 
-    // Tasks 23–26: shared main reading text passageGroupId across ege-23..ege-26
+       // Tasks 23–26: shared main reading text passageGroupId across ege-23..ege-26
+    let sharedMainText = '';
     const mainPool = [
       ...(byId.get('ege-23')?.questions ?? []),
       ...(byId.get('ege-24')?.questions ?? []),
@@ -558,12 +559,48 @@ export function buildMockTestQuestions(grade: GradeLevel): PlatformQuestion[] {
     const mainGroup = pickSharedPassageGroup(mainPool, [23, 24, 25, 26]);
     if (mainGroup.length > 0) {
       collected.push(...mainGroup);
+      sharedMainText = (
+        mainGroup[0]?.passage ||
+        mainGroup[0]?.contextText ||
+        ''
+      ).trim();
     } else {
       [23, 24, 25, 26].forEach((num) => {
         const mod = byId.get(`ege-${num}`);
         const picked = mod ? pickRandomItem(mod.questions) : undefined;
-        if (picked) collected.push({ ...picked, kimTaskNumber: num });
+        if (picked) {
+          collected.push({ ...picked, kimTaskNumber: num });
+          if (!sharedMainText) {
+            sharedMainText = (picked.passage || picked.contextText || '').trim();
+          }
+        }
       });
+    }
+
+    // Task 27: Сочинение ЕГЭ по прочитанному тексту (из модуля ege-essay)
+    const egeEssayMod = byId.get('ege-essay');
+    if (egeEssayMod && egeEssayMod.questions.length > 0) {
+      const matchingEssays = sharedMainText
+        ? egeEssayMod.questions.filter(
+            (q) =>
+              (q.sourceText || '').trim() === sharedMainText ||
+              (sharedMainText.length > 80 &&
+                (q.sourceText || '').trim().slice(0, 80) ===
+                  sharedMainText.slice(0, 80))
+          )
+        : [];
+
+      const pickedEssay =
+        pickRandomItem(matchingEssays) ?? pickRandomItem(egeEssayMod.questions);
+
+      if (pickedEssay) {
+        collected.push({
+          ...pickedEssay,
+          kimTaskNumber: 27,
+          topicTag: 'ЕГЭ · Задание 27 (Сочинение)',
+          sourceText: pickedEssay.sourceText || sharedMainText,
+        });
+      }
     }
 
     return collected;
