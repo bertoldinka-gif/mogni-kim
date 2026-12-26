@@ -606,12 +606,6 @@ export const WordInputEngine: React.FC<WordInputEngineProps> = ({
         markClass: 'bg-rose-500/30 text-rose-100 rounded px-0.5',
       },
       {
-        id: 'intro',
-        label: 'Вводная конструкция',
-        pillClass: 'bg-pink-500/25 border-pink-400 text-pink-200',
-        markClass: 'bg-pink-500/30 text-pink-100 rounded px-0.5',
-      },
-      {
         id: 'inc',
         label: 'Неполное',
         pillClass: 'bg-sky-500/25 border-sky-400 text-sky-200',
