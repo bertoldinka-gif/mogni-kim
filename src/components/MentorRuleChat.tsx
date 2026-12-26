@@ -1,3 +1,16 @@
+import React, { useMemo, useState } from 'react';
+import {
+  AlertTriangle,
+  BookOpen,
+  ChevronLeft,
+  ChevronRight,
+  Layers,
+  ListChecks,
+  Search,
+  Sparkles,
+  X,
+} from 'lucide-react';
+import { MentorCharacter } from '../data/petsData';
 import {
   HandbookSectionBlock,
   PUNCTUATION_HANDBOOK_TOPICS,
@@ -19,6 +32,7 @@ type HandbookSectionKey = 'all' | 'speech_culture' | 'orthography' | 'punctuatio
 type HandbookTopicWithSection = PunctuationHandbookTopic & {
   section?: Exclude<HandbookSectionKey, 'all'>;
 };
+
 
 const ALL_HANDBOOK_TOPICS: HandbookTopicWithSection[] = [
   ...SPEECH_CULTURE_HANDBOOK_TOPICS.map((t) => ({
