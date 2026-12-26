@@ -656,9 +656,9 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = () => {
                         }
 
                         const isExceptionExample =
-                          /(^|\s)(НО|ИСКЛ\.?|БЕЗ запятой|НЕ\s+став|никогда)/i.test(
-                            ex
-                          );
+  /^(НО\s*[:(]|ИСКЛ\.?\s*[:(]|БЕЗ запятой\s*:)/i.test(ex.trim()) ||
+  /\b(ИСКЛ\.|исключения:)/i.test(ex);
+
 
                         return (
                           <div
