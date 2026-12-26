@@ -1,35 +1,25 @@
-import React, { useMemo, useState } from 'react';
-import {
-  AlertTriangle,
-  BookOpen,
-  ChevronLeft,
-  ChevronRight,
-  Layers,
-  ListChecks,
-  Search,
-  Sparkles,
-  X,
-} from 'lucide-react';
-import { MentorCharacter } from '../data/petsData';
-import {
-  HandbookSectionBlock,
-  PUNCTUATION_HANDBOOK_TOPICS,
-  PunctuationHandbookTopic,
-} from '../data/punctuationHandbookData';
 import { ORTHOGRAPHY_HANDBOOK_TOPICS } from '../data/orthographyHandbookData';
+import { SPEECH_CULTURE_HANDBOOK_TOPICS } from '../data/speechCultureHandbookData';
 
 interface MentorRuleChatProps {
   activeMentor: MentorCharacter | null;
 }
 
+const SPEECH_TASKS = [1, 2, 3, 4, 5, 6, 7, 8] as const;
 const ORTHOGRAPHY_TASKS = [9, 10, 11, 12, 13, 14, 15] as const;
 const PUNCTUATION_TASKS = [16, 17, 18, 19, 20, 21] as const;
 
+type HandbookSectionKey = 'all' | 'speech_culture' | 'orthography' | 'punctuation';
+
 type HandbookTopicWithSection = PunctuationHandbookTopic & {
-  section?: 'orthography' | 'punctuation';
+  section?: Exclude<HandbookSectionKey, 'all'>;
 };
 
 const ALL_HANDBOOK_TOPICS: HandbookTopicWithSection[] = [
+  ...SPEECH_CULTURE_HANDBOOK_TOPICS.map((t) => ({
+    ...t,
+    section: 'speech_culture' as const,
+  })),
   ...ORTHOGRAPHY_HANDBOOK_TOPICS.map((t) => ({
     ...t,
     section: 'orthography' as const,
@@ -202,19 +192,18 @@ const DiagramIllustration: React.FC<{
 };
 
 export const MentorRuleChat: React.FC<MentorRuleChatProps> = () => {
-  const [selectedSection, setSelectedSection] = useState<
-    'all' | 'orthography' | 'punctuation'
-  >('all');
+   const [selectedSection, setSelectedSection] = useState<HandbookSectionKey>('all');
   const [selectedTaskFilter, setSelectedTaskFilter] = useState<number | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTopicId, setSelectedTopicId] = useState<string>(
-    ALL_HANDBOOK_TOPICS[0].id
+    ALL_HANDBOOK_TOPICS[0]?.id ?? ''
   );
 
   const visibleTaskButtons = useMemo(() => {
+    if (selectedSection === 'speech_culture') return [...SPEECH_TASKS];
     if (selectedSection === 'orthography') return [...ORTHOGRAPHY_TASKS];
     if (selectedSection === 'punctuation') return [...PUNCTUATION_TASKS];
-    return [...ORTHOGRAPHY_TASKS, ...PUNCTUATION_TASKS];
+    return [...SPEECH_TASKS, ...ORTHOGRAPHY_TASKS, ...PUNCTUATION_TASKS];
   }, [selectedSection]);
 
   const filteredTopics = useMemo(() => {
@@ -268,10 +257,11 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = () => {
       ? filteredTopics[activeIndex + 1]
       : null;
 
-  const handleSectionChange = (section: 'all' | 'orthography' | 'punctuation') => {
+   const handleSectionChange = (section: HandbookSectionKey) => {
     setSelectedSection(section);
     setSelectedTaskFilter('all');
   };
+
 
   return (
     <div className="space-y-4">
@@ -310,6 +300,18 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = () => {
         >
           Все разделы
         </button>
+                  <button
+            type="button"
+            onClick={() => handleSectionChange('speech_culture')}
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+              selectedSection === 'speech_culture'
+                ? 'bg-amber-600 border-amber-400 text-white'
+                : 'bg-[#080B14] border-slate-800 text-slate-300 hover:border-amber-500/40'
+            }`}
+          >
+            Культура речи (№ 1–8)
+          </button>
+
         <button
           type="button"
           onClick={() => handleSectionChange('orthography')}
