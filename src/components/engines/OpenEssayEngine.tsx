@@ -531,9 +531,39 @@ export const OpenEssayEngine: React.FC<OpenEssayEngineProps> = ({
             )}
           </div>
 
-                    <div className="w-full [text-wrap:wrap] text-xs sm:text-sm font-medium text-slate-200 leading-relaxed whitespace-pre-line">
-            {effectivePrompt}
-          </div>
+                              {(() => {
+            const problemMatch =
+              question.essayKind === 'ege_27'
+                ? effectivePrompt.match(/по проблеме[^«]*«([^»]+)»/i)
+                : null;
+
+            if (!problemMatch) {
+              return (
+                <div className="w-full [text-wrap:wrap] text-xs sm:text-sm font-medium text-slate-200 leading-relaxed whitespace-pre-line">
+                  {effectivePrompt}
+                </div>
+              );
+            }
+
+            const extractedProblem = problemMatch[1].trim();
+
+            return (
+              <div className="space-y-3">
+                <div className="w-full [text-wrap:wrap] text-xs sm:text-sm font-medium text-slate-300 leading-relaxed whitespace-pre-line">
+                  {effectivePrompt}
+                </div>
+                <div className="p-3.5 sm:p-4 rounded-xl bg-gradient-to-r from-amber-500/15 via-violet-500/10 to-transparent border-l-4 border-amber-400 border border-amber-500/30 space-y-1">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                    Проблема исходного текста (Задание 27 ЕГЭ)
+                  </div>
+                  <div className="text-sm sm:text-base font-bold text-white leading-snug">
+                    «{extractedProblem}»
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
           {isFinalEssay && topicSet.length > 0 && (
             <div className="p-3.5 rounded-xl bg-[#080B14]/85 border border-violet-500/30 space-y-3 mt-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
