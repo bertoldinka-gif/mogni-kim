@@ -568,22 +568,6 @@ export const OpenEssayEngine: React.FC<OpenEssayEngineProps> = ({
             );
           })()}
 
-            const problemStart = problemMatch.index + problemMatch[1].length;
-            const problemText = problemMatch[2];
-            const beforeText = effectivePrompt.slice(0, problemStart);
-            const afterText = effectivePrompt.slice(problemStart + problemText.length);
-
-            return (
-              <div className="w-full [text-wrap:wrap] text-xs sm:text-sm font-medium text-slate-200 leading-relaxed whitespace-pre-line">
-                {beforeText}
-                <span className="font-bold text-amber-300 bg-amber-500/15 border border-amber-400/35 px-1.5 py-0.5 rounded-md">
-                  {problemText}
-                </span>
-                {afterText}
-              </div>
-            );
-          })()}
-
           {isFinalEssay && topicSet.length > 0 && (
             <div className="p-3.5 rounded-xl bg-[#080B14]/85 border border-violet-500/30 space-y-3 mt-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
