@@ -503,168 +503,202 @@ export const MentorRuleChat: React.FC<MentorRuleChatProps> = () => {
             <p className="text-xs sm:text-sm text-slate-400 mt-1">{activeTopic.summary}</p>
           </div>
 
-                    {/* Блоки теории с иллюстрациями и таблицами */}
-          {activeTopic.blocks.map((block, bIdx) => {
-            const sectionTheme =
-              activeTopic.section === 'speech_culture'
-                ? {
-                    cardBorder: 'border-amber-500/30',
-                    headerBg: 'bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-transparent',
-                    badgeBg: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
-                    theadBg: 'bg-amber-950/35 text-amber-200/90 border-amber-500/25',
-                    stripeEven: 'bg-amber-950/10',
-                    stripeOdd: 'bg-slate-950/55',
-                    schemaPill: 'bg-amber-500/15 border-amber-500/35 text-amber-200',
-                  }
-                : activeTopic.section === 'orthography'
-                ? {
-                    cardBorder: 'border-emerald-500/30',
-                    headerBg: 'bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-transparent',
-                    badgeBg: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
-                    theadBg: 'bg-emerald-950/35 text-emerald-200/90 border-emerald-500/25',
-                    stripeEven: 'bg-emerald-950/10',
-                    stripeOdd: 'bg-slate-950/55',
-                    schemaPill: 'bg-emerald-500/15 border-emerald-500/35 text-emerald-200',
-                  }
-                : {
-                    cardBorder: 'border-indigo-500/30',
-                    headerBg: 'bg-gradient-to-r from-indigo-500/15 via-violet-500/10 to-transparent',
-                    badgeBg: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40',
-                    theadBg: 'bg-indigo-950/40 text-indigo-200/90 border-indigo-500/25',
-                    stripeEven: 'bg-indigo-950/15',
-                    stripeOdd: 'bg-slate-950/55',
-                    schemaPill: 'bg-violet-500/15 border-violet-500/35 text-violet-200',
-                  };
+                  {/* Блоки теории с иллюстрациями и таблицами */}
+{activeTopic.blocks.map((block, bIdx) => {
+  const tablePalettes = [
+    {
+      cardBorder: 'border-cyan-500/35',
+      headerBg: 'bg-gradient-to-r from-cyan-500/20 via-sky-500/10 to-transparent',
+      badgeBg: 'bg-cyan-500/25 text-cyan-200 border-cyan-400/50',
+      theadBg: 'bg-cyan-950/50 text-cyan-200 border-cyan-500/30',
+      stripeEven: 'bg-cyan-950/15',
+      stripeOdd: 'bg-slate-950/60',
+      schemaPill: 'bg-cyan-500/15 border-cyan-400/35 text-cyan-200',
+    },
+    {
+      cardBorder: 'border-violet-500/35',
+      headerBg: 'bg-gradient-to-r from-violet-500/20 via-fuchsia-500/10 to-transparent',
+      badgeBg: 'bg-violet-500/25 text-violet-200 border-violet-400/50',
+      theadBg: 'bg-violet-950/50 text-violet-200 border-violet-500/30',
+      stripeEven: 'bg-violet-950/15',
+      stripeOdd: 'bg-slate-950/60',
+      schemaPill: 'bg-violet-500/15 border-violet-400/35 text-violet-200',
+    },
+    {
+      cardBorder: 'border-emerald-500/35',
+      headerBg: 'bg-gradient-to-r from-emerald-500/20 via-teal-500/10 to-transparent',
+      badgeBg: 'bg-emerald-500/25 text-emerald-200 border-emerald-400/50',
+      theadBg: 'bg-emerald-950/50 text-emerald-200 border-emerald-500/30',
+      stripeEven: 'bg-emerald-950/15',
+      stripeOdd: 'bg-slate-950/60',
+      schemaPill: 'bg-emerald-500/15 border-emerald-400/35 text-emerald-200',
+    },
+    {
+      cardBorder: 'border-amber-500/35',
+      headerBg: 'bg-gradient-to-r from-amber-500/20 via-orange-500/10 to-transparent',
+      badgeBg: 'bg-amber-500/25 text-amber-200 border-amber-400/50',
+      theadBg: 'bg-amber-950/50 text-amber-200 border-amber-500/30',
+      stripeEven: 'bg-amber-950/15',
+      stripeOdd: 'bg-slate-950/60',
+      schemaPill: 'bg-amber-500/15 border-amber-400/35 text-amber-200',
+    },
+  ];
 
-            return (
-              <div
-                key={bIdx}
-                className={`rounded-2xl bg-slate-900/85 border ${sectionTheme.cardBorder} overflow-hidden shadow-lg`}
+  const theme = tablePalettes[bIdx % tablePalettes.length];
+
+  return (
+    <div
+      key={bIdx}
+      className={`rounded-2xl bg-slate-900/85 border ${theme.cardBorder} overflow-hidden shadow-lg`}
+    >
+      {/* Цветная шапка каждой таблицы */}
+      <div
+        className={`px-5 py-4 border-b border-slate-800/80 flex items-center gap-2.5 ${theme.headerBg}`}
+      >
+        <span
+          className={`font-mono-num text-xs font-bold px-2.5 py-0.5 rounded-md border shrink-0 ${theme.badgeBg}`}
+        >
+          Таблица {bIdx + 1}
+        </span>
+        <Layers className="w-4 h-4 text-slate-300 shrink-0" />
+        <h3 className="font-display text-base sm:text-lg font-bold text-white">
+          {block.subtitle}
+        </h3>
+      </div>
+
+      <div className="p-5 sm:p-6 space-y-4">
+        {block.diagramType && (
+          <DiagramIllustration type={block.diagramType} />
+        )}
+
+        <div className="overflow-x-auto rounded-xl border border-slate-800/90">
+          <table className="w-full text-left border-collapse text-xs sm:text-[13px]">
+            <thead>
+              <tr
+                className={`border-b uppercase text-[10px] tracking-wider ${theme.theadBg}`}
               >
-                {/* Цветная шапка подтемы */}
-                <div
-                  className={`px-5 py-4 border-b border-slate-800/80 flex items-center gap-2.5 ${sectionTheme.headerBg}`}
-                >
-                  <span
-                    className={`font-mono-num text-xs font-bold px-2 py-0.5 rounded-md border shrink-0 ${sectionTheme.badgeBg}`}
+                <th className="py-3 px-4 font-bold w-1/3">
+                  Правило / Условие
+                </th>
+                <th className="py-3 px-4 font-bold w-1/4">
+                  Схема / Маркеры
+                </th>
+                <th className="py-3 px-4 font-bold">
+                  Примеры и исключения
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800/80">
+              {block.rows.map((row, rIdx) => {
+                const isPureExceptionRow =
+                  /исключен|никогда не|не ставится|без запят/i.test(
+                    row.condition
+                  ) && !/ставится/i.test(row.condition);
+
+                const rowBg = isPureExceptionRow
+                  ? 'bg-amber-950/20 hover:bg-amber-950/30 border-l-4 border-l-amber-400/80'
+                  : rIdx % 2 === 0
+                  ? `${theme.stripeEven} hover:bg-slate-900/75 border-l-4 border-l-transparent`
+                  : `${theme.stripeOdd} hover:bg-slate-900/75 border-l-4 border-l-transparent`;
+
+                return (
+                  <tr
+                    key={rIdx}
+                    className={`transition-colors align-top ${rowBg}`}
                   >
-                    {bIdx + 1}
-                  </span>
-                  <Layers className="w-4 h-4 text-slate-300 shrink-0" />
-                  <h3 className="font-display text-base sm:text-lg font-bold text-white">
-                    {block.subtitle}
-                  </h3>
-                </div>
-
-                <div className="p-5 sm:p-6 space-y-4">
-                  {block.diagramType && (
-                    <DiagramIllustration type={block.diagramType} />
-                  )}
-
-                  {/* Таблица правил с чередованием строк и цветовой разметкой исключений */}
-                  <div className="overflow-x-auto rounded-xl border border-slate-800/90">
-                    <table className="w-full text-left border-collapse text-xs sm:text-[13px]">
-                      <thead>
-                        <tr
-                          className={`border-b uppercase text-[10px] tracking-wider ${sectionTheme.theadBg}`}
+                    <td className="py-3.5 px-4 font-semibold text-slate-100 leading-relaxed space-y-1.5">
+                      <div>{row.condition}</div>
+                      {isPureExceptionRow && (
+                        <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-200">
+                          Особый случай
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-4">
+                      {row.schema ? (
+                        <span
+                          className={`inline-block font-mono text-[11px] px-2.5 py-1.5 rounded-lg border leading-snug ${
+                            isPureExceptionRow
+                              ? 'bg-amber-500/15 border-amber-400/35 text-amber-200'
+                              : theme.schemaPill
+                          }`}
                         >
-                          <th className="py-3 px-4 font-bold w-1/3">
-                            Правило / Условие
-                          </th>
-                          <th className="py-3 px-4 font-bold w-1/4">
-                            Схема / Маркеры
-                          </th>
-                          <th className="py-3 px-4 font-bold">
-                            Примеры и исключения
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-800/80">
-                        {block.rows.map((row, rIdx) => {
-                          const isExceptionRow =
-                            /исключен|не ставится|никогда не|ошибк|неправильно|без запят/i.test(
-                              row.condition
-                            );
-
-                          const rowBg = isExceptionRow
-                            ? 'bg-rose-950/20 hover:bg-rose-950/30 border-l-4 border-l-rose-500/70'
-                            : rIdx % 2 === 0
-                            ? `${sectionTheme.stripeEven} hover:bg-slate-900/75 border-l-4 border-l-transparent`
-                            : `${sectionTheme.stripeOdd} hover:bg-slate-900/75 border-l-4 border-l-transparent`;
-
+                          {row.schema}
+                        </span>
+                      ) : (
+                        <span className="text-slate-600">—</span>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-4 space-y-2">
+                      {row.examples.map((ex, eIdx) => {
+                        // Если пример формата "ОШИБКА: ... -> ПРАВИЛЬНО: ...", делим на 2 цветных блока
+                        if (ex.includes('->')) {
+                          const [badPart, goodPart] = ex.split('->');
                           return (
-                            <tr
-                              key={rIdx}
-                              className={`transition-colors align-top ${rowBg}`}
+                            <div
+                              key={eIdx}
+                              className="rounded-lg border border-slate-800 overflow-hidden text-xs"
                             >
-                              <td className="py-3.5 px-4 font-semibold text-slate-100 leading-relaxed space-y-1.5">
-                                <div>{row.condition}</div>
-                                {isExceptionRow && (
-                                  <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300">
-                                    Особый случай / Исключение
-                                  </span>
-                                )}
-                              </td>
-                              <td className="py-3.5 px-4">
-                                {row.schema ? (
-                                  <span
-                                    className={`inline-block font-mono text-[11px] px-2.5 py-1 rounded-lg border leading-snug ${
-                                      isExceptionRow
-                                        ? 'bg-rose-500/15 border-rose-500/35 text-rose-200'
-                                        : sectionTheme.schemaPill
-                                    }`}
-                                  >
-                                    {row.schema}
-                                  </span>
-                                ) : (
-                                  <span className="text-slate-600">—</span>
-                                )}
-                              </td>
-                              <td className="py-3.5 px-4 space-y-2">
-                                {row.examples.map((ex, eIdx) => {
-                                  const isExceptionExample =
-                                    /(^|\s)(НО|ИСКЛ\.?|ОШИБКА|НЕПРАВИЛЬНО|БЕЗ запятой|НЕ\s+став|никогда)/i.test(
-                                      ex
-                                    );
-
-                                  return (
-                                    <div
-                                      key={eIdx}
-                                      className={`rounded-lg px-3 py-2 leading-relaxed border flex items-start gap-2 ${
-                                        isExceptionExample
-                                          ? 'bg-rose-500/10 border-rose-500/35 text-rose-100'
-                                          : 'bg-cyan-950/25 border-cyan-500/25 text-slate-100'
-                                      }`}
-                                    >
-                                      <span
-                                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 mt-0.5 ${
-                                          isExceptionExample
-                                            ? 'bg-rose-500/25 text-rose-300'
-                                            : 'bg-emerald-500/20 text-emerald-300'
-                                        }`}
-                                      >
-                                        {isExceptionExample ? '!' : '✓'}
-                                      </span>
-                                      <span>{ex}</span>
-                                    </div>
-                                  );
-                                })}
-                                {row.note && (
-                                  <div className="text-[11px] text-amber-200 bg-amber-500/10 border border-amber-500/25 rounded-lg px-2.5 py-1.5 leading-snug">
-                                    💡 {row.note}
-                                  </div>
-                                )}
-                              </td>
-                            </tr>
+                              <div className="bg-rose-500/15 px-3 py-1.5 text-rose-200 flex items-start gap-2 border-b border-rose-500/20">
+                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500/30 text-rose-200 shrink-0 mt-0.5">
+                                  ✕
+                                </span>
+                                <span>{badPart.trim()}</span>
+                              </div>
+                              <div className="bg-emerald-500/15 px-3 py-1.5 text-emerald-100 flex items-start gap-2">
+                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/30 text-emerald-200 shrink-0 mt-0.5">
+                                  ✓
+                                </span>
+                                <span>{goodPart.trim()}</span>
+                              </div>
+                            </div>
                           );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+                        }
+
+                        const isExceptionExample =
+                          /(^|\s)(НО|ИСКЛ\.?|БЕЗ запятой|НЕ\s+став|никогда)/i.test(
+                            ex
+                          );
+
+                        return (
+                          <div
+                            key={eIdx}
+                            className={`rounded-lg px-3 py-2 leading-relaxed border flex items-start gap-2 ${
+                              isExceptionExample
+                                ? 'bg-amber-500/12 border-amber-400/35 text-amber-100'
+                                : 'bg-emerald-950/30 border-emerald-500/25 text-slate-100'
+                            }`}
+                          >
+                            <span
+                              className={`text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 mt-0.5 ${
+                                isExceptionExample
+                                  ? 'bg-amber-500/25 text-amber-200'
+                                  : 'bg-emerald-500/20 text-emerald-300'
+                              }`}
+                            >
+                              {isExceptionExample ? '!' : '✓'}
+                            </span>
+                            <span>{ex}</span>
+                          </div>
+                        );
+                      })}
+                      {row.note && (
+                        <div className="rounded-lg bg-amber-500/10 border border-amber-400/30 px-3 py-2 text-amber-100 text-xs flex items-start gap-2">
+                          <span className="shrink-0">💡</span>
+                          <span>{row.note}</span>
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+})}
 
 
           {/* Ловушка ФИПИ */}
