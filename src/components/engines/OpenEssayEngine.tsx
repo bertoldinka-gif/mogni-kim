@@ -531,7 +531,7 @@ export const OpenEssayEngine: React.FC<OpenEssayEngineProps> = ({
             )}
           </div>
 
-                                               {(() => {
+          {(() => {
             const isEgeOrOgeEssay =
               question.essayKind === 'ege_27' ||
               question.kimTaskNumber === 27 ||
@@ -547,16 +547,15 @@ export const OpenEssayEngine: React.FC<OpenEssayEngineProps> = ({
               );
             }
 
-            // Разбиваем текст по фрагментам в кавычках «...» и подсвечиваем каждый из них
             const parts = effectivePrompt.split(/(«[^»]+»)/g);
 
             return (
-              <div className="w-full [text-wrap:wrap] text-xs sm:text-sm font-medium text-slate-200 leading-relaxed whitespace-pre-line">
+              <div className="w-full [text-wrap:wrap] text-xs sm:text-sm font-medium text-slate-200 leading-7 whitespace-pre-line">
                 {parts.map((part, idx) =>
                   part.startsWith('«') && part.endsWith('»') ? (
                     <span
                       key={idx}
-                      className="font-bold text-amber-300 bg-amber-500/15 border border-amber-400/35 px-1.5 py-0.5 rounded-md"
+                      className="box-decoration-clone font-bold text-amber-300 bg-amber-500/15 px-1.5 py-0.5 rounded"
                     >
                       {part}
                     </span>
@@ -567,6 +566,7 @@ export const OpenEssayEngine: React.FC<OpenEssayEngineProps> = ({
               </div>
             );
           })()}
+
 
           {isFinalEssay && topicSet.length > 0 && (
             <div className="p-3.5 rounded-xl bg-[#080B14]/85 border border-violet-500/30 space-y-3 mt-2">
