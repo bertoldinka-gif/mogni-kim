@@ -532,9 +532,9 @@ export const OpenEssayEngine: React.FC<OpenEssayEngineProps> = ({
           </div>
 
                               {(() => {
-            const problemMatch =
-              question.essayKind === 'ege_27'
-                ? effectivePrompt.match(/по проблеме[^«]*«([^»]+)»/i)
+                        const problemMatch =
+              question.essayKind === 'ege_27' || question.kimTaskNumber === 27
+                ? effectivePrompt.match(/проблем[еы][^«]*«([^»]+)»/i)
                 : null;
 
             if (!problemMatch) {
