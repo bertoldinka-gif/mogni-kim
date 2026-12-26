@@ -531,13 +531,13 @@ export const OpenEssayEngine: React.FC<OpenEssayEngineProps> = ({
             )}
           </div>
 
-                              {(() => {
-                        const problemMatch =
+                                       {(() => {
+            const problemMatch =
               question.essayKind === 'ege_27' || question.kimTaskNumber === 27
-                ? effectivePrompt.match(/проблем[еы][^«]*«([^»]+)»/i)
+                ? effectivePrompt.match(/(проблем[еы][^«]*)(«[^»]+»)/i)
                 : null;
 
-            if (!problemMatch) {
+            if (!problemMatch || problemMatch.index === undefined) {
               return (
                 <div className="w-full [text-wrap:wrap] text-xs sm:text-sm font-medium text-slate-200 leading-relaxed whitespace-pre-line">
                   {effectivePrompt}
@@ -545,21 +545,18 @@ export const OpenEssayEngine: React.FC<OpenEssayEngineProps> = ({
               );
             }
 
-            const extractedProblem = problemMatch[1].trim();
+            const problemStart = problemMatch.index + problemMatch[1].length;
+            const problemText = problemMatch[2];
+            const beforeText = effectivePrompt.slice(0, problemStart);
+            const afterText = effectivePrompt.slice(problemStart + problemText.length);
 
             return (
-              <div className="space-y-3">
-                <div className="w-full [text-wrap:wrap] text-xs sm:text-sm font-medium text-slate-300 leading-relaxed whitespace-pre-line">
-                  {effectivePrompt}
-                </div>
-                <div className="p-3.5 sm:p-4 rounded-xl bg-gradient-to-r from-amber-500/15 via-violet-500/10 to-transparent border-l-4 border-amber-400 border border-amber-500/30 space-y-1">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
-                    Проблема исходного текста (Задание 27 ЕГЭ)
-                  </div>
-                  <div className="text-sm sm:text-base font-bold text-white leading-snug">
-                    «{extractedProblem}»
-                  </div>
-                </div>
+              <div className="w-full [text-wrap:wrap] text-xs sm:text-sm font-medium text-slate-200 leading-relaxed whitespace-pre-line">
+                {beforeText}
+                <span className="font-bold text-amber-300 bg-amber-500/15 border border-amber-400/35 px-1.5 py-0.5 rounded-md">
+                  {problemText}
+                </span>
+                {afterText}
               </div>
             );
           })()}
