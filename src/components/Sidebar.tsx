@@ -75,7 +75,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       ? user.unlockedTitles
       : [DEFAULT_TITLE];
   const activeTitle = user.activeTitle || DEFAULT_TITLE;
-   const xpToast = useXpDeltaToast(user.xp);
+  const xpToast = useXpDeltaToast(user.xp);
 
   const handleNav = (section: ActiveNavSection) => {
     onSelectSection(section);
@@ -91,11 +91,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
     }
     e.preventDefault();
     handleNav(section);
-  };
-
-  const handleNav = (section: ActiveNavSection) => {
-    onSelectSection(section);
-    onCloseMobile();
   };
 
   const navItemClass = (isActive: boolean) =>
@@ -149,7 +144,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </div>
             </div>
 
-                               <div className="relative flex items-center gap-2 text-xs font-mono-num shrink-0">
+            <div className="relative flex items-center gap-2 text-xs font-mono-num shrink-0">
               <span className="text-violet-400 font-semibold">
                 <AnimatedXpValue value={user.xp} durationMs={600} suffix=" XP" />
               </span>
@@ -217,6 +212,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </select>
           </div>
         </div>
+
         {/* Main Navigation */}
         <nav className="space-y-1" aria-label="Основная навигация">
           <a
@@ -389,6 +385,30 @@ export const Sidebar: React.FC<SidebarProps> = ({
           )}
         </nav>
 
+        {/* Sprints Section */}
+        {sprints.length > 0 && (
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 px-2.5 pt-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <Zap className="w-3.5 h-3.5 text-violet-400" />
+              <span>Спринты</span>
+            </div>
+            {sprints.map((sprint) => (
+              <button
+                key={sprint.id}
+                type="button"
+                onClick={() => {
+                  onStartSprint(sprint);
+                  onCloseMobile();
+                }}
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/40 border-l-2 border-transparent hover:border-violet-400/60 transition-all cursor-pointer whitespace-nowrap text-left"
+              >
+                <Zap className="w-4 h-4 shrink-0 text-violet-400" />
+                <span className="truncate">{sprint.title}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* Footer: Dyslexia Toggle + Portability Backup + Logout */}
       <div className="p-3.5 border-t border-slate-800/80 space-y-2.5">
@@ -439,7 +459,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     </aside>
   );
 
-    return (
+  return (
     <>
       {/* Desktop Fixed Sidebar */}
       <div className="hidden lg:block fixed inset-y-0 left-0 z-30 w-64">
