@@ -5,6 +5,7 @@ import {
   BookmarkX,
   ClipboardCheck,
   Crown,
+  ExternalLink,
   Eye,
   FileText,
   Flame,
@@ -74,7 +75,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
       ? user.unlockedTitles
       : [DEFAULT_TITLE];
   const activeTitle = user.activeTitle || DEFAULT_TITLE;
-  const xpToast = useXpDeltaToast(user.xp);
+   const xpToast = useXpDeltaToast(user.xp);
+
+  const handleNav = (section: ActiveNavSection) => {
+    onSelectSection(section);
+    onCloseMobile();
+  };
+
+  const handleLinkClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    section: ActiveNavSection
+  ) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) {
+      return;
+    }
+    e.preventDefault();
+    handleNav(section);
+  };
 
   const handleNav = (section: ActiveNavSection) => {
     onSelectSection(section);
@@ -200,30 +217,29 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </select>
           </div>
         </div>
-
         {/* Main Navigation */}
         <nav className="space-y-1" aria-label="Основная навигация">
-          <button
-            type="button"
-            onClick={() => handleNav('dashboard')}
+          <a
+            href="?tab=dashboard"
+            onClick={(e) => handleLinkClick(e, 'dashboard')}
             className={navItemClass(activeSection === 'dashboard')}
           >
             <LayoutDashboard className="w-4 h-4 shrink-0 text-violet-400" />
             <span>Дашборд</span>
-          </button>
+          </a>
 
-          <button
-            type="button"
-            onClick={() => handleNav('curriculum')}
+          <a
+            href="?tab=curriculum"
+            onClick={(e) => handleLinkClick(e, 'curriculum')}
             className={navItemClass(activeSection === 'curriculum')}
           >
             <BookOpen className="w-4 h-4 shrink-0 text-cyan-400" />
             <span>Темы / Задания</span>
-          </button>
+          </a>
 
-          <button
-            type="button"
-            onClick={() => handleNav('mistakes')}
+          <a
+            href="?tab=mistakes"
+            onClick={(e) => handleLinkClick(e, 'mistakes')}
             className={`w-full flex items-center justify-between gap-2 px-2.5 py-2.5 rounded-r-lg text-sm font-medium transition-all cursor-pointer whitespace-nowrap ${
               activeSection === 'mistakes'
                 ? 'bg-gradient-to-r from-violet-500/15 to-transparent border-l-2 border-violet-400 text-white'
@@ -239,12 +255,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {mistakeCount}
               </span>
             )}
-          </button>
+          </a>
 
           {/* Attempt History Navigation Item */}
-          <button
-            type="button"
-            onClick={() => handleNav('history')}
+          <a
+            href="?tab=history"
+            onClick={(e) => handleLinkClick(e, 'history')}
             className={`w-full flex items-center justify-between gap-2 px-2.5 py-2.5 rounded-r-lg text-sm font-medium transition-all cursor-pointer whitespace-nowrap ${
               activeSection === 'history'
                 ? 'bg-gradient-to-r from-violet-500/15 to-transparent border-l-2 border-violet-400 text-white'
@@ -260,12 +276,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {historyCount}
               </span>
             )}
-          </button>
+          </a>
 
           {/* Mock Exam Journal Navigation Item */}
-          <button
-            type="button"
-            onClick={() => handleNav('mock_journal')}
+          <a
+            href="?tab=mock_journal"
+            onClick={(e) => handleLinkClick(e, 'mock_journal')}
             className={`w-full flex items-center justify-between gap-2 px-2.5 py-2.5 rounded-r-lg text-sm font-medium transition-all cursor-pointer whitespace-nowrap ${
               activeSection === 'mock_journal'
                 ? 'bg-gradient-to-r from-violet-500/15 to-transparent border-l-2 border-violet-400 text-white'
@@ -281,12 +297,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {mockExamCount}
               </span>
             )}
-          </button>
+          </a>
 
           {/* Saved Essays Archive Navigation Item */}
-          <button
-            type="button"
-            onClick={() => handleNav('saved_essays')}
+          <a
+            href="?tab=saved_essays"
+            onClick={(e) => handleLinkClick(e, 'saved_essays')}
             className={`w-full flex items-center justify-between gap-2 px-2.5 py-2.5 rounded-r-lg text-sm font-medium transition-all cursor-pointer whitespace-nowrap ${
               activeSection === 'saved_essays'
                 ? 'bg-gradient-to-r from-violet-500/15 to-transparent border-l-2 border-violet-400 text-white'
@@ -302,12 +318,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {savedEssaysCount}
               </span>
             )}
-          </button>
+          </a>
 
           {/* Shop Navigation Item */}
-          <button
-            type="button"
-            onClick={() => handleNav('shop')}
+          <a
+            href="?tab=shop"
+            onClick={(e) => handleLinkClick(e, 'shop')}
             className={`w-full flex items-center justify-between gap-2 px-2.5 py-2.5 rounded-r-lg text-sm font-medium transition-all cursor-pointer whitespace-nowrap ${
               activeSection === 'shop'
                 ? 'bg-gradient-to-r from-violet-500/15 to-transparent border-l-2 border-violet-400 text-white'
@@ -321,27 +337,42 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <span className="font-mono-num px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-[11px] font-semibold text-amber-300 shrink-0">
               <AnimatedXpValue value={user.xp} durationMs={600} suffix=" XP" />
             </span>
-          </button>
+          </a>
 
-          {/* Mentor Rule Chat (Справочник) */}
-          <button
-            type="button"
-            onClick={() => handleNav('rules_chat')}
-            className={navItemClass(activeSection === 'rules_chat')}
-          >
-            <Send className="w-4 h-4 shrink-0 text-sky-400" />
-            <span>Справочник</span>
-          </button>
+          {/* Справочник с быстрым открытием в новой вкладке */}
+          <div className="flex items-center gap-1">
+            <a
+              href="?tab=rules_chat"
+              onClick={(e) => handleLinkClick(e, 'rules_chat')}
+              className={`flex-1 flex items-center gap-2.5 px-2.5 py-2.5 rounded-r-lg text-sm font-medium transition-all cursor-pointer whitespace-nowrap ${
+                activeSection === 'rules_chat'
+                  ? 'bg-gradient-to-r from-violet-500/15 to-transparent border-l-2 border-violet-400 text-white'
+                  : 'border-l-2 border-transparent text-slate-300 hover:text-white hover:bg-slate-800/40 rounded-lg'
+              }`}
+            >
+              <Send className="w-4 h-4 shrink-0 text-sky-400" />
+              <span>Справочник</span>
+            </a>
+            <a
+              href="?tab=rules_chat"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Открыть справочник в новой вкладке"
+              className="p-2 rounded-lg text-slate-400 hover:text-sky-300 hover:bg-slate-800/60 transition-colors shrink-0"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
 
           {/* Student Leaderboard (Рейтинг) */}
-          <button
-            type="button"
-            onClick={() => handleNav('leaderboard')}
+          <a
+            href="?tab=leaderboard"
+            onClick={(e) => handleLinkClick(e, 'leaderboard')}
             className={navItemClass(activeSection === 'leaderboard')}
           >
             <Trophy className="w-4 h-4 shrink-0 text-amber-400" />
             <span>Рейтинг</span>
-          </button>
+          </a>
 
           {showMockTest && (
             <button
@@ -358,40 +389,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           )}
         </nav>
 
-        {/* Sprints Section */}
-        <div className="pt-2 border-t border-slate-800/80 space-y-1.5">
-          <button
-            type="button"
-            onClick={() => handleNav('sprints')}
-            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-              activeSection === 'sprints'
-                ? 'text-violet-300'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <span className="flex items-center gap-2">
-              <Zap className="w-3.5 h-3.5 text-amber-400" />
-              <span>Спринты (10 вопр.)</span>
-            </span>
-          </button>
-
-          <div className="space-y-0.5 pl-2">
-            {sprints.map((sprint) => (
-              <button
-                key={sprint.id}
-                type="button"
-                onClick={() => {
-                  onStartSprint(sprint);
-                  onCloseMobile();
-                }}
-                className="w-full text-left px-2.5 py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/40 transition-colors cursor-pointer truncate"
-              >
-                {sprint.title}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
 
       {/* Footer: Dyslexia Toggle + Portability Backup + Logout */}
       <div className="p-3.5 border-t border-slate-800/80 space-y-2.5">
