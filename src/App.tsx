@@ -337,23 +337,24 @@ export default function App() {
     const active = getActiveUser();
     return active ? getCategoryStats(active.nickname) : null;
   });
-  const [activeSection, setActiveSection] = useState<ActiveNavSection>('dashboard');
-  const [difficulty, setDifficulty] = useState<DifficultyLevel>('base');
-  const [activeEgeTab, setActiveEgeTab] = useState<EgeCategoryTab>(() => {
-    try {
-      const saved = localStorage.getItem('mogni_kim_ege_tab');
-      if (
-        saved === 'speech_culture' ||
-        saved === 'spelling' ||
-        saved === 'punctuation' ||
-        saved === 'text_essay'
-      ) {
-        return saved;
-      }
-    } catch {
-      // ignore storage read errors
-    }
-    return 'speech_culture';
+  const [activeSection, setActiveSection] = useState<ActiveNavSection>(() => {
+    if (typeof window === 'undefined') return 'dashboard';
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    const allowedTabs: ActiveNavSection[] = [
+      'dashboard',
+      'curriculum',
+      'mistakes',
+      'history',
+      'mock_journal',
+      'saved_essays',
+      'shop',
+      'rules_chat',
+      'leaderboard',
+      'sprints',
+    ];
+    return tab && allowedTabs.includes(tab as ActiveNavSection)
+      ? (tab as ActiveNavSection)
+      : 'dashboard';
   });
   const [activeSession, setActiveSession] = useState<ActiveSessionConfig | null>(null);
   const [activeBlitzMode, setActiveBlitzMode] = useState<BlitzModeId | null>(null);
