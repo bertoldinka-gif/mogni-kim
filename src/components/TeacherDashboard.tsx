@@ -9,7 +9,8 @@ import {
   Flame,
   GraduationCap,
   History,
- Mail,
+  KeyRound,
+  Mail,
   Maximize2,
   Plus,
   RefreshCw,
@@ -23,6 +24,7 @@ import {
   CloudStudentSummary,
   listAssignmentsFromCloud,
   listStudentsFromCloud,
+  saveProfileToCloud,
   StudentAssignmentItem,
 } from '../utils/cloudSync';
 import { TeacherConstructorModal } from './TeacherConstructorModal';
@@ -63,6 +65,79 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
   const fetchAssignments = async () => {
     const list = await listAssignmentsFromCloud();
     setAssignments(list);
+  };
+    const [isEditingStudentPassword, setIsEditingStudentPassword] = useState(false);
+  const [studentPasswordDraft, setStudentPasswordDraft] = useState('');
+  const [isSavingStudentPassword, setIsSavingStudentPassword] = useState(false);
+  const [studentPasswordNotice, setStudentPasswordNotice] = useState<{
+    type: 'ok' | 'err';
+    text: string;
+  } | null>(null);
+
+  useEffect(() => {
+    setIsEditingStudentPassword(false);
+    setStudentPasswordDraft('');
+    setStudentPasswordNotice(null);
+  }, [selectedId]);
+
+  const handleSaveStudentPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedStudent || !selectedUser) return;
+    const trimmed = studentPasswordDraft.trim();
+    if (trimmed.length < 3) {
+      setStudentPasswordNotice({
+        type: 'err',
+        text: 'Минимум 3 символа.',
+      });
+      return;
+    }
+
+    setIsSavingStudentPassword(true);
+    setStudentPasswordNotice(null);
+
+    const updatedUser = {
+      ...selectedUser,
+      password: trimmed,
+    };
+
+    const nextPayload = {
+      ...selectedStudent.payload,
+      user: updatedUser,
+    };
+
+    try {
+      await saveProfileToCloud({
+        profileId: selectedStudent.profileId,
+        displayName:
+          selectedStudent.displayName || updatedUser.nickname || selectedStudent.profileId,
+        grade: (updatedUser.grade || selectedStudent.grade) as GradeLevel,
+        payload: nextPayload,
+      });
+
+      setStudents((prev) =>
+        prev.map((st) =>
+          st.profileId === selectedStudent.profileId
+            ? { ...st, payload: nextPayload }
+            : st
+        )
+      );
+      setStudentPasswordDraft('');
+      setStudentPasswordNotice({
+        type: 'ok',
+        text: `Новый пароль «${trimmed}» сохранён в облако!`,
+      });
+      window.setTimeout(() => {
+        setIsEditingStudentPassword(false);
+        setStudentPasswordNotice(null);
+      }, 2200);
+    } catch {
+      setStudentPasswordNotice({
+        type: 'err',
+        text: 'Ошибка сохранения в YDB.',
+      });
+    } finally {
+      setIsSavingStudentPassword(false);
+    }
   };
 
   // Карта всех заданий из банка по всем классам, чтобы раскрывать любое задание целиком
@@ -364,18 +439,80 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSendTargetStudentId(selectedStudent.profileId);
-                      setIsConstructorOpen(true);
-                    }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-xs font-semibold text-emerald-200 cursor-pointer"
-                  >
-                    <Mail className="w-3.5 h-3.5" />
-                    <span>Отправить задание</span>
-                  </button>
+                                    <div className="flex items-center gap-2 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsEditingStudentPassword((v) => !v);
+                        setStudentPasswordDraft(selectedUser.password || '');
+                        setStudentPasswordNotice(null);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-xs font-semibold text-amber-200 cursor-pointer"
+                    >
+                      <KeyRound className="w-3.5 h-3.5" />
+                      <span>
+                        Пароль: {selectedUser.password || 'не задан'}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSendTargetStudentId(selectedStudent.profileId);
+                        setIsConstructorOpen(true);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-xs font-semibold text-emerald-200 cursor-pointer"
+                    >
+                      <Mail className="w-3.5 h-3.5" />
+                      <span>Отправить задание</span>
+                    </button>
+                  </div>
                 </div>
+
+                {isEditingStudentPassword && (
+                  <form
+                    onSubmit={handleSaveStudentPassword}
+                    className="p-3 rounded-xl bg-[#080B14] border border-amber-500/35 flex flex-wrap items-center gap-2"
+                  >
+                    <KeyRound className="w-4 h-4 text-amber-400 shrink-0" />
+                    <input
+                      type="text"
+                      value={studentPasswordDraft}
+                      onChange={(e) => setStudentPasswordDraft(e.target.value)}
+                      placeholder="Введите новый пароль ученика..."
+                      className="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+                    />
+                    <button
+                      type="submit"
+                      disabled={isSavingStudentPassword}
+                      className="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs cursor-pointer disabled:opacity-50"
+                    >
+                      {isSavingStudentPassword ? 'Сохранение...' : 'Сохранить пароль'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsEditingStudentPassword(false);
+                        setStudentPasswordNotice(null);
+                      }}
+                      className="px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-xs cursor-pointer"
+                    >
+                      Отмена
+                    </button>
+                    {studentPasswordNotice && (
+                      <div
+                        className={`w-full text-xs pt-1 ${
+                          studentPasswordNotice.type === 'ok'
+                            ? 'text-emerald-300'
+                            : 'text-rose-300'
+                        }`}
+                      >
+                        {studentPasswordNotice.text}
+                      </div>
+                    )}
+                  </form>
+                )}
+
 
                 <div className="grid grid-cols-3 gap-2.5">
                   <div className="p-3 rounded-xl bg-[#080B14] border border-slate-800">
