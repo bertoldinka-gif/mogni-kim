@@ -9,6 +9,7 @@ import {
 import { getDailyChallenge } from './storage';
 
 export const CLOUD_SYNC_URL = 'https://functions.yandexcloud.net/d4eofjo9oghagp8kdcio';
+export const TEACHER_ACCESS_CODE = 'TEACHERLANA2026';
 
 export interface CloudStudentPayload {
   user: UserProfile;
@@ -23,6 +24,13 @@ export interface CloudStudentSummary {
   displayName: string;
   grade: string;
   payload: CloudStudentPayload | null;
+}
+
+export interface CloudLoginResult {
+  ok: boolean;
+  found: boolean;
+  payload?: CloudStudentPayload;
+  error?: string;
 }
 
 const syncTimers = new Map<string, number>();
@@ -88,7 +96,7 @@ export function scheduleCloudSync(
       }
     }
 
-     let gifts = extra?.gifts;
+    let gifts = extra?.gifts;
     if (!gifts) {
       try {
         const byOwner = loadUserGifts(giftOwnerKey);
@@ -113,7 +121,7 @@ export function scheduleCloudSync(
       }
     }
 
-        const payload: CloudStudentPayload = {
+    const payload: CloudStudentPayload = {
       user: compactUserForCloud(user),
       mistakes: (mistakes ?? []).slice(0, 80),
       categoryStats,
@@ -156,6 +164,76 @@ export async function loadProfileFromCloud(
     return null;
   } catch {
     return null;
+  }
+}
+
+export async function loginWithCloud(
+  nickname: string,
+  password: string
+): Promise<CloudLoginResult> {
+  const profileId = nickname.trim().toLowerCase();
+  if (!profileId) {
+    return { ok: false, found: false };
+  }
+
+  try {
+    const res = await fetch(`${CLOUD_SYNC_URL}?action=login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ profileId, password }),
+      credentials: 'omit',
+    });
+    const data = await res.json();
+
+    if (data?.found === false) {
+      return { ok: true, found: false };
+    }
+
+    if (data?.ok && data?.found && data?.profile?.payload?.user) {
+      return {
+        ok: true,
+        found: true,
+        payload: data.profile.payload as CloudStudentPayload,
+      };
+    }
+
+    if (data?.found && !data?.ok) {
+      return {
+        ok: false,
+        found: true,
+        error: data?.error || 'Неверный пароль.',
+      };
+    }
+
+    return { ok: false, found: false };
+  } catch {
+    return { ok: false, found: false };
+  }
+}
+
+export async function setStudentPasswordInCloud(
+  profileId: string,
+  newPassword: string
+): Promise<boolean> {
+  const normalizedId = profileId.trim().toLowerCase();
+  if (!normalizedId) return false;
+
+  try {
+    const res = await fetch(`${CLOUD_SYNC_URL}?action=set_password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        teacherCode: TEACHER_ACCESS_CODE,
+        profileId: normalizedId,
+        newPassword,
+      }),
+      credentials: 'omit',
+    });
+    if (!res.ok) return false;
+    const data = await res.json();
+    return Boolean(data?.ok);
+  } catch {
+    return false;
   }
 }
 
