@@ -359,6 +359,17 @@ export default function App() {
   const [activeSession, setActiveSession] = useState<ActiveSessionConfig | null>(null);
   const [activeBlitzMode, setActiveBlitzMode] = useState<BlitzModeId | null>(null);
   const [sessionNonce, setSessionNonce] = useState(0);
+  const [difficulty, setDifficulty] = useState<DifficultyLevel>(() => {
+    try {
+      const saved = localStorage.getItem('mogni_kim_difficulty');
+      if (saved === 'base' || saved === 'hard') {
+        return saved;
+      }
+    } catch {
+      // ignore storage read errors
+    }
+    return 'base';
+  });
   const [restartAction, setRestartAction] = useState<(() => void) | undefined>(
     undefined
   );
@@ -621,6 +632,15 @@ export default function App() {
     setActiveEgeTab(tab);
     try {
       localStorage.setItem('mogni_kim_ege_tab', tab);
+    } catch {
+      // ignore storage write errors
+    }
+  };
+
+  const handleDifficultyChange = (next: DifficultyLevel) => {
+    setDifficulty(next);
+    try {
+      localStorage.setItem('mogni_kim_difficulty', next);
     } catch {
       // ignore storage write errors
     }
@@ -1459,7 +1479,7 @@ export default function App() {
               difficulty={difficulty}
               activeEgeTab={activeEgeTab}
               onEgeTabChange={handleEgeTabChange}
-              onDifficultyChange={setDifficulty}
+              onDifficultyChange={handleDifficultyChange}
               onStartModule={handleStartModule}
             />
           ) : activeSection === 'shop' ? (
