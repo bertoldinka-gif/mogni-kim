@@ -5,6 +5,8 @@ import {
   BookOpen,
   CheckCircle2,
   Cloud,
+  Eye,
+  EyeOff,
   FileText,
   Flame,
   GraduationCap,
@@ -46,7 +48,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
   const [gradeFilter, setGradeFilter] = useState<'all' | GradeLevel>('all');
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-   const [detailTab, setDetailTab] = useState<'mistakes' | 'history'>('mistakes');
+  const [detailTab, setDetailTab] = useState<'mistakes' | 'history'>('mistakes');
   const [selectedAttempt, setSelectedAttempt] = useState<AttemptRecord | null>(null);
   const [inspectedTask, setInspectedTask] = useState<{
     title: string;
@@ -66,18 +68,20 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
     const list = await listAssignmentsFromCloud();
     setAssignments(list);
   };
-    const [isEditingStudentPassword, setIsEditingStudentPassword] = useState(false);
+  const [isEditingStudentPassword, setIsEditingStudentPassword] = useState(false);
   const [studentPasswordDraft, setStudentPasswordDraft] = useState('');
   const [isSavingStudentPassword, setIsSavingStudentPassword] = useState(false);
   const [studentPasswordNotice, setStudentPasswordNotice] = useState<{
     type: 'ok' | 'err';
     text: string;
   } | null>(null);
+  const [showStudentPassword, setShowStudentPassword] = useState(false);
 
   useEffect(() => {
     setIsEditingStudentPassword(false);
     setStudentPasswordDraft('');
     setStudentPasswordNotice(null);
+    setShowStudentPassword(false);
   }, [selectedId]);
 
   const handleSaveStudentPassword = async (e: React.FormEvent) => {
@@ -189,7 +193,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
     }
   };
 
-   useEffect(() => {
+  useEffect(() => {
     fetchStudents();
     fetchAssignments();
   }, []);
@@ -201,7 +205,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
       const grade = (user?.grade || s.grade) as GradeLevel;
       if (gradeFilter !== 'all' && grade !== gradeFilter) return false;
       if (!q) return true;
-            const name = String(user?.nickname || s.displayName || s.profileId || '').toLowerCase();
+      const name = String(user?.nickname || s.displayName || s.profileId || '').toLowerCase();
       return name.includes(q);
     });
   }, [students, searchQuery, gradeFilter]);
@@ -291,7 +295,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
             />
           </div>
 
-                    <div className="md:col-span-5 flex flex-wrap gap-1.5">
+          <div className="md:col-span-5 flex flex-wrap gap-1.5">
             {(
               Array.of(
                 { id: 'all', label: 'Все программы' },
@@ -423,7 +427,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
               </div>
             ) : (
               <>
-                               {/* Student Header */}
+                {/* Student Header */}
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h2 className="font-display text-lg font-bold text-white">
@@ -439,21 +443,49 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                     </div>
                   </div>
 
-                                    <div className="flex items-center gap-2 flex-wrap">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsEditingStudentPassword((v) => !v);
-                        setStudentPasswordDraft(selectedUser.password || '');
-                        setStudentPasswordNotice(null);
-                      }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-xs font-semibold text-amber-200 cursor-pointer"
-                    >
-                      <KeyRound className="w-3.5 h-3.5" />
-                      <span>
-                        Пароль: {selectedUser.password || 'не задан'}
-                      </span>
-                    </button>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-xs font-semibold text-amber-200">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsEditingStudentPassword((v) => !v);
+                          setStudentPasswordDraft(selectedUser.password || '');
+                          setStudentPasswordNotice(null);
+                        }}
+                        className="inline-flex items-center gap-1.5 cursor-pointer"
+                        title="Нажмите, чтобы изменить пароль"
+                      >
+                        <KeyRound className="w-3.5 h-3.5" />
+                        <span>Пароль:</span>
+                        <span
+                          className={`font-mono-num ${
+                            showStudentPassword ? '' : 'blur-[4px] select-none'
+                          }`}
+                        >
+                          {selectedUser.password || 'не задан'}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setShowStudentPassword((v) => !v);
+                        }}
+                        aria-label={
+                          showStudentPassword ? 'Скрыть пароль' : 'Показать пароль'
+                        }
+                        title={
+                          showStudentPassword ? 'Скрыть пароль' : 'Показать пароль'
+                        }
+                        className="p-1 rounded-md hover:bg-amber-500/20 text-amber-300 cursor-pointer"
+                      >
+                        {showStudentPassword ? (
+                          <EyeOff className="w-3.5 h-3.5" />
+                        ) : (
+                          <Eye className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                    </div>
 
                     <button
                       type="button"
@@ -476,7 +508,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                   >
                     <KeyRound className="w-4 h-4 text-amber-400 shrink-0" />
                     <input
-                      type="text"
+                      type={showStudentPassword ? 'text' : 'password'}
                       value={studentPasswordDraft}
                       onChange={(e) => setStudentPasswordDraft(e.target.value)}
                       placeholder="Введите новый пароль ученика..."
@@ -513,7 +545,6 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                   </form>
                 )}
 
-
                 <div className="grid grid-cols-3 gap-2.5">
                   <div className="p-3 rounded-xl bg-[#080B14] border border-slate-800">
                     <div className="text-[10px] uppercase tracking-wider text-slate-500">Опыт</div>
@@ -534,6 +565,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                     </div>
                   </div>
                 </div>
+
                 {(() => {
                   const studentAssignments = assignments.filter(
                     (a) => a.studentId === selectedStudent.profileId
@@ -608,9 +640,8 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                   </button>
                 </div>
 
-                              {/* Tab Content */}
-                                {/* Tab Content */}
-                                {detailTab === 'mistakes' && (
+                {/* Tab Content */}
+                {detailTab === 'mistakes' && (
                   <div className="space-y-2.5">
                     {selectedMistakes.length === 0 ? (
                       <div className="p-6 text-center text-xs text-slate-400">
@@ -723,86 +754,86 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                     )}
                   </div>
                 )}
-            {detailTab === 'history' && (
-              <div className="space-y-3">
-                {selectedAttempts.length === 0 && selectedMocks.length === 0 ? (
-                  <div className="p-6 rounded-xl bg-[#080B14]/70 border border-slate-800 text-center text-xs text-slate-400">
-                    История попыток пока пуста.
-                  </div>
-                ) : (
-                  selectedAttempts.slice(0, 40).map((att) => (
-                    <div
-                      key={att.id}
-                      onClick={() => setSelectedAttempt(att)}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          setSelectedAttempt(att);
-                        }
-                      }}
-                      className={`p-3.5 rounded-xl border transition-all cursor-pointer group flex items-start justify-between gap-3 text-xs ${
-                        att.isCorrect
-                          ? 'bg-[#080B14]/85 border-slate-800 hover:border-emerald-500/50 hover:bg-emerald-500/5'
-                          : 'bg-[#080B14]/85 border-slate-800 hover:border-rose-500/50 hover:bg-rose-500/5'
-                      }`}
-                    >
-                      <div className="min-w-0 space-y-1">
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-violet-300 truncate">
-                            {att.moduleTitle || 'Тренировочное задание'}
-                          </span>
-                          <span className="hidden sm:inline text-[11px] text-violet-400 opacity-0 group-hover:opacity-100 transition-opacity">
-                            · Открыть задание →
-                          </span>
-                        </div>
-                        {att.previewText && (
-                          <div className="text-slate-200 line-clamp-2">
-                            {att.previewText}
-                          </div>
-                        )}
-                        <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
-                          <span>
-                            {att.timestamp
-                              ? new Date(att.timestamp).toLocaleString('ru-RU')
-                              : '—'}
-                          </span>
-                          {att.userAnswer && (
-                            <span>
-                              · Ответ: <strong className="text-slate-300">{att.userAnswer}</strong>
-                            </span>
-                          )}
-                          {!att.isCorrect && att.correctAnswer && (
-                            <span>
-                              · Верно: <strong className="text-emerald-300">{att.correctAnswer}</strong>
-                            </span>
-                          )}
-                        </div>
-                      </div>
 
-                      <span
-                        className={`px-2 py-0.5 rounded text-[11px] font-medium shrink-0 ${
-                          att.isCorrect
-                            ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-300'
-                            : 'bg-rose-500/15 border border-rose-500/30 text-rose-300'
-                        }`}
-                      >
-                        {att.isCorrect ? 'Верно' : 'Ошибка'}
-                      </span>
-                    </div>
-                  ))
+                {detailTab === 'history' && (
+                  <div className="space-y-3">
+                    {selectedAttempts.length === 0 && selectedMocks.length === 0 ? (
+                      <div className="p-6 rounded-xl bg-[#080B14]/70 border border-slate-800 text-center text-xs text-slate-400">
+                        История попыток пока пуста.
+                      </div>
+                    ) : (
+                      selectedAttempts.slice(0, 40).map((att) => (
+                        <div
+                          key={att.id}
+                          onClick={() => setSelectedAttempt(att)}
+                          role="button"
+                          tabIndex={0}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              setSelectedAttempt(att);
+                            }
+                          }}
+                          className={`p-3.5 rounded-xl border transition-all cursor-pointer group flex items-start justify-between gap-3 text-xs ${
+                            att.isCorrect
+                              ? 'bg-[#080B14]/85 border-slate-800 hover:border-emerald-500/50 hover:bg-emerald-500/5'
+                              : 'bg-[#080B14]/85 border-slate-800 hover:border-rose-500/50 hover:bg-rose-500/5'
+                          }`}
+                        >
+                          <div className="min-w-0 space-y-1">
+                            <div className="flex items-center gap-2">
+                              <span className="font-semibold text-violet-300 truncate">
+                                {att.moduleTitle || 'Тренировочное задание'}
+                              </span>
+                              <span className="hidden sm:inline text-[11px] text-violet-400 opacity-0 group-hover:opacity-100 transition-opacity">
+                                · Открыть задание →
+                              </span>
+                            </div>
+                            {att.previewText && (
+                              <div className="text-slate-200 line-clamp-2">
+                                {att.previewText}
+                              </div>
+                            )}
+                            <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                              <span>
+                                {att.timestamp
+                                  ? new Date(att.timestamp).toLocaleString('ru-RU')
+                                  : '—'}
+                              </span>
+                              {att.userAnswer && (
+                                <span>
+                                  · Ответ: <strong className="text-slate-300">{att.userAnswer}</strong>
+                                </span>
+                              )}
+                              {!att.isCorrect && att.correctAnswer && (
+                                <span>
+                                  · Верно: <strong className="text-emerald-300">{att.correctAnswer}</strong>
+                                </span>
+                              )}
+                            </div>
+                          </div>
+
+                          <span
+                            className={`px-2 py-0.5 rounded text-[11px] font-medium shrink-0 ${
+                              att.isCorrect
+                                ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-300'
+                                : 'bg-rose-500/15 border border-rose-500/30 text-rose-300'
+                            }`}
+                          >
+                            {att.isCorrect ? 'Верно' : 'Ошибка'}
+                          </span>
+                        </div>
+                      ))
+                    )}
+                  </div>
                 )}
-              </div>
+              </>
             )}
-          </>
-        )}
           </div>
         </div>
       </main>
 
-            {/* Модальное окно просмотра задания из папки ошибок */}
-           {/* Модальное окно просмотра задания из папки ошибок */}
+      {/* Модальное окно просмотра задания из папки ошибок */}
       {inspectedTask && (
         <div
           onClick={() => setInspectedTask(null)}
@@ -838,7 +869,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
               const q = inspectedTask.question as Record<string, any>;
               const options: string[] | null = Array.isArray(q.options) ? q.options : null;
 
-                       const rawCorrect = q.correctAnswer ?? q.correctIndex ?? q.answer;
+              const rawCorrect = q.correctAnswer ?? q.correctIndex ?? q.answer;
               const correctIndices: number[] = Array.isArray(rawCorrect)
                 ? rawCorrect.filter((v): v is number => typeof v === 'number')
                 : typeof rawCorrect === 'number'
@@ -906,7 +937,6 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                     </div>
                   )}
 
-
                   {options && (
                     <div className="space-y-1.5">
                       <div className="text-xs font-semibold text-slate-400">
@@ -952,11 +982,12 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                       })}
                     </div>
                   )}
-                                {(q?.sentenceTemplate || q?.textTemplate) && (
-                <div className="p-3.5 rounded-xl bg-[#080B14] border border-slate-800 text-xs sm:text-sm text-slate-200 whitespace-pre-line leading-relaxed">
-                  {q.sentenceTemplate || q.textTemplate}
-                </div>
-              )}
+
+                  {(q?.sentenceTemplate || q?.textTemplate) && (
+                    <div className="p-3.5 rounded-xl bg-[#080B14] border border-slate-800 text-xs sm:text-sm text-slate-200 whitespace-pre-line leading-relaxed">
+                      {q.sentenceTemplate || q.textTemplate}
+                    </div>
+                  )}
 
                   {Array.isArray(q?.rows) && q.rows.length > 0 && (
                     <div className="p-3 rounded-xl bg-slate-950/90 border border-slate-800 text-xs sm:text-sm text-slate-200 space-y-1.5 leading-relaxed">
@@ -1001,6 +1032,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                       })}
                     </div>
                   )}
+
                   {Array.isArray(q?.leftItems) && q.leftItems.length > 0 && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
                       <div className="p-3.5 rounded-xl bg-[#080B14] border border-slate-800 space-y-1.5 leading-relaxed">
@@ -1110,8 +1142,8 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
               </button>
             </div>
 
-                                  {(() => {
-                            const resolvedSnapshot = resolveFullQuestion(
+            {(() => {
+              const resolvedSnapshot = resolveFullQuestion(
                 selectedAttempt.questionId,
                 selectedAttempt.questionSnapshot
               );
@@ -1231,7 +1263,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                     </div>
                   )}
 
-                                   {Array.isArray(snap.leftItems) && Array.isArray(snap.rightItems) && (
+                  {Array.isArray(snap.leftItems) && Array.isArray(snap.rightItems) && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
                       <div className="p-3 rounded-xl bg-[#080B14]/90 border border-slate-800 space-y-1">
                         {snap.leftItems.map((item: any, idx: number) => (
@@ -1295,14 +1327,15 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
           </div>
         </div>
       )}
-         {isConstructorOpen && (
-     <TeacherConstructorModal
-       students={students}
-       initialStudentId={sendTargetStudentId}
-       onClose={() => setIsConstructorOpen(false)}
-       onAssignmentSent={fetchAssignments}
-     />
-   )}
+
+      {isConstructorOpen && (
+        <TeacherConstructorModal
+          students={students}
+          initialStudentId={sendTargetStudentId}
+          onClose={() => setIsConstructorOpen(false)}
+          onAssignmentSent={fetchAssignments}
+        />
+      )}
     </div>
   );
 }
