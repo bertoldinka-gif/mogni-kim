@@ -1940,4 +1940,19 @@ export function sellOwnedGift(
 
   return { user: updated, earnedXp };
 }
+export function changeUserPassword(
+  user: UserProfile,
+  newPassword: string
+): { ok: boolean; user?: UserProfile; error?: string } {
+  const trimmed = newPassword.trim();
+  if (trimmed.length < 3) {
+    return { ok: false, error: 'Пароль должен содержать минимум 3 символа.' };
+  }
+  const normalized = normalizeUser(user);
+  const updated = updateUserProfile({
+    ...normalized,
+    password: trimmed,
+  });
+  return { ok: true, user: updated };
+}
 
