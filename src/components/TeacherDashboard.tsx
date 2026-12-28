@@ -26,7 +26,7 @@ import {
   CloudStudentSummary,
   listAssignmentsFromCloud,
   listStudentsFromCloud,
-  saveProfileToCloud,
+  setStudentPasswordInCloud,
   StudentAssignmentItem,
 } from '../utils/cloudSync';
 import { TeacherConstructorModal } from './TeacherConstructorModal';
@@ -68,6 +68,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
     const list = await listAssignmentsFromCloud();
     setAssignments(list);
   };
+
   const [isEditingStudentPassword, setIsEditingStudentPassword] = useState(false);
   const [studentPasswordDraft, setStudentPasswordDraft] = useState('');
   const [isSavingStudentPassword, setIsSavingStudentPassword] = useState(false);
@@ -76,6 +77,8 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
     text: string;
   } | null>(null);
   const [showStudentPassword, setShowStudentPassword] = useState(false);
+  // Локально храним только что заданный пароль, т.к. GET ?action=list больше не отдаёт пароли.
+  const [freshPasswords, setFreshPasswords] = useState<Record<string, string>>({});
 
   useEffect(() => {
     setIsEditingStudentPassword(false);
@@ -99,32 +102,20 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
     setIsSavingStudentPassword(true);
     setStudentPasswordNotice(null);
 
-    const updatedUser = {
-      ...selectedUser,
-      password: trimmed,
-    };
-
-    const nextPayload = {
-      ...selectedStudent.payload,
-      user: updatedUser,
-    };
-
     try {
-      await saveProfileToCloud({
-        profileId: selectedStudent.profileId,
-        displayName:
-          selectedStudent.displayName || updatedUser.nickname || selectedStudent.profileId,
-        grade: (updatedUser.grade || selectedStudent.grade) as GradeLevel,
-        payload: nextPayload,
-      });
+      const ok = await setStudentPasswordInCloud(selectedStudent.profileId, trimmed);
+      if (!ok) {
+        setStudentPasswordNotice({
+          type: 'err',
+          text: 'Ошибка сохранения в YDB.',
+        });
+        return;
+      }
 
-      setStudents((prev) =>
-        prev.map((st) =>
-          st.profileId === selectedStudent.profileId
-            ? { ...st, payload: nextPayload }
-            : st
-        )
-      );
+      setFreshPasswords((prev) => ({
+        ...prev,
+        [selectedStudent.profileId]: trimmed,
+      }));
       setStudentPasswordDraft('');
       setStudentPasswordNotice({
         type: 'ok',
@@ -223,6 +214,11 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
   const selectedEssays = selectedUser?.savedEssays ?? [];
   const selectedAttempts = selectedUser?.attemptHistory ?? [];
   const selectedMocks = selectedUser?.mockExamHistory ?? [];
+
+  // Пароль, который учитель только что задал в этой сессии (GET ?action=list пароли не отдаёт).
+  const selectedFreshPassword = selectedStudent
+    ? freshPasswords[selectedStudent.profileId]
+    : undefined;
 
   return (
     <div className="min-h-screen bg-[#080B14] text-slate-100">
@@ -449,42 +445,50 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onExit }) =>
                         type="button"
                         onClick={() => {
                           setIsEditingStudentPassword((v) => !v);
-                          setStudentPasswordDraft(selectedUser.password || '');
+                          setStudentPasswordDraft(selectedFreshPassword || '');
                           setStudentPasswordNotice(null);
                         }}
                         className="inline-flex items-center gap-1.5 cursor-pointer"
                         title="Нажмите, чтобы изменить пароль"
                       >
                         <KeyRound className="w-3.5 h-3.5" />
-                        <span>Пароль:</span>
-                        <span
-                          className={`font-mono-num ${
-                            showStudentPassword ? '' : 'blur-[4px] select-none'
-                          }`}
-                        >
-                          {selectedUser.password || 'не задан'}
-                        </span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setShowStudentPassword((v) => !v);
-                        }}
-                        aria-label={
-                          showStudentPassword ? 'Скрыть пароль' : 'Показать пароль'
-                        }
-                        title={
-                          showStudentPassword ? 'Скрыть пароль' : 'Показать пароль'
-                        }
-                        className="p-1 rounded-md hover:bg-amber-500/20 text-amber-300 cursor-pointer"
-                      >
-                        {showStudentPassword ? (
-                          <EyeOff className="w-3.5 h-3.5" />
+                        {selectedFreshPassword ? (
+                          <>
+                            <span>Пароль:</span>
+                            <span
+                              className={`font-mono-num ${
+                                showStudentPassword ? '' : 'blur-[4px] select-none'
+                              }`}
+                            >
+                              {selectedFreshPassword}
+                            </span>
+                          </>
                         ) : (
-                          <Eye className="w-3.5 h-3.5" />
+                          <span>Сменить пароль</span>
                         )}
                       </button>
+                      {selectedFreshPassword && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setShowStudentPassword((v) => !v);
+                          }}
+                          aria-label={
+                            showStudentPassword ? 'Скрыть пароль' : 'Показать пароль'
+                          }
+                          title={
+                            showStudentPassword ? 'Скрыть пароль' : 'Показать пароль'
+                          }
+                          className="p-1 rounded-md hover:bg-amber-500/20 text-amber-300 cursor-pointer"
+                        >
+                          {showStudentPassword ? (
+                            <EyeOff className="w-3.5 h-3.5" />
+                          ) : (
+                            <Eye className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+                      )}
                     </div>
 
                     <button
