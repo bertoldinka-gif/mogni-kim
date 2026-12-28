@@ -22,7 +22,7 @@ import {
   loginSavedProfile,
   registerOrLoginUser,
 } from '../utils/storage';
-import { loadProfileFromCloud } from '../utils/cloudSync';
+import { loadProfileFromCloud, loginWithCloud } from '../utils/cloudSync';
 import { LogoMark } from './LogoMark';
 import { MentorAvatar } from './MentorAvatar';
 
@@ -98,11 +98,11 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated, onTeach
     }
   };
 
-    const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
-        // 1. Вход в Кабинет учителя по никнейму "Учитель" / "teacher" и коду TEACHERLANA2026
+    // 1. Вход в Кабинет учителя по никнейму "Учитель" / "teacher" и коду TEACHERLANA2026
     const cleanNick = nickname.trim().toLowerCase();
     if (
       (cleanNick === 'учитель' || cleanNick === 'teacher') &&
@@ -123,21 +123,24 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated, onTeach
       }
     }
 
-    // 2. При ВХОДЕ сначала всегда подтягиваем свежий профиль из облака YDB,
-    // чтобы на телефоне / втором устройстве обновились темы, наставники, подарки и XP
+    // 2. При ВХОДЕ сначала проверяем пароль на сервере через защищённый POST ?action=login
     if (mode === 'login') {
       setIsCheckingCloud(true);
       try {
-        const cloudPayload = await loadProfileFromCloud(nickname);
-        if (cloudPayload?.user) {
-          if (cloudPayload.user.password !== password) {
-            setError('Неверный пароль.');
-            return;
-          }
-          const restored = applyCloudProfilePayload(cloudPayload);
+        const res = await loginWithCloud(nickname, password);
+        if (res.found && !res.ok) {
+          setError(res.error || 'Неверный пароль.');
+          return;
+        }
+        if (res.found && res.ok && res.payload?.user) {
+          const restored = applyCloudProfilePayload({
+            ...res.payload,
+            user: { ...res.payload.user, password },
+          });
           onAuthenticated(restored);
           return;
         }
+        // res.found === false — профиль в облаке не найден, пробуем локальный вход ниже
       } catch {
         // Если облако временно недоступно — откатываемся к локальному входу ниже
       } finally {
@@ -172,7 +175,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated, onTeach
       setError(localResult.error);
     }
   };
-  
+
   return (
     <div className="relative min-h-screen bg-[#080B14] text-slate-100 flex items-center justify-center p-4 sm:p-6 overflow-hidden">
       {/* Ambient Radial Glow */}
@@ -406,7 +409,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated, onTeach
                     </div>
                   </div>
 
-                                    <div>
+                  <div>
                     <label
                       htmlFor="auth-password"
                       className="block text-xs font-medium text-slate-300 mb-1.5"
