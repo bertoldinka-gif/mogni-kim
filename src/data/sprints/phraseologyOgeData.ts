@@ -1,4 +1,4 @@
-import { PhraseologyHighlightQuestion } from '../types/platform';
+import { PhraseologyHighlightQuestion } from '../../types/platform';
 
 export const phraseologyOgeQuestions: PhraseologyHighlightQuestion[] = [
   {
