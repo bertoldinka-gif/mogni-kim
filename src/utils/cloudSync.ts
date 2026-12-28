@@ -120,6 +120,33 @@ export function scheduleCloudSync(
       gifts,
       dailyChallenge,
     };
+export async function saveProfileToCloud(params: {
+  profileId: string;
+  displayName: string;
+  grade: string;
+  payload: CloudStudentPayload;
+}): Promise<boolean> {
+  try {
+    const res = await fetch(CLOUD_SYNC_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        profileId: params.profileId,
+        displayName: params.displayName,
+        grade: params.grade,
+        payload: {
+          ...params.payload,
+          user: compactUserForCloud(params.payload.user),
+        },
+      }),
+    });
+    if (!res.ok) return false;
+    const data = await res.json();
+    return Boolean(data?.ok);
+  } catch {
+    return false;
+  }
+}
 
     fetch(CLOUD_SYNC_URL, {
       method: 'POST',
