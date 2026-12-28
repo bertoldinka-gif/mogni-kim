@@ -113,13 +113,67 @@ export function scheduleCloudSync(
       }
     }
 
-    const payload: CloudStudentPayload = {
+        const payload: CloudStudentPayload = {
       user: compactUserForCloud(user),
       mistakes: (mistakes ?? []).slice(0, 80),
       categoryStats,
       gifts,
       dailyChallenge,
     };
+
+    fetch(CLOUD_SYNC_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        profileId,
+        displayName: user.nickname,
+        grade: user.grade,
+        payload,
+      }),
+      credentials: 'omit',
+    }).catch(() => {
+      // Локальное сохранение уже произошло в storage.ts
+    });
+  }, 1200);
+
+  syncTimers.set(profileId, timerId);
+}
+
+export async function loadProfileFromCloud(
+  nickname: string
+): Promise<CloudStudentPayload | null> {
+  const profileId = nickname.trim().toLowerCase();
+  if (!profileId) return null;
+
+  try {
+    const url = `${CLOUD_SYNC_URL}?action=load&profileId=${encodeURIComponent(profileId)}`;
+    const res = await fetch(url, { method: 'GET', credentials: 'omit' });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (data?.ok && data?.profile?.payload?.user) {
+      return data.profile.payload as CloudStudentPayload;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export async function listStudentsFromCloud(): Promise<CloudStudentSummary[]> {
+  try {
+    const url = `${CLOUD_SYNC_URL}?action=list`;
+    const res = await fetch(url, { method: 'GET', credentials: 'omit' });
+    if (!res.ok) return [];
+    const data = await res.json();
+    if (data?.ok && Array.isArray(data.students)) {
+      return data.students as CloudStudentSummary[];
+    }
+    return [];
+  } catch {
+    return [];
+  }
+}
+
 export async function saveProfileToCloud(params: {
   profileId: string;
   displayName: string;
@@ -139,6 +193,7 @@ export async function saveProfileToCloud(params: {
           user: compactUserForCloud(params.payload.user),
         },
       }),
+      credentials: 'omit',
     });
     if (!res.ok) return false;
     const data = await res.json();
@@ -147,6 +202,7 @@ export async function saveProfileToCloud(params: {
     return false;
   }
 }
+
 
     fetch(CLOUD_SYNC_URL, {
       method: 'POST',
