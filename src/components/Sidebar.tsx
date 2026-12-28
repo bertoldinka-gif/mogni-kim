@@ -9,6 +9,7 @@ import {
   Eye,
   FileText,
   Flame,
+  KeyRound,
   Shield,
   Gift,
   History,
@@ -30,6 +31,7 @@ import {
 import { AnimatedXpValue, FloatingXpBadge, useXpDeltaToast } from './AnimatedXpCounter';
 import { LogoMark } from './LogoMark';
 import { MentorAvatar } from './MentorAvatar';
+import { changeUserPassword } from '../utils/storage';
 
 interface SidebarProps {
   user: UserProfile;
@@ -81,6 +83,31 @@ export const Sidebar: React.FC<SidebarProps> = ({
     onSelectSection(section);
     onCloseMobile();
   };
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+const [newPasswordInput, setNewPasswordInput] = useState('');
+const [passwordStatus, setPasswordStatus] = useState<{
+  type: 'ok' | 'err';
+  text: string;
+} | null>(null);
+
+const handlePasswordSave = (e: React.FormEvent) => {
+  e.preventDefault();
+  const res = changeUserPassword(user, newPasswordInput);
+  if (!res.ok || !res.user) {
+    setPasswordStatus({
+      type: 'err',
+      text: res.error || 'Не удалось изменить пароль.',
+    });
+    return;
+  }
+  onProfileRestored(res.user);
+  setNewPasswordInput('');
+  setPasswordStatus({ type: 'ok', text: 'Пароль обновлён!' });
+  window.setTimeout(() => {
+    setIsChangingPassword(false);
+    setPasswordStatus(null);
+  }, 1400);
+};
 
   const handleLinkClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -446,6 +473,61 @@ export const Sidebar: React.FC<SidebarProps> = ({
             />
           </span>
         </button>
+     <button
+       type="button"
+       onClick={() => {
+         setIsChangingPassword((v) => !v);
+         setPasswordStatus(null);
+       }}
+       className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-amber-200 hover:bg-slate-800/60 transition-colors cursor-pointer"
+     >
+       <KeyRound className="w-4 h-4 shrink-0 text-amber-400" />
+       <span>Сменить пароль</span>
+     </button>
+
+     {isChangingPassword && (
+       <form
+         onSubmit={handlePasswordSave}
+         className="p-2.5 rounded-xl bg-[#080B14] border border-slate-800 space-y-2"
+       >
+         <input
+           type="text"
+           value={newPasswordInput}
+           onChange={(e) => setNewPasswordInput(e.target.value)}
+           placeholder="Новый пароль (от 3 симв.)"
+           className="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+         />
+         {passwordStatus && (
+           <div
+             className={`text-[11px] ${
+               passwordStatus.type === 'ok'
+                 ? 'text-emerald-300'
+                 : 'text-rose-300'
+             }`}
+           >
+             {passwordStatus.text}
+           </div>
+         )}
+         <div className="flex items-center gap-1.5">
+           <button
+             type="submit"
+             className="flex-1 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs cursor-pointer"
+           >
+             Сохранить
+           </button>
+           <button
+             type="button"
+             onClick={() => {
+               setIsChangingPassword(false);
+               setPasswordStatus(null);
+             }}
+             className="px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-xs cursor-pointer"
+           >
+             Отмена
+           </button>
+         </div>
+       </form>
+     )}
 
         <button
           type="button"
