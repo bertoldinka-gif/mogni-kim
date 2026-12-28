@@ -35,6 +35,7 @@ import {
   proofreadQuestions7to8,
 } from './proofreadTasks';
 import { subordinateClausesQuestions } from './sprints/subordinateClauses';
+import { phraseologyOgeQuestions } from './sprints/phraseologyOgeData';
 
 export const GRADE_LABELS: Record<GradeLevel, string> = {
   grades_2_4: '2–4 классы',
@@ -122,6 +123,10 @@ export function getSprintsForGrade(grade: GradeLevel): SprintModule[] {
   return ALL_SPRINTS.filter((s) => s.availableFor.includes(grade)).map((s) => {
     if (s.id === 'vocabulary') {
       return { ...s, questions: getVocabularyWordsForGrade(grade) };
+    }
+    if (s.id === 'phraseology') {
+      if (grade === 'ege') return s;
+      return { ...s, questions: phraseologyOgeQuestions };
     }
     if (s.id === 'text_cloze' || s.id === 'dictation') {
       if (grade === 'grades_2_4') return { ...s, questions: textClozeQuestions2to4 };
