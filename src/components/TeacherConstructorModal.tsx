@@ -152,6 +152,10 @@ export const TeacherConstructorModal: React.FC<TeacherConstructorModalProps> = (
         '-': ['-', 'ъ'],
         ъ: ['ъ', 'ь', '-'],
         ь: ['ь', 'ъ', '-'],
+        с: ['с', 'з'],
+        з: ['з', 'с'],
+        т: ['т', 'д'],
+        д: ['д', 'т'],
       };
       const options =
         pairMap[expectedLetter] || [expectedLetter, expectedLetter === 'о' ? 'а' : 'о'];
