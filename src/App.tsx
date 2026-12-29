@@ -1182,7 +1182,7 @@ export default function App() {
         }
       );
     }
-
+ };
   const handleSaveEssay = (
     entry: Omit<SavedEssayRecord, 'id' | 'timestamp'> & { id?: string }
   ): SavedEssayRecord | void => {
