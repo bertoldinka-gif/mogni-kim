@@ -1140,15 +1140,20 @@ export default function App() {
     }
 
     // Отправляем процент выполнения в кабинет учителя, если ученик проходил назначенное задание
+    const cleanModuleId = moduleId.replace(/^custom_/, '');
     const matchedAssignment =
       (activeAssignmentId
         ? studentAssignments.find((a) => a.assignId === activeAssignmentId)
         : undefined) ??
-      studentAssignments.find(
-        (a) =>
+      studentAssignments.find((a) => {
+        const cleanSourceId = a.sourceId.includes('::')
+          ? a.sourceId.split('::')[1]
+          : a.sourceId;
+        return (
           (a.status === 'new' || a.scorePercent === 0) &&
-          (a.sourceId === moduleId || `custom_${a.sourceId}` === moduleId)
-      );
+          (cleanSourceId === cleanModuleId || a.sourceId === moduleId)
+        );
+      });
 
     if (matchedAssignment) {
       setActiveAssignmentId(null);
@@ -1160,6 +1165,15 @@ export default function App() {
           ? Math.round((mockExamResult.score / mockExamResult.maxScore) * 100)
           : 100;
 
+      // Сразу убираем письмо из списка «новых» на экране ученика
+      setStudentAssignments((prev) =>
+        prev.map((a) =>
+          a.assignId === matchedAssignment.assignId
+            ? { ...a, status: 'done', scorePercent }
+            : a
+        )
+      );
+
       completeAssignmentInCloud(matchedAssignment.assignId, scorePercent).then(
         () => {
           if (latestUser.nickname) {
@@ -1168,7 +1182,6 @@ export default function App() {
         }
       );
     }
-  };
 
   const handleSaveEssay = (
     entry: Omit<SavedEssayRecord, 'id' | 'timestamp'> & { id?: string }
