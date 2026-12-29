@@ -1140,20 +1140,32 @@ export default function App() {
     }
 
     // Отправляем процент выполнения в кабинет учителя, если ученик проходил назначенное задание
-    const cleanModuleId = moduleId.replace(/^custom_/, '');
+    const normalizeAssignKey = (raw: string) => {
+      const noGrade = raw.includes('::') ? raw.split('::')[1] : raw;
+      return noGrade.replace(/^custom_/, '').replace(/^sprint-/, '').trim();
+    };
+
+    const cleanModuleId = normalizeAssignKey(moduleId);
+    const currentSessionTitle = activeSession?.title?.trim().toLowerCase() || '';
+
     const matchedAssignment =
       (activeAssignmentId
         ? studentAssignments.find((a) => a.assignId === activeAssignmentId)
         : undefined) ??
       studentAssignments.find((a) => {
-        const cleanSourceId = a.sourceId.includes('::')
-          ? a.sourceId.split('::')[1]
-          : a.sourceId;
-        return (
-          (a.status === 'new' || a.scorePercent === 0) &&
-          (cleanSourceId === cleanModuleId || a.sourceId === moduleId)
-        );
+        const isPending = a.status === 'new' || a.scorePercent === 0;
+        if (!isPending) return false;
+
+        const cleanSourceId = normalizeAssignKey(a.sourceId);
+        const isSameId =
+          cleanSourceId === cleanModuleId || a.sourceId === moduleId;
+        const isSameTitle =
+          Boolean(currentSessionTitle) &&
+          a.title.trim().toLowerCase() === currentSessionTitle;
+
+        return isSameId || isSameTitle;
       });
+
 
     if (matchedAssignment) {
       setActiveAssignmentId(null);
