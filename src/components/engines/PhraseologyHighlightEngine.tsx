@@ -116,10 +116,21 @@ export const PhraseologyHighlightEngine: React.FC<PhraseologyHighlightEngineProp
   () => parseParagraphTokens(question?.paragraph || (question as any)?.sentence || ''),
   [question]
 );
-const targetIndices = useMemo(
-  () => findTargetIndices(tokens, question?.targetPhrase || ''),
-  [tokens, question]
-);
+  const targetIndices = useMemo(
+    () => findTargetIndices(tokens, question?.targetPhrase || ''),
+    [tokens, question]
+  );
+
+  const acceptedIndexSets = useMemo(() => {
+    const rawList = [
+      question?.targetPhrase || '',
+      ...(question?.acceptedPhrases ?? []),
+    ].filter(Boolean);
+
+    return rawList
+      .map((phrase) => findTargetIndices(tokens, phrase))
+      .filter((arr) => arr.length > 0);
+  }, [tokens, question]);
 
   const [selectedIndices, setSelectedIndices] = useState<number[]>(
     () => savedState?.userState?.selectedIndices ?? []
@@ -167,16 +178,19 @@ const targetIndices = useMemo(
     );
   };
 
-  const handleSubmit = () => {
+   const handleSubmit = () => {
     if (submitted || selectedIndices.length === 0) return;
 
     const sortedSelected = [...selectedIndices].sort((a, b) => a - b);
-    const sortedTarget = [...targetIndices].sort((a, b) => a - b);
 
-    const exactMatch =
-      sortedTarget.length > 0 &&
-      sortedSelected.length === sortedTarget.length &&
-      sortedSelected.every((val, i) => val === sortedTarget[i]);
+    const exactMatch = acceptedIndexSets.some((variant) => {
+      const sortedVariant = [...variant].sort((a, b) => a - b);
+      return (
+        sortedVariant.length > 0 &&
+        sortedSelected.length === sortedVariant.length &&
+        sortedSelected.every((val, i) => val === sortedVariant[i])
+      );
+    });
 
     let quote: string | null = null;
     if (activeMentor) {
@@ -233,9 +247,9 @@ const targetIndices = useMemo(
 
         {/* Clickable Paragraph Container */}
         <div className="p-4 sm:p-6 rounded-xl bg-[#080B14]/85 border border-slate-800/90 leading-relaxed text-base sm:text-[17px] text-slate-200 flex flex-wrap items-baseline gap-y-2">
-          {tokens.map((tok, idx) => {
+                    {tokens.map((tok, idx) => {
             const isSelected = selectedIndices.includes(idx);
-            const isTarget = targetIndices.includes(idx);
+            const isTarget = isCorrect ? isSelected : targetIndices.includes(idx);
 
             if (!tok.word) {
               return (
@@ -244,6 +258,22 @@ const targetIndices = useMemo(
                   {tok.trailing}
                 </span>
               );
+            }
+
+            let tokenStyle =
+              'border-transparent text-slate-200 hover:bg-slate-800/90 hover:border-slate-700';
+
+            if (!submitted && isSelected) {
+              tokenStyle =
+                'bg-violet-500/30 border-violet-400 text-white shadow-sm shadow-violet-950/50';
+            } else if (submitted) {
+              if (isTarget) {
+                tokenStyle = 'bg-emerald-500/20 border-emerald-400 text-emerald-200';
+              } else if (isSelected && !isTarget) {
+                tokenStyle = 'bg-rose-500/20 border-rose-500 text-rose-200 line-through';
+              } else {
+                tokenStyle = 'border-transparent text-slate-400';
+              }
             }
 
             let tokenStyle =
