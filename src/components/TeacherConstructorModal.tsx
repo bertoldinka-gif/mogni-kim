@@ -144,7 +144,8 @@ export const TeacherConstructorModal: React.FC<TeacherConstructorModalProps> = (
         а: ['а', 'о'],
         о: ['о', 'а'],
         е: ['е', 'и'],
-        и: ['и', 'е'],
+        и: ['и', 'ы'],
+        ы: ['ы', 'и'],
         я: ['я', 'е'],
         ы: ['ы', 'и'],
         у: ['у', 'ю'],
@@ -157,8 +158,31 @@ export const TeacherConstructorModal: React.FC<TeacherConstructorModalProps> = (
         т: ['т', 'д'],
         д: ['д', 'т'],
       };
-      const options =
-        pairMap[expectedLetter] || [expectedLetter, expectedLetter === 'о' ? 'а' : 'о'];
+            const prefixBeforeGap = maskedWord.split('..')[0]?.toLowerCase() || '';
+      const isPriPrefix = /(?:^|[^а-яё])пр$/.test(prefixBeforeGap);
+      const isAfterHardPrefix =
+        /(?:^|[^а-яё])(меж|сверх|дез|контр|супер|пост|транс|пан|суб|пред|под|раз|роз|без|из|вз|от|об|с)$/.test(
+          prefixBeforeGap
+        );
+
+      let options: string[];
+      if (expectedLetter === 'и' && isPriPrefix) {
+        options = ['и', 'е'];
+      } else if (expectedLetter === 'и' && isAfterHardPrefix) {
+        options = ['и', 'ы'];
+      } else if (expectedLetter === 'ы') {
+        options = ['ы', 'и'];
+      } else if (expectedLetter === 'ъ') {
+        options = ['ъ', 'ь'];
+      } else if (expectedLetter === 'ь') {
+        options = ['ь', 'ъ'];
+      } else {
+        options =
+          pairMap[expectedLetter] || [
+            expectedLetter,
+            expectedLetter === 'о' ? 'а' : 'о',
+          ];
+      }
 
       const explanationText =
         inlineRule || clozeRuleExplanation.trim() || undefined;
@@ -192,7 +216,7 @@ export const TeacherConstructorModal: React.FC<TeacherConstructorModalProps> = (
       return `${prevChar}{{*|${guessSilent}}}${nextChar}`;
     });
 
-    // 2. Заменяем буквы в квадратных скобках [е] -> {{е*|и}}
+        // 2. Заменяем буквы в квадратных скобках [е] -> {{е*|и}} (поддерживает и ручной выбор [и/е])
     const pairMap: Record<string, string> = {
       а: 'о',
       о: 'а',
@@ -202,6 +226,8 @@ export const TeacherConstructorModal: React.FC<TeacherConstructorModalProps> = (
       ы: 'и',
       у: 'ю',
       ю: 'у',
+      ъ: 'ь',
+      ь: 'ъ',
       т: 'д',
       д: 'т',
       с: 'з',
@@ -216,19 +242,40 @@ export const TeacherConstructorModal: React.FC<TeacherConstructorModalProps> = (
       ж: 'ш',
     };
 
-    markup = markup.replace(/\[([а-яА-ЯёЁъьЪЬ-]+)\]/g, (_m, inside: string) => {
-      slotsCount += 1;
-      const clean = inside.trim();
-      if (clean === '-' || clean === '—') {
-        return '{{*|ь}}';
+    markup = markup.replace(
+      /\[([а-яА-ЯёЁъьЪЬ/-]+)\]/g,
+      (_m, inside: string, offset: number) => {
+        slotsCount += 1;
+        const clean = inside.trim();
+        if (clean === '-' || clean === '—') {
+          return '{{*|ь}}';
+        }
+
+        // Если учитель сам указал оба варианта через слэш, например пр[и/е] или супер[и/ы]
+        if (clean.includes('/')) {
+          const [first = '', second = ''] = clean.split('/').map((s) => s.trim());
+          return `{{${first}*|${second}}}`;
+        }
+
+        const lower = clean.toLowerCase();
+        const beforeText = src.slice(0, offset).toLowerCase();
+        const isPriPrefix = /(?:^|[^а-яё])пр$/.test(beforeText);
+        const isAfterHardPrefix =
+          /(?:^|[^а-яё])(меж|сверх|дез|контр|супер|пост|транс|пан|суб|пред|под|раз|роз|без|из|вз|от|об|с)$/.test(
+            beforeText
+          );
+
+        let alt = pairMap[lower] || (lower === 'о' ? 'а' : 'о');
+        if (lower === 'и') {
+          alt = isPriPrefix ? 'е' : isAfterHardPrefix ? 'ы' : 'е';
+        }
+
+        const isUpper = clean[0] === clean[0].toUpperCase() && clean[0] !== lower;
+        const rightOpt = isUpper ? clean : lower;
+        const wrongOpt = isUpper ? alt.toUpperCase() : alt;
+        return `{{${rightOpt}*|${wrongOpt}}}`;
       }
-      const lower = clean.toLowerCase();
-      const alt = pairMap[lower] || (lower === 'о' ? 'а' : 'о');
-      const isUpper = clean[0] === clean[0].toUpperCase() && clean[0] !== lower;
-      const rightOpt = isUpper ? clean : lower;
-      const wrongOpt = isUpper ? alt.toUpperCase() : alt;
-      return `{{${rightOpt}*|${wrongOpt}}}`;
-    });
+    );
 
     // 3. Заменяем круглые скобки со знаками препинания (,) (—) () -> [[,]] [[-]] [[]]
     markup = markup.replace(/\(([,.:;?!—–-]*)\)/g, (_m, punct: string) => {
