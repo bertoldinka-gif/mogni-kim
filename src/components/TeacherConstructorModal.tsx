@@ -155,8 +155,17 @@ export const TeacherConstructorModal: React.FC<TeacherConstructorModalProps> = (
         ь: ['ь', 'ъ', '-'],
         с: ['с', 'з'],
         з: ['з', 'с'],
-        т: ['т', 'д'],
         д: ['д', 'т'],
+        т: ['т', 'д'],
+        б: ['б', 'п'],
+        п: ['п', 'б'],
+        г: ['г', 'к'],
+        к: ['к', 'г'],
+        в: ['в', 'ф'],
+        ф: ['ф', 'в'],
+        ж: ['ж', 'ш'],
+        ш: ['ш', 'ж'],
+
       };
             const prefixBeforeGap = maskedWord.split('..')[0]?.toLowerCase() || '';
       const isPriPrefix = /(?:^|[^а-яё])пр$/.test(prefixBeforeGap);
