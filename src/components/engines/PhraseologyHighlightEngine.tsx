@@ -275,23 +275,6 @@ export const PhraseologyHighlightEngine: React.FC<PhraseologyHighlightEngineProp
                 tokenStyle = 'border-transparent text-slate-400';
               }
             }
-
-            let tokenStyle =
-              'border-transparent text-slate-200 hover:bg-slate-800/90 hover:border-slate-700';
-
-            if (!submitted && isSelected) {
-              tokenStyle =
-                'bg-violet-500/30 border-violet-400 text-white shadow-sm shadow-violet-950/50';
-            } else if (submitted) {
-              if (isTarget) {
-                tokenStyle = 'bg-emerald-500/20 border-emerald-400 text-emerald-200';
-              } else if (isSelected && !isTarget) {
-                tokenStyle = 'bg-rose-500/20 border-rose-500 text-rose-200 line-through';
-              } else {
-                tokenStyle = 'border-transparent text-slate-400';
-              }
-            }
-
                         return (
               <span key={idx} className="inline-flex items-baseline mr-1">
                 {tok.leading && (
