@@ -90,6 +90,7 @@ export interface PhraseologyHighlightQuestion extends BaseQuestion {
   /** Exact phraseological unit inside paragraph */
   targetPhrase: string;
   /** Meaning of the phraseological unit */
+  acceptedPhrases?: string[];
   phraseMeaning: string;
 }
 
