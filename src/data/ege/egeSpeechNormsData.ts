@@ -565,7 +565,7 @@ export const egeTask4Questions: PlatformQuestion[] = [
         hint: 'Запомните: созЫв (ударение на Ы), воврЕмя (на второй слог), приручЁнный (на Ё).',
       },
       {
-        id: 'ege-4-2',
+        id: 'ege-4-38',
         type: 'multiple_choice',
         difficulty: 'hard',
         kimTaskNumber: 4,
