@@ -1,15 +1,6 @@
 import { PlatformQuestion } from '../../types/platform';
 
 export const egeTask4Questions: PlatformQuestion[] = [
-  {
-    id: 'ege-4',
-    title: 'Задание 4 (Орфоэпия)',
-    subtitle: 'Постановка ударения по орфоэпическому словнику ФИПИ (выбор 1–5)',
-    taskNumber: 'Задание 4',
-    egeTab: 'speech_culture',
-    engineType: 'multiple_choice',
-    sessionSize: 10,
-    questions: [
       {
         id: 'ege-4-1',
         type: 'multiple_choice',
@@ -18,7 +9,7 @@ export const egeTask4Questions: PlatformQuestion[] = [
         topicTag: 'ЕГЭ · Задание 4',
         prompt: 'Укажите ВСЕ варианты ответов, в которых ВЕРНО выделена буква, обозначающая ударный гласный звук:',
         options: ['туфлЯ', 'созЫв', 'кремЕнь', 'принУдить', 'озлОбить'],
-        correctAnswer: [1, 2, 3, 4],
+        correctAnswer:,
         ruleTitle: 'Нормативное ударение ЕГЭ (Задание 4)',
         ruleExplanation:
           'Верно: созЫв, кремЕнь, принУдить, озлОбить. Ошибка в слове «туфлЯ» — правильно «тУфля».',
