@@ -708,6 +708,13 @@
     radial-gradient(2px 2px at 220px 110px, rgba(186, 230, 253, 0.9) 50%, transparent 100%);
   background-size: 260px 260px, 320px 320px, 210px 210px;
   animation: mogni-snowfall 18s linear infinite;
+  }
+  input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: inherit !important;
+  transition: background-color 5000s ease-in-out 0s;
 }
 
 
