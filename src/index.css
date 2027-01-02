@@ -709,12 +709,25 @@
   background-size: 260px 260px, 320px 320px, 210px 210px;
   animation: mogni-snowfall 18s linear infinite;
   }
-  input:-webkit-autofill,
-input:-webkit-autofill:hover,
-input:-webkit-autofill:focus {
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: inherit !important;
-  transition: background-color 5000s ease-in-out 0s;
+.app-shell-bg input:-webkit-autofill,
+.app-shell-bg input:-webkit-autofill:hover,
+.app-shell-bg input:-webkit-autofill:focus,
+.app-shell-bg input:-webkit-autofill:active {
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  caret-color: #f8fafc !important;
+  transition: background-color 99999s ease-in-out 0s !important;
 }
+
+:root[data-theme='light_parchment'] .app-shell-bg input:-webkit-autofill,
+:root[data-theme='light_parchment'] .app-shell-bg input:-webkit-autofill:hover,
+:root[data-theme='light_parchment'] .app-shell-bg input:-webkit-autofill:focus,
+:root[data-theme='light_nord'] .app-shell-bg input:-webkit-autofill,
+:root[data-theme='light_nord'] .app-shell-bg input:-webkit-autofill:hover,
+:root[data-theme='light_nord'] .app-shell-bg input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #0f172a !important;
+  caret-color: #0f172a !important;
+}
+
 
 
