@@ -1129,10 +1129,22 @@ export function openFipiLootbox(user: UserProfile): {
       reward: { kind: 'mentor' as const, mentor, note },
     };
   };
-    const grantGift = (note?: string) => {
+  const grantGift = (note?: string) => {
     const item = pickWeightedLootboxGift();
     const activeMentor = MENTORS.find((m) => m.id === normalized.activeMentorId);
-    const currentGifts = loadUserGifts(normalized.id);
+
+    const byId = normalized.id ? loadUserGifts(normalized.id) : [];
+    const byNick = normalized.nickname ? loadUserGifts(normalized.nickname) : [];
+    const fromUser = Array.isArray(normalized.gifts) ? normalized.gifts : [];
+
+    const currentGifts = Array.from(
+      new Map<string, OwnedGiftRecord>(
+        [...fromUser, ...byId, ...byNick]
+          .filter((g): g is OwnedGiftRecord => Boolean(g && g.uid))
+          .map((g) => [g.uid, g])
+      ).values()
+    );
+
     const serialNumber = Math.floor(10 + Math.random() * 890);
 
     const newRecord: OwnedGiftRecord = {
@@ -1147,17 +1159,26 @@ export function openFipiLootbox(user: UserProfile): {
       ),
     };
 
-    saveUserGifts(normalized.id, [newRecord, ...currentGifts]);
+    const nextGifts = [newRecord, ...currentGifts];
+
+    if (normalized.id) {
+      saveUserGifts(normalized.id, nextGifts);
+    }
+    if (normalized.nickname && normalized.nickname !== normalized.id) {
+      saveUserGifts(normalized.nickname, nextGifts);
+    }
 
     const updated = updateUserProfile({
       ...normalized,
       xp: nextXp,
+      gifts: nextGifts,
     });
     return {
       user: updated,
       reward: { kind: 'gift' as const, gift: newRecord, item, note },
     };
   };
+
 
   const grantTheme = (note?: string) => {
     const theme = unownedThemes[Math.floor(Math.random() * unownedThemes.length)];
