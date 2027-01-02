@@ -365,6 +365,10 @@ export const WordInputEngine: React.FC<WordInputEngineProps> = ({
               <input
                 ref={inputRef}
                 type="text"
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="off"
+                spellCheck={false}
                 disabled={submitted}
                 value={answer}
                 onChange={(e) => {
@@ -383,7 +387,7 @@ export const WordInputEngine: React.FC<WordInputEngineProps> = ({
                 placeholder="..."
                 aria-label="Впишите пропущенное слово"
                 style={{ width: `${Math.max((answer || '').length + 4, 11)}ch` }}
-                className={`px-2.5 py-0.5 rounded-lg border-b-2 border text-sm sm:text-base font-semibold text-center outline-none transition-all ${inlineBorderClass}`}
+                className={`px-2.5 py-0.5 rounded-lg border-b-2 border bg-slate-900/90 text-white placeholder:text-slate-500 focus:bg-slate-900 text-sm sm:text-base font-semibold text-center outline-none transition-all ${inlineBorderClass}`}
               />
               {submitted && !isCorrect && (
                 <span className="ml-1.5 px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/50 text-xs sm:text-sm font-bold text-emerald-200">
