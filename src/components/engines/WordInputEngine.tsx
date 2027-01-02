@@ -192,9 +192,12 @@ export const WordInputEngine: React.FC<WordInputEngineProps> = ({
     setActiveTool('none');
     setActiveRuleId('none');
 
-    if (!savedState) {
+        if (!savedState) {
       setTimeout(() => {
-        inputRef.current?.focus();
+        if (inputRef.current) {
+          inputRef.current.removeAttribute('readOnly');
+          inputRef.current.focus();
+        }
       }, 30);
     }
   }, [question.id, savedState, draftState]);
@@ -910,9 +913,17 @@ export const WordInputEngine: React.FC<WordInputEngineProps> = ({
             <Keyboard className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               id={`word-input-${question.id}`}
+              name={`no-autofill-${question.id}`}
               ref={inputRef}
               type="text"
               inputMode={isDigitMode ? 'numeric' : 'text'}
+              autoComplete="new-password"
+              autoCorrect="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              role="presentation"
+              readOnly
+              onFocus={(e) => e.currentTarget.removeAttribute('readOnly')}
               disabled={submitted}
               value={answer}
               onChange={(e) => {
